@@ -1,0 +1,451 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>社会各界的科普行动 | 希望 paws</title>
+    <style>
+        :root {
+            --primary: #683319;
+            --primary-light: #fef0e7;
+            --secondary: #2f5d62;
+            --secondary-light: #e0f0f2;
+            --text-dark: #3e3e3e;
+            --text-soft: #3e3e3e;
+            --bg-light: #faf8f5;
+            --card-shadow: 0 12px 28px rgba(0, 0, 0, 0.092), 0 4px 12px rgba(0,0,0,0.03);
+            --item-bg: #fff5ee;
+        }
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Roboto, system-ui, -apple-system, sans-serif;
+        }
+        body {
+            background-color: var(--bg-light);
+            color: var(--text-dark);
+            line-height: 1.6;
+        }
+        .container {
+            max-width: 1100px;
+            margin: 0 auto;
+            padding: 0 22px;
+        }
+
+        /* 一键返回按钮 */
+        .back-btn {
+            position: fixed;
+            top: 22px;
+            left: 22px;
+            background: var(--primary);
+            color: white;
+            padding: 11px 24px;
+            border-radius: 50px;
+            text-decoration: none;
+            box-shadow: var(--card-shadow);
+            transition: all 0.32s ease;
+            z-index: 999;
+            font-weight: 500;
+        }
+        .back-btn:hover {
+            background: #d46939;
+            transform: translateY(-2px);
+        }
+
+        /* 页面头部 */
+        .page-header {
+            text-align: center;
+            padding: 100px 0 50px;
+        }
+        .page-header h1 {
+            font-size: 2.8rem;
+            color: var(--secondary);
+            margin-bottom: 16px;
+            font-weight: 700;
+        }
+        .page-header p {
+            font-size: 1.22rem;
+            color: var(--text-soft);
+            max-width: 760px;
+            margin: 0 auto;
+        }
+
+        /* 顶部图片 */
+        .top-img {
+            width: 100%;
+            max-height: 400px;
+            object-fit: cover;
+            border-radius: 22px;
+            margin: 20px 0 44px;
+            box-shadow: var(--card-shadow);
+        }
+
+        /* 板块标题 */
+        .section-title {
+            font-size: 1.7rem;
+            color: var(--secondary);
+            margin: 65px 0 28px;
+            padding-left: 16px;
+            border-left: 6px solid var(--primary);
+            font-weight: 600;
+        }
+
+        /* 行动项列表（图片版） */
+        .action-list {
+            display: flex;
+            flex-direction: column;
+            gap: 26px;
+            margin: 32px 0;
+        }
+        .action-item {
+            background: var(--item-bg);
+            border-radius: 18px;
+            padding: 0;
+            box-shadow: var(--card-shadow);
+            transition: all 0.32s ease;
+            display: flex;
+            align-items: center;
+            overflow: hidden;
+        }
+        .action-item:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 16px 32px rgba(0,0,0,0.12);
+        }
+        .action-img {
+            width: 180px;
+            height: 100%;
+            object-fit: cover;
+            flex-shrink: 0;
+        }
+        .action-content {
+            padding: 28px 30px;
+            width: 100%;
+        }
+        .action-content h3 {
+            font-size: 1.5rem;
+            color: var(--secondary);
+            margin-bottom: 10px;
+            font-weight: 600;
+        }
+        .action-content p {
+            color: var(--text-soft);
+            line-height: 1.8;
+            font-size: 1.02rem;
+            margin-bottom: 10px;
+        }
+        .action-content .case {
+            margin-top: 14px;
+            padding: 14px 18px;
+            background: white;
+            border-radius: 12px;
+            font-size: 0.98rem;
+            color: var(--text-dark);
+            border-left: 4px solid var(--primary);
+        }
+        .action-content .case strong {
+            color: var(--primary);
+            font-size: 1rem;
+        }
+        .action-content .tag {
+            display: inline-block;
+            background: var(--primary-light);
+            color: var(--primary);
+            padding: 4px 10px;
+            border-radius: 8px;
+            font-size: 0.85rem;
+            margin-right: 6px;
+            margin-bottom: 8px;
+        }
+
+        /* 数据卡片 */
+        .data-card {
+            background: white;
+            border-radius: 20px;
+            padding: 40px;
+            box-shadow: var(--card-shadow);
+            margin: 50px 0;
+            text-align: center;
+        }
+        .data-card h3 {
+            font-size: 1.6rem;
+            color: var(--secondary);
+            margin-bottom: 30px;
+            font-weight: 600;
+        }
+        .data-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 24px;
+        }
+        .data-item {
+            padding: 24px;
+            border-radius: 14px;
+            background: var(--primary-light);
+            transition: 0.3s;
+        }
+        .data-item:hover {
+            transform: translateY(-5px);
+        }
+        .data-number {
+            font-size: 2.4rem;
+            font-weight: 700;
+            color: var(--primary);
+            margin-bottom: 8px;
+        }
+        .data-label {
+            font-size: 1rem;
+            color: var(--text-soft);
+        }
+
+        /* 科普亮点 */
+        .highlight-box {
+            background: var(--secondary-light);
+            border-radius: 18px;
+            padding: 30px;
+            margin: 40px 0;
+            border-left: 6px solid var(--secondary);
+        }
+        .highlight-box h3 {
+            color: var(--secondary);
+            font-size: 1.4rem;
+            margin-bottom: 16px;
+        }
+        .highlight-box p {
+            line-height: 1.8;
+            color: var(--text-dark);
+        }
+        .highlight-box ul {
+            margin-top: 12px;
+            padding-left: 20px;
+        }
+        .highlight-box li {
+            margin-bottom: 8px;
+            line-height: 1.7;
+        }
+
+        /* 呼吁区 */
+        .callout {
+            background: var(--primary-light);
+            border-radius: 24px;
+            padding: 65px 40px;
+            text-align: center;
+            margin: 75px 0;
+        }
+        .callout h2 {
+            font-size: 2.2rem;
+            color: var(--secondary);
+            margin-bottom: 20px;
+            font-weight: 600;
+        }
+        .callout p {
+            font-size: 1.18rem;
+            color: var(--text-soft);
+            margin-bottom: 36px;
+            max-width: 820px;
+            margin-left: auto;
+            margin-right: auto;
+            line-height: 1.8;
+        }
+        .callout .btn {
+            background: var(--primary);
+            color: white;
+            padding: 16px 46px;
+            border-radius: 50px;
+            text-decoration: none;
+            font-weight: 600;
+            transition: all 0.32s ease;
+            font-size: 1.1rem;
+            display: inline-block;
+        }
+        .callout .btn:hover {
+            background: #d46939;
+            transform: translateY(-3px);
+            box-shadow: 0 8px 20px rgba(230,126,74,0.25);
+        }
+
+
+         .back-btn {
+    background: #7D5536 !important;
+    color: #ffffff !important;
+    padding: 10px 20px;
+    border-radius: 50px;
+    text-decoration: none;
+}
+.back-btn:hover {
+    background: #664428 !important;
+}
+    </style>
+</head>
+<body>
+
+<!-- 一键返回按钮 -->
+<a href="javascript:history.back()" class="back-btn">← 返回首页</a>
+
+<div class="container">
+
+    <!-- 页面头部 -->
+    <div class="page-header">
+        <h1>社会各界的科普行动</h1>
+        <p>科普，是改变流浪动物命运最温柔、最强大的力量。</p>
+        <p style="margin-top:10px; opacity:0.8;">从校园到社区，从线上到线下，从个人到政策，无数人正在用行动改变世界。</p>
+    </div>
+
+    <!-- 顶部图片 -->
+    <img src="https://images.unsplash.com/photo-1450778869180-41d0601e046e?w=1100&h=400&fit=crop&auto=format" alt="可爱的猫狗合照" class="top-img" onerror="this.src='https://images.unsplash.com/photo-1548199973-03cce0bbc87b?w=1100&h=400&fit=crop&auto=format'">
+
+    <!-- 科普亮点 -->
+    <div class="highlight-box">
+        <h3>✨ 科普行动的核心目标</h3>
+        <ul>
+            <li>让更多人理解：流浪不是动物的错，而是人类责任的缺失</li>
+            <li>普及「领养代替购买、绝育制止流浪、文明科学养宠」理念</li>
+            <li>减少抛弃、减少伤害、减少社会矛盾，构建人与动物和谐共处的环境</li>
+            <li>推动政策完善，让动物保护有法可依、有章可循</li>
+        </ul>
+    </div>
+
+    <!-- ========== 科普行动（纯图片版，无任何图标） ========== -->
+    <div class="action-list">
+
+        <!-- 校园宣导 -->
+        <div class="action-item">
+            <img src="https://images.unsplash.com/photo-1513360371669-4adf3dd7dff8?w=180&h=260&fit=crop" class="action-img" alt="校园宣导">
+            <div class="action-content">
+                <h3>校园宣导：种下责任的种子</h3>
+                <div class="tags">
+                    <span class="tag">生命教育</span>
+                    <span class="tag">儿童科普</span>
+                    <span class="tag">责任养宠</span>
+                </div>
+                <p>走进中小学、幼儿园开展「生命教育」主题课程，通过绘本故事、动画短片、趣味问答、互动游戏等形式，让孩子从小懂得尊重生命、爱护动物，理解养宠是长达十几年的责任，拒绝随意抛弃。</p>
+                <div class="case">
+                    <strong>真实案例：</strong>北京某小学开展「流浪动物小课堂」后，学生弃养宠物举报量下降40%，更多家庭主动选择领养代替购买。
+                </div>
+            </div>
+        </div>
+
+        <!-- 新媒体传播 -->
+        <div class="action-item">
+            <img src="https://images.unsplash.com/photo-1519052537078-e6302a4968d4?w=180&h=260&fit=crop" class="action-img" alt="新媒体传播">
+            <div class="action-content">
+                <h3>新媒体传播：让善意破圈传播</h3>
+                <div class="tags">
+                    <span class="tag">短视频</span>
+                    <span class="tag">直播</span>
+                    <span class="tag">破圈科普</span>
+                </div>
+                <p>在抖音、B站、小红书、视频号等平台，用短视频、图文笔记、公益直播等形式，科普绝育的重要性、领养代替购买的意义、TNR科学管理模式，讲述真实的流浪动物故事，引发大众共情。</p>
+                <div class="case">
+                    <strong>真实案例：</strong>某动保账号发布「一只流浪猫的一生」短视频，获赞超200万，带动当月领养申请量增长3倍。
+                </div>
+            </div>
+        </div>
+
+        <!-- 社区宣传 -->
+        <div class="action-item">
+            <img src="https://images.unsplash.com/photo-1548199973-03cce0bbc87b?w=180&h=260&fit=crop" class="action-img" alt="社区宣传">
+            <div class="action-content">
+                <h3>社区宣传：家门口的暖心科普</h3>
+                <div class="tags">
+                    <span class="tag">文明养宠</span>
+                    <span class="tag">TNR科普</span>
+                    <span class="tag">邻里和谐</span>
+                </div>
+                <p>在小区、街道、公园张贴科普海报，发放宣传手册，组织志愿者入户宣讲，普及文明养宠规范、TNR流浪猫管理知识，引导居民科学投喂、不伤害、不驱赶。</p>
+                <div class="case">
+                    <strong>真实案例：</strong>上海某社区开展TNR科普后，流浪猫繁殖率下降65%，居民投诉量减少80%。
+                </div>
+            </div>
+        </div>
+
+        <!-- 公益活动 -->
+        <div class="action-item">
+            <img src="https://images.unsplash.com/photo-1574158622682-e40e69881006?w=180&h=260&fit=crop" class="action-img" alt="公益活动">
+            <div class="action-content">
+                <h3>公益活动：用艺术唤醒关注</h3>
+                <div class="tags">
+                    <span class="tag">领养日</span>
+                    <span class="tag">摄影展</span>
+                    <span class="tag">公益市集</span>
+                </div>
+                <p>举办公益市集、流浪动物摄影展、主题讲座、线下领养日、爱心义卖等活动，让公众近距离接触流浪动物，用艺术、互动、体验式传播动保理念。</p>
+                <div class="case">
+                    <strong>真实案例：</strong>成都「流浪的眼睛」摄影展吸引超5万人观展，现场成功领养32只流浪猫狗。
+                </div>
+            </div>
+        </div>
+
+        <!-- 政策倡导 -->
+        <div class="action-item">
+            <img src="https://images.unsplash.com/photo-1513245543132-31f507417b26?w=180&h=260&fit=crop" class="action-img" alt="政策倡导">
+            <div class="action-content">
+                <h3>政策倡导：推动制度性保障</h3>
+                <div class="tags">
+                    <span class="tag">立法推动</span>
+                    <span class="tag">弃养惩罚</span>
+                    <span class="tag">制度保障</span>
+                </div>
+                <p>联合全国动保组织、人大代表、政协委员、法律专家，推动动物保护相关立法，呼吁建立宠物弃养惩罚机制、强制绝育补贴制度、流浪动物科学管理制度。</p>
+                <div class="case">
+                    <strong>真实案例：</strong>深圳率先出台《养犬管理条例》，明确弃养宠物最高罚款5000元，为全国动保立法提供重要范本。
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- 数据展示 -->
+    <div class="data-card">
+        <h3>📊 全国科普行动真实成效</h3>
+        <div class="data-grid">
+            <div class="data-item">
+                <div class="data-number">800万+</div>
+                <div class="data-label">年科普触达人次</div>
+            </div>
+            <div class="data-item">
+                <div class="data-number">3000+</div>
+                <div class="data-label">校园科普课程</div>
+            </div>
+            <div class="data-item">
+                <div class="data-number">1.2亿+</div>
+                <div class="data-label">短视频播放量</div>
+            </div>
+            <div class="data-item">
+                <div class="data-number">5万+</div>
+                <div class="data-label">成功领养案例</div>
+            </div>
+            <div class="data-item">
+                <div class="data-number">1200+</div>
+                <div class="data-label">社区科普点</div>
+            </div>
+            <div class="data-item">
+                <div class="data-number">76%</div>
+                <div class="data-label">公众观念提升</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 补充亮点 -->
+    <div class="highlight-box">
+        <h3>🌟 科普带来的真实改变</h3>
+        <p>越来越多人开始主动为宠物绝育、选择领养流浪动物、参与志愿救助、拒绝伤害动物。科普不仅改变了观念，更实实在在减少了流浪、减少了痛苦、减少了社会成本，让城市变得更温暖、更文明。</p>
+    </div>
+
+    <!-- 行动呼吁 -->
+    <div class="callout">
+        <h2>✨ 你也可以成为科普的一份子</h2>
+        <p>
+            你不需要做惊天动地的大事。转发一条科普视频、和朋友分享动保知识、参与一次社区宣讲、科学对待身边的流浪动物，你的每一次发声，都能让更多人关注流浪动物，让善意传递得更远。
+        </p>
+        <p>科普一小步，生命一大步。</p>
+        <a href="javascript:history.back()" class="btn">返回首页，一起行动 →</a>
+    </div>
+
+</div>
+
+<!-- AI宠物助手 -->
+<link rel="stylesheet" href="../css/ai-chat.css">
+<script src="../js/ai-chat.js"></script>
+</body>
+</html>

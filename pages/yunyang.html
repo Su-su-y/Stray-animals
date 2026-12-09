@@ -1,0 +1,2450 @@
+
+
+
+<!DOCTYPE html>
+<html lang="zh-CN">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+    <title>云养宠乐园 - 用爱陪伴每一只小生命</title>
+
+    <style>
+        /* 全局样式重置 */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: "微软雅黑", "幼圆", Arial, sans-serif;
+        }
+
+        body {
+            background-color: #f8f4e9;
+            color: #5d4037;
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        /* 页面容器 */
+        .app-container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        /* 顶部导航栏 */
+        .header {
+            background: #ffffff;
+            padding: 25px;
+            border-radius: 20px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.05);
+            margin-bottom: 25px;
+            text-align: center;
+            border: 1px solid #d2b48c;
+            position: relative;
+            overflow: hidden;
+        }
+
+        /* 顶部可爱装饰 */
+        .header::before {
+            content: "🐾";
+            position: absolute;
+            top: 10px;
+            left: 20px;
+            font-size: 24px;
+            opacity: 0.5;
+            color: #8B5A2B;
+        }
+
+        .header::after {
+            content: "🐾";
+            position: absolute;
+            bottom: 10px;
+            right: 20px;
+            font-size: 24px;
+            opacity: 0.5;
+            color: #8B5A2B;
+        }
+
+        .header h1 {
+            color: #8B5A2B;
+            font-size: 36px;
+            margin-bottom: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 12px;
+        }
+
+        .header p {
+            color: #5d4037;
+            font-size: 18px;
+            line-height: 1.6;
+            max-width: 800px;
+            margin: 0 auto;
+        }
+
+        /* 暖心初衷板块 */
+        .purpose-section {
+            background: #fff8e1;
+            padding: 30px;
+            border-radius: 20px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.05);
+            margin-bottom: 25px;
+            border: 1px solid #d2b48c;
+            text-align: center;
+        }
+
+        .purpose-section h2 {
+            color: #8B5A2B;
+            font-size: 28px;
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+        }
+
+        .purpose-cards {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+            margin-top: 20px;
+        }
+
+        .purpose-card {
+            background: #ffffff;
+            padding: 20px;
+            border-radius: 15px;
+            border: 1px solid #d2b48c;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+        }
+
+        .purpose-card h3 {
+            color: #8B5A2B;
+            font-size: 20px;
+            margin-bottom: 10px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .purpose-card p {
+            color: #5d4037;
+            line-height: 1.6;
+            font-size: 16px;
+        }
+
+        /* 游戏选择区 */
+        .game-selector {
+            background: #ffffff;
+            padding: 25px;
+            border-radius: 20px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.05);
+            margin-bottom: 25px;
+            text-align: center;
+            border: 1px solid #d2b48c;
+        }
+
+        .game-selector h2 {
+            color: #8B5A2B;
+            font-size: 26px;
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+
+        .game-buttons {
+            display: flex;
+            justify-content: center;
+            gap: 20px;
+            flex-wrap: wrap;
+        }
+
+        .game-type-btn {
+            padding: 18px 35px;
+            color: #8B5A2B;
+            border: none;
+            border-radius: 50px;
+            font-size: 18px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            min-width: 200px;
+            background: #f5deb3;
+            border: 1px solid #d2b48c;
+        }
+
+        .game-type-btn:hover,
+        .game-type-btn.active {
+            background: #d2b48c;
+            transform: translateY(-3px);
+            box-shadow: 0 4px 12px rgba(139, 90, 43, 0.15);
+        }
+
+        /* 游戏主体区域 */
+        .game-main {
+            display: flex;
+            gap: 25px;
+            margin-bottom: 25px;
+            flex-wrap: wrap;
+            width: 100%;
+        }
+
+        /* 左侧控制面板 */
+        .control-panel {
+            width: 280px;
+            background: #ffffff;
+            padding: 25px;
+            border-radius: 20px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.05);
+            flex-shrink: 0;
+            border: 1px solid #d2b48c;
+        }
+
+        .control-item {
+            margin-bottom: 25px;
+        }
+
+        .control-item h3 {
+            font-size: 20px;
+            margin-bottom: 12px;
+            padding-bottom: 8px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-weight: 600;
+            color: #8B5A2B;
+            border-bottom: 2px solid #f5deb3;
+        }
+
+        .level-box,
+        .timer-box,
+        .coin-box {
+            font-size: 28px;
+            font-weight: bold;
+            text-align: center;
+            padding: 15px 12px;
+            border-radius: 15px;
+            background: #fff8e1;
+            border: 1px solid #d2b48c;
+            color: #8B5A2B;
+        }
+
+        .coin-box::before {
+            content: "💰";
+            margin-right: 8px;
+        }
+
+        .game-btn {
+            width: 100%;
+            padding: 14px;
+            margin-bottom: 12px;
+            border: none;
+            border-radius: 50px;
+            font-size: 18px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .start-btn {
+            background: #8B5A2B;
+            color: white;
+        }
+
+        .start-btn:hover {
+            background: #6d4621;
+            transform: translateY(-2px);
+        }
+
+        .start-btn:disabled {
+            background: #e9e0d5;
+            cursor: not-allowed;
+            transform: none;
+            color: #999;
+        }
+
+        .reset-btn {
+            background: #d2b48c;
+            color: #8B5A2B;
+        }
+
+        .reset-btn:hover {
+            background: #c4a87f;
+            transform: translateY(-2px);
+        }
+
+        .reset-btn:disabled {
+            background: #f5f0e9;
+            cursor: not-allowed;
+            transform: none;
+            color: #999;
+        }
+
+        .rules-list {
+            font-size: 16px;
+            color: #5d4037;
+            line-height: 1.8;
+            list-style-position: inside;
+            background: #fff8e1;
+            padding: 15px;
+            border-radius: 15px;
+            border: 1px solid #d2b48c;
+        }
+
+        .rules-list li {
+            margin-bottom: 8px;
+            padding-left: 5px;
+        }
+
+        .rules-list li::marker {
+            content: "✨ ";
+            font-size: 14px;
+        }
+
+        /* 右侧游戏区域 */
+        .game-area {
+            flex: 1;
+            min-width: 600px;
+            background: #ffffff;
+            padding: 25px;
+            border-radius: 20px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.05);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            border: 1px solid #d2b48c;
+        }
+
+        .game-area h2 {
+            font-size: 26px;
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            color: #8B5A2B;
+        }
+
+        .game-tips {
+            color: #5d4037;
+            font-size: 16px;
+            margin-bottom: 20px;
+            background: #fff8e1;
+            padding: 10px 20px;
+            border-radius: 50px;
+            border: 1px solid #d2b48c;
+        }
+
+        /* 消消乐网格 */
+        .match-grid {
+            display: grid;
+            gap: 10px;
+            margin-bottom: 20px;
+            justify-content: center;
+            background: #fff8e1;
+            padding: 15px;
+            border-radius: 20px;
+            border: 1px solid #d2b48c;
+        }
+
+        .grid-cell {
+            width: 85px;
+            height: 85px;
+            background: white;
+            border-radius: 15px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 48px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            border: 2px solid #d2b48c;
+        }
+
+        .grid-cell:hover {
+            transform: scale(1.05);
+            background: #f5deb3;
+        }
+
+        .grid-cell.selected {
+            border-color: #8B5A2B;
+            background: #d2b48c;
+            transform: scale(1.08);
+        }
+
+        .grid-cell.matched {
+            opacity: 0.3;
+            cursor: not-allowed;
+            background: #e8e0d5;
+            transform: scale(0.85);
+            filter: grayscale(80%);
+            border-color: #ccc;
+        }
+
+        /* 拼图样式 */
+        .puzzle-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            width: 100%;
+            margin-bottom: 15px;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+
+        .puzzle-preview {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            background: #fff8e1;
+            padding: 8px 15px;
+            border-radius: 50px;
+            border: 1px solid #d2b48c;
+        }
+
+        .preview-label {
+            font-size: 14px;
+            color: #5d4037;
+            font-weight: 500;
+        }
+
+        .preview-img {
+            width: 80px;
+            height: 80px;
+            border-radius: 15px;
+            border: 2px solid #8B5A2B;
+            object-fit: cover;
+        }
+
+        .puzzle-stats {
+            display: flex;
+            gap: 15px;
+            background: #fff8e1;
+            padding: 8px 15px;
+            border-radius: 50px;
+            border: 1px solid #d2b48c;
+        }
+
+        .stat-item {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            font-weight: bold;
+            color: #8B5A2B;
+        }
+
+        .puzzle-size-selector {
+            display: flex;
+            gap: 10px;
+            margin: 15px 0;
+            flex-wrap: wrap;
+            justify-content: center;
+        }
+
+        .size-option {
+            padding: 8px 20px;
+            background: #fff8e1;
+            border: 1px solid #d2b48c;
+            border-radius: 50px;
+            cursor: pointer;
+            transition: all 0.2s;
+            font-size: 14px;
+            font-weight: 500;
+            color: #5d4037;
+        }
+
+        .size-option.active {
+            background: #8B5A2B;
+            color: white;
+            border-color: #8B5A2B;
+        }
+
+        .puzzle-container {
+            display: grid;
+            gap: 8px;
+            margin-bottom: 20px;
+            background: #fff8e1;
+            padding: 15px;
+            border-radius: 20px;
+            justify-content: center;
+            border: 1px solid #d2b48c;
+        }
+
+        .puzzle-piece {
+            background-size: cover;
+            background-repeat: no-repeat;
+            background-position: center;
+            border-radius: 15px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            border: 2px solid #d2b48c;
+            aspect-ratio: 1 / 1;
+            min-width: 90px;
+        }
+
+        .puzzle-piece:hover {
+            transform: scale(1.03);
+            border-color: #8B5A2B;
+        }
+
+        .puzzle-piece.empty {
+            background: #fff8e1 !important;
+            background-image: radial-gradient(circle at 30% 35%, rgba(139, 90, 43, 0.08) 2%, transparent 2.5%) !important;
+            background-size: 16px 16px !important;
+            border: 2px dashed #8B5A2B;
+            position: relative;
+        }
+
+        .puzzle-piece.empty::after {
+            content: "🐾";
+            font-size: 2rem;
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            opacity: 0.4;
+            color: #8B5A2B;
+        }
+
+        .puzzle-controls {
+            display: flex;
+            gap: 15px;
+            margin-top: 15px;
+            flex-wrap: wrap;
+            justify-content: center;
+        }
+
+        .puzzle-btn {
+            padding: 10px 25px;
+            background: #d2b48c;
+            color: #8B5A2B;
+            border: none;
+            border-radius: 50px;
+            font-size: 14px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .puzzle-btn:hover {
+            background: #c4a87f;
+            transform: translateY(-2px);
+        }
+
+        .pet-selector {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+            justify-content: center;
+            margin-top: 15px;
+        }
+
+        .pet-option {
+            padding: 8px 20px;
+            background: #fff8e1;
+            border: 1px solid #d2b48c;
+            border-radius: 50px;
+            cursor: pointer;
+            transition: all 0.2s;
+            font-size: 14px;
+            font-weight: 500;
+            color: #5d4037;
+        }
+
+        .pet-option:hover,
+        .pet-option.active {
+            background: #8B5A2B;
+            color: white;
+            border-color: #8B5A2B;
+        }
+
+        .result-alert {
+            font-size: 20px;
+            font-weight: bold;
+            margin-top: 15px;
+            display: none;
+            padding: 12px 25px;
+            border-radius: 50px;
+            border-width: 2px;
+        }
+
+        .success-alert {
+            color: #8B5A2B;
+            background: #e8f5e9;
+            border: 2px solid #4CAF50;
+        }
+
+        .fail-alert {
+            color: #c62828;
+            background: #ffebee;
+            border: 2px solid #ef5350;
+        }
+
+        /* 兑换区域 */
+        .exchange-area {
+            background: #ffffff;
+            padding: 25px;
+            border-radius: 20px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.05);
+            margin-bottom: 25px;
+            border: 1px solid #d2b48c;
+        }
+
+        .exchange-area h2 {
+            color: #8B5A2B;
+            font-size: 26px;
+            text-align: center;
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+        }
+
+        .exchange-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+            gap: 20px;
+        }
+
+        .exchange-item {
+            border-radius: 20px;
+            padding: 25px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.03);
+            background: #fff8e1;
+            border: 1px solid #d2b48c;
+        }
+
+        .exchange-item:hover {
+            transform: translateY(-8px);
+            box-shadow: 0 8px 20px rgba(139, 90, 43, 0.1);
+        }
+
+        .item-icon {
+            font-size: 52px;
+            margin-bottom: 15px;
+        }
+
+        .item-name {
+            font-size: 20px;
+            font-weight: bold;
+            margin-bottom: 8px;
+            color: #8B5A2B;
+        }
+
+        .item-cost {
+            font-size: 18px;
+            font-weight: bold;
+            color: #8B5A2B;
+            margin-bottom: 10px;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+
+        .item-desc {
+            font-size: 14px;
+            color: #5d4037;
+            text-align: center;
+            margin-bottom: 10px;
+            line-height: 1.6;
+            background: rgba(255, 255, 255, 0.8);
+            padding: 8px 12px;
+            border-radius: 10px;
+        }
+
+        .item-like {
+            font-size: 14px;
+            margin-bottom: 15px;
+            font-weight: 500;
+            color: #8B5A2B;
+        }
+
+        .exchange-btn {
+            padding: 12px 25px;
+            background: #8B5A2B;
+            color: white;
+            border: none;
+            border-radius: 50px;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .exchange-btn:hover {
+            background: #6d4621;
+            transform: translateY(-2px);
+        }
+
+        /* 宠物故事墙 */
+        .pet-stories {
+            background: #ffffff;
+            padding: 30px;
+            border-radius: 20px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.05);
+            margin-bottom: 25px;
+            border: 1px solid #d2b48c;
+        }
+
+        .pet-stories h2 {
+            color: #8B5A2B;
+            font-size: 28px;
+            text-align: center;
+            margin-bottom: 25px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+        }
+
+        .stories-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 20px;
+        }
+
+        .story-card {
+            background: #fff8e1;
+            border-radius: 15px;
+            overflow: hidden;
+            border: 1px solid #d2b48c;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.03);
+            transition: transform 0.3s ease;
+        }
+
+        .story-card:hover {
+            transform: translateY(-5px);
+        }
+
+        .story-img {
+            width: 100%;
+            height: 200px;
+            object-fit: cover;
+        }
+
+        .story-content {
+            padding: 20px;
+        }
+
+        .story-title {
+            color: #8B5A2B;
+            font-size: 20px;
+            font-weight: bold;
+            margin-bottom: 10px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .story-text {
+            color: #5d4037;
+            line-height: 1.6;
+            font-size: 15px;
+            margin-bottom: 10px;
+        }
+
+        .story-tag {
+            display: inline-block;
+            padding: 5px 10px;
+            background: #f5deb3;
+            color: #8B5A2B;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 500;
+        }
+
+        /* 云养日记 */
+        .pet-diary {
+            background: #fff8e1;
+            padding: 30px;
+            border-radius: 20px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.05);
+            margin-bottom: 25px;
+            border: 1px solid #d2b48c;
+        }
+
+        .pet-diary h2 {
+            color: #8B5A2B;
+            font-size: 28px;
+            text-align: center;
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+        }
+
+        .diary-content {
+            background: #ffffff;
+            border-radius: 15px;
+            padding: 20px;
+            min-height: 150px;
+            border: 1px solid #d2b48c;
+        }
+
+        .diary-empty {
+            color: #5d4037;
+            text-align: center;
+            padding: 20px;
+            font-size: 16px;
+            line-height: 1.6;
+        }
+
+        .diary-list {
+            display: none;
+            list-style: none;
+        }
+
+        .diary-item {
+            padding: 12px 0;
+            border-bottom: 1px dashed #d2b48c;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            color: #5d4037;
+        }
+
+        .diary-item:last-child {
+            border-bottom: none;
+        }
+
+        .diary-icon {
+            color: #8B5A2B;
+            font-size: 18px;
+        }
+
+        /* 互动反馈区 */
+        .feedback-section {
+            background: #fff8e1;
+            padding: 40px 30px;
+            border-radius: 20px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.05);
+            margin-bottom: 25px;
+            border: 1px solid #d2b48c;
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .feedback-section::before {
+            content: "";
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: radial-gradient(circle at 30% 30%, rgba(139, 90, 43, 0.05) 0%, transparent 40%);
+            z-index: 0;
+        }
+
+        .feedback-section h2 {
+            color: #8B5A2B;
+            font-size: 28px;
+            margin-bottom: 30px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            position: relative;
+            z-index: 1;
+        }
+
+        .default-feedback {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 25px;
+            margin-bottom: 20px;
+            position: relative;
+            z-index: 1;
+        }
+
+        .feedback-card {
+            background: #ffffff;
+            border-radius: 20px;
+            padding: 20px;
+            width: 280px;
+            box-shadow: 0 6px 16px rgba(139, 90, 43, 0.1);
+            border: 1px solid #d2b48c;
+            transition: all 0.3s ease;
+        }
+
+        .feedback-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 20px rgba(139, 90, 43, 0.15);
+        }
+
+        .feedback-card-img {
+            width: 100px;
+            height: 100px;
+            border-radius: 50%;
+            object-fit: cover;
+            margin: 0 auto 15px;
+            border: 3px solid #8B5A2B;
+        }
+
+        .feedback-card-name {
+            color: #8B5A2B;
+            font-size: 18px;
+            font-weight: bold;
+            margin-bottom: 10px;
+        }
+
+        .feedback-card-text {
+            color: #5d4037;
+            font-size: 15px;
+            line-height: 1.6;
+            background: #fff8e1;
+            padding: 12px;
+            border-radius: 15px;
+            position: relative;
+        }
+
+        .feedback-card-text::before {
+            content: '"';
+            font-size: 30px;
+            color: #8B5A2B;
+            opacity: 0.3;
+            position: absolute;
+            top: -10px;
+            left: 10px;
+        }
+
+        .feedback-content {
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            gap: 20px;
+            flex-wrap: wrap;
+            position: relative;
+            z-index: 1;
+        }
+
+        .feedback-pet-container {
+            position: relative;
+            width: 120px;
+            height: 120px;
+            margin: 0 auto;
+        }
+
+        .feedback-pet {
+            font-size: 80px;
+            display: none;
+            position: relative;
+            z-index: 2;
+            transition: all 0.3s ease;
+        }
+
+        .feedback-speech-bubble {
+            position: absolute;
+            top: -20px;
+            right: -100px;
+            background: white;
+            padding: 10px 20px;
+            border-radius: 20px 20px 20px 5px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+            border: 2px solid #8B5A2B;
+            min-width: 200px;
+            display: none;
+            z-index: 1;
+        }
+
+        .feedback-speech-bubble::after {
+            content: "";
+            position: absolute;
+            bottom: -10px;
+            left: 20px;
+            width: 0;
+            height: 0;
+            border-left: 10px solid transparent;
+            border-right: 10px solid transparent;
+            border-top: 10px solid #8B5A2B;
+        }
+
+        .feedback-message {
+            font-size: 18px;
+            color: #5d4037;
+            padding: 18px 30px;
+            background: #ffffff;
+            border-radius: 50px;
+            border: 1px solid #d2b48c;
+            display: none;
+            max-width: 600px;
+            line-height: 1.6;
+            font-weight: 500;
+        }
+
+        .feedback-extra {
+            font-size: 14px;
+            color: #8B5A2B;
+            margin-top: 10px;
+            font-style: italic;
+            display: none;
+        }
+
+        /* 爱心弹窗 */
+        .love-modal {
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background: #ffffff;
+            padding: 40px 30px;
+            border-radius: 30px;
+            z-index: 1000;
+            text-align: center;
+            display: none;
+            max-width: 400px;
+            width: 90%;
+            border: 3px solid #8B5A2B;
+            box-shadow: 0 12px 32px rgba(139, 90, 43, 0.15);
+        }
+
+        .love-modal.active {
+            display: block;
+            animation: modalPop 0.4s ease-out;
+        }
+
+        .love-icon {
+            font-size: 70px;
+            margin-bottom: 20px;
+            color: #ef5350;
+            animation: heartbeat 1.5s infinite;
+        }
+
+        .love-text {
+            font-size: 18px;
+            color: #5d4037;
+            line-height: 1.8;
+            margin-bottom: 25px;
+            font-weight: 500;
+        }
+
+        .love-volunteer {
+            font-size: 14px;
+            color: #8B5A2B;
+            font-style: italic;
+            margin-bottom: 20px;
+            padding: 10px;
+            background: #fff8e1;
+            border-radius: 10px;
+            border: 1px solid #d2b48c;
+        }
+
+        .love-close {
+            padding: 12px 30px;
+            background: #8B5A2B;
+            color: white;
+            border: none;
+            border-radius: 50px;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .love-close:hover {
+            background: #6d4621;
+            transform: translateY(-2px);
+        }
+
+        .overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.2);
+            backdrop-filter: blur(5px);
+            z-index: 999;
+            display: none;
+        }
+
+        .overlay.active {
+            display: block;
+        }
+
+        /* 动画效果 */
+        @keyframes modalPop {
+            0% {
+                transform: translate(-50%, -50%) scale(0.8);
+                opacity: 0;
+            }
+
+            70% {
+                transform: translate(-50%, -50%) scale(1.05);
+                opacity: 1;
+            }
+
+            100% {
+                transform: translate(-50%, -50%) scale(1);
+                opacity: 1;
+            }
+        }
+
+        @keyframes coinFly {
+            0% {
+                opacity: 1;
+                transform: translateY(0) rotate(0deg);
+            }
+
+            100% {
+                opacity: 0;
+                transform: translateY(-80px) rotate(360deg);
+            }
+        }
+
+        @keyframes heartbeat {
+            0% {
+                transform: scale(1);
+            }
+
+            15% {
+                transform: scale(1.1);
+            }
+
+            30% {
+                transform: scale(1);
+            }
+
+            45% {
+                transform: scale(1.1);
+            }
+
+            60% {
+                transform: scale(1);
+            }
+        }
+
+        @keyframes petHappy {
+            0% {
+                transform: scale(1) rotate(0deg);
+            }
+
+            25% {
+                transform: scale(1.2) rotate(5deg);
+            }
+
+            50% {
+                transform: scale(1) rotate(0deg);
+            }
+
+            75% {
+                transform: scale(1.2) rotate(-5deg);
+            }
+
+            100% {
+                transform: scale(1) rotate(0deg);
+            }
+        }
+
+        @keyframes float {
+            0% {
+                transform: translateY(0px);
+            }
+
+            50% {
+                transform: translateY(-10px);
+            }
+
+            100% {
+                transform: translateY(0px);
+            }
+        }
+
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        /* 响应式优化 */
+        @media (max-width: 900px) {
+            .game-main {
+                flex-wrap: wrap;
+            }
+
+            .control-panel {
+                width: 100%;
+            }
+
+            .game-area {
+                min-width: 100%;
+            }
+
+            .puzzle-piece {
+                min-width: 70px;
+            }
+
+            .game-type-btn {
+                min-width: 160px;
+                padding: 15px 25px;
+            }
+
+            .feedback-speech-bubble {
+                right: -50px;
+                min-width: 150px;
+            }
+        }
+
+        @media (max-width: 600px) {
+            body {
+                padding: 10px;
+            }
+
+            .header,
+            .game-selector,
+            .control-panel,
+            .game-area,
+            .exchange-area,
+            .purpose-section,
+            .pet-stories,
+            .pet-diary,
+            .feedback-section {
+                padding: 15px;
+                margin-bottom: 15px;
+            }
+
+            .grid-cell {
+                width: 70px;
+                height: 70px;
+                font-size: 40px;
+            }
+
+            .puzzle-piece {
+                min-width: 60px;
+            }
+
+            .purpose-cards {
+                grid-template-columns: 1fr;
+            }
+
+            .stories-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .feedback-pet {
+                font-size: 60px;
+            }
+
+            .feedback-speech-bubble {
+                position: static;
+                margin-bottom: 10px;
+                border-radius: 20px;
+            }
+
+            .feedback-speech-bubble::after {
+                display: none;
+            }
+
+            .feedback-message {
+                font-size: 16px;
+                padding: 15px 20px;
+            }
+
+            .default-feedback {
+                gap: 15px;
+            }
+
+            .feedback-card {
+                width: 100%;
+            }
+        }
+
+        body {
+            padding-top: 90px !important;
+        }
+    </style>
+</head>
+
+<body>
+
+    <!-- 引入 index 页面的样式 -->
+    <link rel="stylesheet" href="../css/sy.css">
+
+    <!-- 固定头部 -->
+    <header class="site-header snap-section" style="position: fixed; top: 0; left: 0; right: 0; z-index: 1000;">
+        <div class="container header-inner">
+            <div class="logo-area">
+                <span class="logo-icon">🐾</span>
+                <div class="logo-text">
+                    <h1>希望 paws</h1>
+                    <span>流浪猫狗救助站 </span>
+                </div>
+            </div>
+            <nav class="main-nav">
+                <ul>
+                    <li><a href="../index.html">首页</a></li>
+                    <li><a href="about.html">关于我们</a></li>
+                    <li><a href="main.html">归宠驿站</a></li>
+                    <li><a href="yunyang.html">云养爱宠</a></li>
+                    <li><a href="save_stations.html">救助站</a></li>
+                    <li><a href="volunteer.html">志愿信息</a></li>
+                    <li><a href="forum.html">爱心论坛</a></li>
+                </ul>
+            </nav>
+
+            <!-- 用户菜单 -->
+            <div class="user-menu" id="userMenu">
+                <!-- 登录/注册按钮（未登录状态） -->
+                <div id="loginRegisterBtn">
+                    <button class="user-icon-btn" onclick="showLoginModal()">
+                        <span class="animal-icon">🐕</span>
+                        <span>登录/注册</span>
+                        <span class="arrow">▼</span>
+                    </button>
+                </div>
+
+                <!-- 用户信息按钮（登录后状态，默认隐藏） -->
+                <div id="userProfileBtn" style="display: none;">
+                    <button class="user-profile-btn" onclick="toggleUserDropdown()">
+                        <span class="avatar" id="headerAvatar">🐕</span>
+                        <span class="user-name" id="headerUserName">用户</span>
+                        <span class="arrow">▼</span>
+                    </button>
+                </div>
+
+                <!-- 下拉菜单 -->
+                <div class="dropdown-menu" id="userDropdown">
+                    <a href="profile.html" onclick="showProfilePage(); return false;">
+                        <span>👤</span> 个人资料
+                    </a>
+                    <a href="#" onclick="showMyPets(); return false;">
+                        <span>🐾</span> 我的关注
+                    </a>
+                    <a href="my_pets.html" onclick="return false;">
+                        <span>📝</span> 登记走失动物
+                    </a>
+                    <a href="#" onclick="showDonations(); return false;">
+                        <span>❤️</span> 捐赠记录
+                    </a>
+                    <a href="../admin/login.php">
+                        <span>⚙️</span> 管理员后台
+                    </a>
+                    <a href="#" class="logout" onclick="logout(); return false;">
+                        <span>🚪</span> 退出登录
+                    </a>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- 页面内容顶部间距 -->
+    <div style="height: 80px;"></div>
+
+    <script>
+        // 从 localStorage 获取用户信息
+        const user = JSON.parse(localStorage.getItem('user'));
+        
+        if (user) {
+            // 已登录状态
+            document.getElementById('loginRegisterBtn').style.display = 'none';
+            document.getElementById('userProfileBtn').style.display = 'block';
+            document.getElementById('headerUserName').textContent = user.username || '用户';
+            if (user.avatar) {
+                document.getElementById('headerAvatar').textContent = user.avatar;
+            }
+        }
+
+        function toggleUserDropdown() {
+            document.getElementById('userDropdown').classList.toggle('show');
+        }
+
+        // 点击外部关闭下拉菜单
+        document.addEventListener('click', function(e) {
+            const userMenu = document.getElementById('userMenu');
+            if (!userMenu.contains(e.target)) {
+                document.getElementById('userDropdown').classList.remove('show');
+            }
+        });
+
+        function logout() {
+            localStorage.removeItem('user');
+            alert('已退出登录');
+            location.reload();
+        }
+
+        function showLoginModal() {
+            window.location.href = '../index.html#login';
+        }
+
+        function showProfilePage() {
+            window.location.href = 'profile.html';
+        }
+
+        function showMyPets() {
+            window.location.href = 'my_pets.html';
+        }
+
+        function showDonations() {
+            alert('捐赠记录功能开发中...');
+        }
+    </script>
+
+    <div class="app-container">
+        <div class="header">
+            <h1>🐾 云养宠乐园 🐾</h1>
+            <p>每一个生命都值得被温柔以待<br>即使无法朝夕相伴，也能用爱守护——在这里，你可以通过趣味游戏赚取金币，为流浪的小生命送去温暖，收获专属的陪伴与治愈</p>
+        </div>
+
+        <div class="purpose-section">
+            <h2>💖 我们的初心</h2>
+            <p>我们知道，有很多爱动物的朋友因为各种原因无法在现实中养宠物：<br>或许是租房的限制、家人的顾虑，或许是经济的压力、身体的过敏，又或许是暂时的生活节奏不允许...</p>
+            <div class="purpose-cards">
+                <div class="purpose-card">
+                    <h3>🤝 以爱为伴</h3>
+                    <p>在这里，你不需要承担饲养的责任，却能体验陪伴的快乐，用游戏的方式与小动物建立情感连接</p>
+                </div>
+                <div class="purpose-card">
+                    <h3>❤️ 爱心传递</h3>
+                    <p>你赢得的每一枚金币，都能兑换成真实的食物，由志愿者送到流浪动物的手中</p>
+                </div>
+                <div class="purpose-card">
+                    <h3>🌟 治愈彼此</h3>
+                    <p>你的小小善举，不仅温暖了流浪的小生命，也会给忙碌的自己带来一份治愈与心安</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="game-selector">
+            <h2>🎮 选择游戏类型</h2>
+            <div class="game-buttons">
+                <button class="game-type-btn active" data-game="match">🐱 猫狗消消乐（闯关版）</button>
+                <button class="game-type-btn" data-game="puzzle">🧩 宠物拼图游戏</button>
+            </div>
+        </div>
+
+        <div class="game-main">
+            <div class="control-panel">
+                <div class="control-item">
+                    <h3>🎯 当前关卡</h3>
+                    <div class="level-box" id="levelDisplay">1</div>
+                </div>
+                <div class="control-item">
+                    <h3>⏱️ 剩余时间</h3>
+                    <div class="timer-box" id="timer">2:00</div>
+                </div>
+                <div class="control-item">
+                    <h3>💰 我的金币</h3>
+                    <div class="coin-box" id="coinDisplay">0</div>
+                </div>
+                <div class="control-item">
+                    <button class="game-btn start-btn" id="startBtn">开始游戏</button>
+                    <button class="game-btn reset-btn" id="resetBtn" disabled>重置游戏</button>
+                </div>
+                <div class="control-item">
+                    <h3>📖 游戏规则</h3>
+                    <ul class="rules-list">
+                        <li>消消乐：10关难度递增，时间减少，格子增多</li>
+                        <li>拼图：点击图块与空白交换，拼出完整宠物照片</li>
+                        <li>每一份努力，都能变成流浪动物的一餐温暖</li>
+                    </ul>
+                </div>
+            </div>
+
+            <div class="game-area" id="matchGame">
+                <h2>🐱 猫狗消消乐 - 闯关模式</h2>
+                <div class="game-tips">匹配相同的宠物表情，通关获得金币，为流浪小动物兑换食物</div>
+                <div class="result-alert success-alert" id="matchSuccess">🎉 恭喜！通关成功！金币已到账</div>
+                <div class="result-alert fail-alert" id="matchFail">⏰ 时间到！游戏失败，再试一次吧</div>
+                <div class="match-grid" id="matchGrid"></div>
+            </div>
+
+            <div class="game-area" id="puzzleGame" style="display:none;">
+                <h2>🧩 宠物拼图游戏</h2>
+                <div class="game-tips">拼出完整的宠物照片，每完成一次就能为它兑换20金币的食物哦</div>
+
+                <div class="puzzle-header">
+                    <div class="puzzle-preview">
+                        <span class="preview-label">完整照片</span>
+                        <img id="puzzlePreviewImg" class="preview-img" src="" alt="宠物原图">
+                    </div>
+                    <div class="puzzle-stats">
+                        <div class="stat-item">📝 步数: <span id="puzzleSteps">0</span></div>
+                        <div class="stat-item">⏱️ 时间: <span id="puzzleTime">00:00</span></div>
+                    </div>
+                </div>
+
+                <div class="puzzle-size-selector">
+                    <span style="font-weight: bold;">✂️ 切割数量：</span>
+                    <div class="size-option active" data-size="3">3×3 (9块)</div>
+                    <div class="size-option" data-size="4">4×4 (16块)</div>
+                    <div class="size-option" data-size="5">5×5 (25块)</div>
+                </div>
+
+                <div class="result-alert success-alert" id="puzzleSuccess">🎉 恭喜！拼图完成，20金币已到账，小动物会感谢你的</div>
+                <div id="puzzleContainer" class="puzzle-container"></div>
+                <div class="puzzle-controls">
+                    <button class="puzzle-btn" id="puzzleShuffleBtn">🔀 打乱拼图</button>
+                    <button class="puzzle-btn" id="puzzleResetBtn">🔄 重置拼图</button>
+                </div>
+                <div class="pet-selector" id="petSelector">
+                    <span style="font-weight: bold;">🐱 选择宠物：</span>
+                    <div class="pet-option active" data-pet="cat">🐱 橘猫（流浪时被救助）</div>
+                    <div class="pet-option" data-pet="dog">🐶 柴犬（走失后被收留）</div>
+                    <div class="pet-option" data-pet="rabbit">🐰 兔子（被遗弃后获救）</div>
+                    <div class="pet-option" data-pet="corgi">🐕 柯基（救助站的小可爱）</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="pet-stories">
+            <h2>🐾 它们的故事</h2>
+            <div class="stories-grid">
+                <div class="story-card">
+                    <img src="https://images.pexels.com/photos/45201/kitty-cat-kitten-pet-45201.jpeg?auto=compress&cs=tinysrgb&w=500&h=300&fit=crop"
+                        alt="橘猫小橘" class="story-img">
+                    <div class="story-content">
+                        <h3 class="story-title">🐱 小橘</h3>
+                        <p class="story-text">小橘是在小区楼下被发现的，当时只有一个月大，眼睛还没完全睁开。被好心的居民送到救助站后，现在已经长成了活泼的小胖子，最喜欢吃金枪鱼罐头～</p>
+                        <span class="story-tag">已被多人云投喂</span>
+                    </div>
+                </div>
+                <div class="story-card">
+                    <img src="https://images.pexels.com/photos/1805164/pexels-photo-1805164.jpeg?auto=compress&cs=tinysrgb&w=500&h=300&fit=crop"
+                        alt="柴犬小柴" class="story-img">
+                    <div class="story-content">
+                        <h3 class="story-title">🐶 小柴</h3>
+                        <p class="story-text">小柴是走失的狗狗，救助站帮它找了很久主人都没有消息。它性格温顺，特别喜欢吃火腿肠，每天都会在救助站门口等志愿者投喂～</p>
+                        <span class="story-tag">等待云主人</span>
+                    </div>
+                </div>
+                <div class="story-card">
+                    <img src="https://images.pexels.com/photos/326012/pexels-photo-326012.jpeg?auto=compress&cs=tinysrgb&w=500&h=300&fit=crop"
+                        alt="兔子小白" class="story-img">
+                    <div class="story-content">
+                        <h3 class="story-title">🐰 小白</h3>
+                        <p class="story-text">小白是被主人遗弃的宠物兔，刚到救助站时特别胆小，现在慢慢变得亲人了。它最喜欢喝羊奶粉，每次喂食都会主动凑过来～</p>
+                        <span class="story-tag">需要更多关爱</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="exchange-area">
+            <h2>🍬 金币兑换投喂零食</h2>
+            <p style="text-align:center; color:#5d4037; margin-bottom:20px;">你的每一次投喂，都能让流浪的小生命感受到温暖</p>
+            <div class="exchange-grid">
+                <div class="exchange-item">
+                    <div class="item-icon">🥫</div>
+                    <div class="item-name">猫咪罐头</div>
+                    <div class="item-cost">💰 50 金币</div>
+                    <div class="item-desc">含鸡肉+金枪鱼配方，小橘的最爱</div>
+                    <div class="item-like">🐱 喜爱度：★★★★★</div>
+                    <button class="exchange-btn" data-cost="50" data-name="猫咪罐头" data-pet="🐱 小橘">投喂小橘</button>
+                </div>
+                <div class="exchange-item">
+                    <div class="item-icon">🌭</div>
+                    <div class="item-name">狗狗火腿肠</div>
+                    <div class="item-cost">💰 30 金币</div>
+                    <div class="item-desc">无盐无添加，牛肉+胡萝卜，小柴超爱吃</div>
+                    <div class="item-like">🐶 喜爱度：★★★★★</div>
+                    <button class="exchange-btn" data-cost="30" data-name="狗狗火腿肠" data-pet="🐶 小柴">投喂小柴</button>
+                </div>
+                <div class="exchange-item">
+                    <div class="item-icon">🍪</div>
+                    <div class="item-name">宠物零食包</div>
+                    <div class="item-cost">💰 80 金币</div>
+                    <div class="item-desc">混合口味零食礼包，适合所有小动物</div>
+                    <div class="item-like">🐱🐶 喜爱度：★★★★☆</div>
+                    <button class="exchange-btn" data-cost="80" data-name="宠物零食包" data-pet="🐾 所有小动物">投喂大家</button>
+                </div>
+                <div class="exchange-item">
+                    <div class="item-icon">🥛</div>
+                    <div class="item-name">宠物羊奶粉</div>
+                    <div class="item-cost">💰 100 金币</div>
+                    <div class="item-desc">接近母乳配方，易吸收，小白的专属</div>
+                    <div class="item-like">🐱🐶 喜爱度：★★★★★</div>
+                    <button class="exchange-btn" data-cost="100" data-name="宠物羊奶粉" data-pet="🐰 小白">投喂小白</button>
+                </div>
+                <div class="exchange-item">
+                    <div class="item-icon">🥄</div>
+                    <div class="item-name">金枪鱼猫条</div>
+                    <div class="item-cost">💰 20 金币</div>
+                    <div class="item-desc">流质零食，补水又补营养，小橘超爱</div>
+                    <div class="item-like">🐱 喜爱度：★★★★☆</div>
+                    <button class="exchange-btn" data-cost="20" data-name="金枪鱼猫条" data-pet="🐱 小橘">投喂小橘</button>
+                </div>
+                <div class="exchange-item">
+                    <div class="item-icon">🦴</div>
+                    <div class="item-name">狗狗磨牙棒</div>
+                    <div class="item-cost">💰 40 金币</div>
+                    <div class="item-desc">洁齿骨配方，去除牙菌斑，小柴的磨牙神器</div>
+                    <div class="item-like">🐶 喜爱度：★★★★☆</div>
+                    <button class="exchange-btn" data-cost="40" data-name="狗狗磨牙棒" data-pet="🐶 小柴">投喂小柴</button>
+                </div>
+            </div>
+        </div>
+
+        <div class="feedback-section">
+            <h2>🐾 来自小家伙们的感谢</h2>
+
+            <div class="default-feedback">
+                <div class="feedback-card">
+                    <img src="https://images.pexels.com/photos/45201/kitty-cat-kitten-pet-45201.jpeg?auto=compress&cs=tinysrgb&w=200&h=200&fit=crop"
+                        alt="小橘" class="feedback-card-img">
+                    <div class="feedback-card-name">🐱 小橘</div>
+                    <div class="feedback-card-text">
+                        我是小橘～虽然我曾经流浪街头，但是遇到了很多像你一样有爱心的人！谢谢你愿意用游戏赚金币投喂我，每一口罐头都超好吃的～😺
+                    </div>
+                </div>
+
+                <div class="feedback-card">
+                    <img src="https://images.pexels.com/photos/1805164/pexels-photo-1805164.jpeg?auto=compress&cs=tinysrgb&w=200&h=200&fit=crop"
+                        alt="小柴" class="feedback-card-img">
+                    <div class="feedback-card-name">🐶 小柴</div>
+                    <div class="feedback-card-text">
+                        汪汪！我是小柴～谢谢你的火腿肠和磨牙棒！虽然我走失了找不到主人，但救助站的大家都对我超好，还有你这个云主人～🐾
+                    </div>
+                </div>
+
+                <div class="feedback-card">
+                    <img src="https://images.pexels.com/photos/326012/pexels-photo-326012.jpeg?auto=compress&cs=tinysrgb&w=200&h=200&fit=crop"
+                        alt="小白" class="feedback-card-img">
+                    <div class="feedback-card-name">🐰 小白</div>
+                    <div class="feedback-card-text">
+                        我是小白～谢谢你的羊奶粉，甜甜的超好喝！以前我很胆小，现在有了你的投喂，我每天都超开心，也越来越勇敢了～🥕
+                    </div>
+                </div>
+            </div>
+
+            <div class="feedback-content">
+                <div class="feedback-pet-container">
+                    <div class="feedback-pet" id="feedbackPet">😺</div>
+                    <div class="feedback-speech-bubble" id="feedbackSpeechBubble"></div>
+                </div>
+                <div class="feedback-message" id="feedbackMessage">谢谢你的投喂～我吃得饱饱的啦！</div>
+                <div class="feedback-extra" id="feedbackExtra">💞 你的爱心让这个世界更温暖</div>
+            </div>
+        </div>
+
+        <div class="pet-diary">
+            <h2>📖 我的云养日记</h2>
+            <div class="diary-content">
+                <div class="diary-empty" id="diaryEmpty">
+                    📝 还没有投喂记录哦<br>玩游戏赚金币，来给小动物们投喂食物吧<br>每一次投喂都会记录在这里，成为专属于你的暖心回忆
+                </div>
+                <ul class="diary-list" id="diaryList">
+                </ul>
+            </div>
+        </div>
+
+        <div class="overlay" id="overlay"></div>
+        <div class="love-modal" id="loveModal">
+            <div class="love-icon">❤️</div>
+            <div class="love-text" id="modalText">恭喜您云喂宠成功，我们志愿者会帮您给小动物们加餐，将爱心传达到位~</div>
+            <div class="love-volunteer" id="volunteerMessage">
+                🧑‍🤝‍🧑 志愿者小语：今天小橘吃到了你投喂的罐头，吃得可香啦！还主动蹭了我的手～
+            </div>
+            <button class="love-close" id="loveClose">确认</button>
+        </div>
+    </div>
+
+    <script>
+        const petImages = {
+            cat: 'https://images.pexels.com/photos/45201/kitty-cat-kitten-pet-45201.jpeg?auto=compress&cs=tinysrgb&w=500&h=500&fit=crop',
+            dog: 'https://images.pexels.com/photos/1805164/pexels-photo-1805164.jpeg?auto=compress&cs=tinysrgb&w=500&h=500&fit=crop',
+            rabbit: 'https://images.pexels.com/photos/326012/pexels-photo-326012.jpeg?auto=compress&cs=tinysrgb&w=500&h=500&fit=crop',
+            corgi: 'https://images.pexels.com/photos/1108099/pexels-photo-1108099.jpeg?auto=compress&cs=tinysrgb&w=500&h=500&fit=crop'
+        };
+
+        const petFeedbacks = {
+            '🐱 小橘': {
+                emojis: ['😺', '😻', '🐱', '🥰', '😽'],
+                messages: [
+                    "谢谢你的罐头～我吃得超满足！😋 肚子圆滚滚的好开心～",
+                    "小橘今天又长胖啦，都是你的功劳❤️ 下次还想尝尝你投喂的猫条～",
+                    "喵～谢谢你的猫条，超好吃！吃完我给你表演一个翻肚皮～",
+                    "有你的投喂，这个冬天一点都不冷啦🥰 我会乖乖等你下次来看我～",
+                    "今天的罐头特别香！我把碗都舔得干干净净了✨ 爱你哟～"
+                ],
+                extraMessages: [
+                    "🐾 小橘吃完饭后，在阳光下打了好几个滚儿～",
+                    "🐾 志愿者说小橘最近毛色越来越亮了，都是你的功劳～",
+                    "🐾 小橘现在听到脚步声就会跑过来蹭腿，特别亲人～"
+                ],
+                volunteer: [
+                    "志愿者小语：今天小橘吃到了你投喂的罐头，吃得可香啦！还主动蹭了我的手～",
+                    "志愿者小语：小橘吃完猫条后，在院子里打滚撒娇呢～",
+                    "志愿者小语：小橘的毛越来越亮了，谢谢你的照顾！",
+                    "志愿者小语：小橘今天特别粘人，一直围着我喵喵叫，肯定是吃得很开心～",
+                    "志愿者小语：小橘现在是救助站的小明星，好多人都喜欢投喂它～"
+                ]
+            },
+            '🐶 小柴': {
+                emojis: ['🐶', '🐕', '🐾', '🐩', '🥺'],
+                messages: [
+                    "汪汪！谢谢你的火腿肠，超好吃～🍖 我能吃三根都不嫌多～",
+                    "小柴今天超开心，吃完零食还玩了好久球！🎾 下次还要和你玩～",
+                    "磨牙棒太赞啦，我的牙齿更健康了😜 以后我会好好看家保护大家～",
+                    "有你投喂的日子真好🥰 每天最期待的就是吃饭时间啦～",
+                    "谢谢你的爱心！我会永远做你的小跟班🐾 永远陪着你～"
+                ],
+                extraMessages: [
+                    "🐾 小柴吃完后摇了好久的尾巴，把旁边的小伙伴都羡慕坏了～",
+                    "🐾 志愿者说小柴最近学会了新技能，会握手了哦～",
+                    "🐾 小柴现在每天都精力充沛，跑起来像个小炮弹～"
+                ],
+                volunteer: [
+                    "志愿者小语：小柴吃到你投喂的火腿肠，摇了好久的尾巴～",
+                    "志愿者小语：小柴啃着磨牙棒，可专注啦！",
+                    "志愿者小语：小柴今天特别活泼，谢谢你的投喂！",
+                    "志愿者小语：小柴现在看到我就叼着球过来，想和我玩～",
+                    "志愿者小语：小柴的性格越来越开朗了，谢谢你的爱心～"
+                ]
+            },
+            '🐰 小白': {
+                emojis: ['🐰', '🥕', '🌸', '🐇', '💖'],
+                messages: [
+                    "谢谢你的羊奶粉～甜甜的超好喝🥛 我的毛毛都变得软软的～",
+                    "小白今天又长大一点啦，谢谢投喂～🥕 我会好好长大的～",
+                    "啾～谢谢你的爱心，我超喜欢！💖 现在我不怕生了哦～",
+                    "有你的照顾，我再也不是孤零零的小兔子了🥰 每天都很开心～",
+                    "羊奶粉暖暖的，喝完整个人都舒服了✨ 谢谢你的温柔以待～"
+                ],
+                extraMessages: [
+                    "🐾 小白喝完奶后，乖乖地蜷在窝里睡觉，超可爱～",
+                    "🐾 志愿者说小白现在会主动凑过来让人摸头了～",
+                    "🐾 小白最近学会了用小爪子扒拉食盆，萌萌的～"
+                ],
+                volunteer: [
+                    "志愿者小语：小白喝完羊奶粉，乖乖地趴在窝里休息呢～",
+                    "志愿者小语：小白最近胆子大了，会主动靠近人了！",
+                    "志愿者小语：小白的毛软软的，谢谢你的照顾～",
+                    "志愿者小语：小白今天吃了好多，小肚子圆滚滚的～",
+                    "志愿者小语：小白现在是救助站的团宠，大家都很喜欢它～"
+                ]
+            },
+            '🐾 所有小动物': {
+                emojis: ['🐱', '🐶', '🐰', '🐾', '❤️'],
+                messages: [
+                    "所有小家伙都吃到了你投喂的零食，超开心！🥳 大家都向你表示感谢～",
+                    "谢谢你的爱心，让每个小生命都感受到温暖❤️ 流浪的日子因为有你而美好～",
+                    "救助站的小动物们都谢谢你的投喂～🥰 每一份善意都不会被辜负～",
+                    "你的慷慨让整个救助站都充满了温暖✨ 小动物们都吃得饱饱的～",
+                    "因为有像你这样有爱心的人，流浪的小生命才有了希望🌟 感恩遇见～"
+                ],
+                extraMessages: [
+                    "🐾 今天救助站里一片欢声笑语，小家伙们都吃得特别开心～",
+                    "🐾 你的爱心投喂，让志愿者们也感到无比温暖和感动～",
+                    "🐾 每一个被投喂的小动物，都在用自己的方式表达感谢～"
+                ],
+                volunteer: [
+                    "志愿者小语：今天给所有小动物都加餐啦，它们吃得可香了～",
+                    "志愿者小语：看到小动物们吃得开心，我们也超满足！",
+                    "志愿者小语：谢谢你的爱心，让流浪的小生命不再孤单～",
+                    "志愿者小语：今天救助站里特别热闹，小家伙们都活力满满～",
+                    "志愿者小语：你的善举不仅帮助了小动物，也激励了我们继续前行～"
+                ]
+            }
+        };
+
+        const gameConfig = {
+            matchLevels: [[4, 120, 10], [5, 110, 20], [5, 100, 30], [6, 90, 40], [6, 80, 50], [7, 70, 60], [7, 65, 70], [8, 60, 80], [8, 55, 90], [9, 50, 100]],
+            petEmojis: ['😺', '🐶', '🐱', '🐩', '🐈', '🐕', '😻', '🐾', '🐰', '🦊', '🐻', '🦁'],
+            petImages: petImages
+        };
+
+        let gameState = {
+            currentGame: 'match',
+            currentLevel: 1,
+            coins: 0,
+            timeLeft: 120,
+            isPlaying: false,
+            timer: null,
+            selectedCells: [],
+            matchedPairs: 0,
+            totalPairs: 0,
+            puzzleBoard: [],
+            puzzleTiles: [],
+            puzzleGridSize: 3,
+            puzzleCurrentPet: 'cat',
+            puzzleSteps: 0,
+            puzzleStartTime: 0,
+            puzzleTimer: null,
+            feedDiary: []
+        };
+
+        const elements = {
+            gameButtons: document.querySelectorAll('.game-type-btn'),
+            matchGame: document.getElementById('matchGame'),
+            puzzleGame: document.getElementById('puzzleGame'),
+            levelDisplay: document.getElementById('levelDisplay'),
+            timerDisplay: document.getElementById('timer'),
+            coinDisplay: document.getElementById('coinDisplay'),
+            startBtn: document.getElementById('startBtn'),
+            resetBtn: document.getElementById('resetBtn'),
+            matchGrid: document.getElementById('matchGrid'),
+            matchSuccess: document.getElementById('matchSuccess'),
+            matchFail: document.getElementById('matchFail'),
+            puzzleContainer: document.getElementById('puzzleContainer'),
+            puzzleSuccess: document.getElementById('puzzleSuccess'),
+            puzzleShuffleBtn: document.getElementById('puzzleShuffleBtn'),
+            puzzleResetBtn: document.getElementById('puzzleResetBtn'),
+            puzzlePreviewImg: document.getElementById('puzzlePreviewImg'),
+            puzzleSteps: document.getElementById('puzzleSteps'),
+            puzzleTime: document.getElementById('puzzleTime'),
+            sizeOptions: document.querySelectorAll('.size-option'),
+            exchangeBtns: document.querySelectorAll('.exchange-btn'),
+            overlay: document.getElementById('overlay'),
+            loveModal: document.getElementById('loveModal'),
+            loveClose: document.getElementById('loveClose'),
+            modalText: document.getElementById('modalText'),
+            volunteerMessage: document.getElementById('volunteerMessage'),
+            feedbackPet: document.getElementById('feedbackPet'),
+            feedbackMessage: document.getElementById('feedbackMessage'),
+            feedbackSpeechBubble: document.getElementById('feedbackSpeechBubble'),
+            feedbackExtra: document.getElementById('feedbackExtra'),
+            diaryEmpty: document.getElementById('diaryEmpty'),
+            diaryList: document.getElementById('diaryList')
+        };
+
+        function updatePuzzleSteps() { elements.puzzleSteps.textContent = gameState.puzzleSteps; }
+        function resetPuzzleSteps() { gameState.puzzleSteps = 0; updatePuzzleSteps(); }
+
+        function formatPuzzleTime(seconds) {
+            const mins = Math.floor(seconds / 60).toString().padStart(2, '0');
+            const secs = (seconds % 60).toString().padStart(2, '0');
+            return `${mins}:${secs}`;
+        }
+
+        function updatePuzzleTime() {
+            if (!gameState.puzzleStartTime) return;
+            const seconds = Math.floor((Date.now() - gameState.puzzleStartTime) / 1000);
+            elements.puzzleTime.textContent = formatPuzzleTime(seconds);
+        }
+
+        function startPuzzleTimer() {
+            clearInterval(gameState.puzzleTimer);
+            gameState.puzzleStartTime = Date.now();
+            updatePuzzleTime();
+            gameState.puzzleTimer = setInterval(updatePuzzleTime, 1000);
+        }
+
+        function stopPuzzleTimer() { clearInterval(gameState.puzzleTimer); }
+        function resetPuzzleTimer() { stopPuzzleTimer(); gameState.puzzleStartTime = 0; elements.puzzleTime.textContent = '00:00'; }
+
+        function updatePuzzlePreview() {
+            elements.puzzlePreviewImg.src = gameConfig.petImages[gameState.puzzleCurrentPet];
+        }
+
+        async function loadAndCutImage(imageUrl, size) {
+            return new Promise((resolve, reject) => {
+                const img = new Image();
+                img.crossOrigin = "Anonymous";
+                img.onload = () => {
+                    const tileWidth = img.width / size;
+                    const tileHeight = img.height / size;
+                    const tiles = [];
+                    for (let row = 0; row < size; row++) {
+                        for (let col = 0; col < size; col++) {
+                            const canvas = document.createElement('canvas');
+                            canvas.width = tileWidth;
+                            canvas.height = tileHeight;
+                            const ctx = canvas.getContext('2d');
+                            ctx.drawImage(img, col * tileWidth, row * tileHeight, tileWidth, tileHeight, 0, 0, tileWidth, tileHeight);
+                            tiles.push(canvas.toDataURL('image/png'));
+                        }
+                    }
+                    resolve(tiles);
+                };
+                img.onerror = () => reject(new Error('图片加载失败'));
+                img.src = imageUrl;
+            });
+        }
+
+        async function initPuzzle() {
+            const size = gameState.puzzleGridSize;
+            const imageUrl = gameConfig.petImages[gameState.puzzleCurrentPet];
+            updatePuzzlePreview();
+            try {
+                const tiles = await loadAndCutImage(imageUrl, size);
+                gameState.puzzleTiles = tiles;
+                const orderedBoard = [];
+                for (let i = 0; i < size * size; i++) orderedBoard.push(i);
+                gameState.puzzleBoard = [...orderedBoard];
+                renderPuzzle();
+            } catch (error) {
+                console.error('拼图初始化失败', error);
+                elements.puzzleContainer.innerHTML = '<div style="color:red;">图片加载失败，请刷新重试</div>';
+            }
+        }
+
+        function shufflePuzzle() {
+            const size = gameState.puzzleGridSize;
+            const emptyIndex = size * size - 1;
+            let emptyPos = gameState.puzzleBoard.indexOf(emptyIndex);
+            for (let step = 0; step < 500; step++) {
+                const emptyRow = Math.floor(emptyPos / size);
+                const emptyCol = emptyPos % size;
+                const dirs = [[-1, 0], [1, 0], [0, -1], [0, 1]];
+                const validMoves = [];
+                for (let [dr, dc] of dirs) {
+                    const nr = emptyRow + dr, nc = emptyCol + dc;
+                    if (nr >= 0 && nr < size && nc >= 0 && nc < size) validMoves.push(nr * size + nc);
+                }
+                if (validMoves.length > 0) {
+                    const randomIndex = Math.floor(Math.random() * validMoves.length);
+                    const swapPos = validMoves[randomIndex];
+                    [gameState.puzzleBoard[emptyPos], gameState.puzzleBoard[swapPos]] = [gameState.puzzleBoard[swapPos], gameState.puzzleBoard[emptyPos]];
+                    emptyPos = swapPos;
+                }
+            }
+            renderPuzzle();
+            resetPuzzleSteps();
+            resetPuzzleTimer();
+            startPuzzleTimer();
+        }
+
+        function resetPuzzle() {
+            const size = gameState.puzzleGridSize;
+            for (let i = 0; i < size * size; i++) gameState.puzzleBoard[i] = i;
+            renderPuzzle();
+            resetPuzzleSteps();
+            resetPuzzleTimer();
+        }
+
+        function checkPuzzleComplete() {
+            const size = gameState.puzzleGridSize;
+            for (let i = 0; i < size * size; i++) {
+                if (gameState.puzzleBoard[i] !== i) return false;
+            }
+            return true;
+        }
+
+        async function onPuzzleClick(index) {
+            if (!gameState.isPlaying) {
+                alert('请先点击"开始游戏"按钮开始游戏！');
+                return;
+            }
+            const size = gameState.puzzleGridSize;
+            const emptyIndex = size * size - 1;
+            const emptyPos = gameState.puzzleBoard.indexOf(emptyIndex);
+            const emptyRow = Math.floor(emptyPos / size), emptyCol = emptyPos % size;
+            const clickRow = Math.floor(index / size), clickCol = index % size;
+            const isAdjacent = (Math.abs(clickRow - emptyRow) + Math.abs(clickCol - emptyCol)) === 1;
+
+            if (isAdjacent) {
+                [gameState.puzzleBoard[emptyPos], gameState.puzzleBoard[index]] = [gameState.puzzleBoard[index], gameState.puzzleBoard[emptyPos]];
+                renderPuzzle();
+                gameState.puzzleSteps++;
+                updatePuzzleSteps();
+
+                if (checkPuzzleComplete()) {
+                    stopPuzzleTimer();
+                    elements.puzzleSuccess.style.display = 'block';
+                    gameState.coins += 20;
+                    updateCoinDisplay();
+                    showCoinAnimation();
+                    setTimeout(() => { elements.puzzleSuccess.style.display = 'none'; }, 3000);
+                }
+            }
+        }
+
+        function renderPuzzle() {
+            const size = gameState.puzzleGridSize;
+            const emptyIndex = size * size - 1;
+            const pieceSize = size === 3 ? 90 : size === 4 ? 70 : 60;
+            elements.puzzleContainer.style.gridTemplateColumns = `repeat(${size}, ${pieceSize}px)`;
+            elements.puzzleContainer.style.gap = '8px';
+            elements.puzzleContainer.innerHTML = '';
+
+            for (let i = 0; i < gameState.puzzleBoard.length; i++) {
+                const tileIndex = gameState.puzzleBoard[i];
+                const isBlank = (tileIndex === emptyIndex);
+                const piece = document.createElement('div');
+                piece.className = 'puzzle-piece';
+                piece.style.minWidth = `${pieceSize}px`;
+                piece.style.height = `${pieceSize}px`;
+                if (isBlank) {
+                    piece.classList.add('empty');
+                } else if (gameState.puzzleTiles[tileIndex]) {
+                    piece.style.backgroundImage = `url('${gameState.puzzleTiles[tileIndex]}')`;
+                    piece.style.backgroundSize = 'cover';
+                }
+                piece.addEventListener('click', () => onPuzzleClick(i));
+                elements.puzzleContainer.appendChild(piece);
+            }
+        }
+
+        async function changePuzzlePet(pet) {
+            if (gameState.puzzleCurrentPet === pet) return;
+            gameState.puzzleCurrentPet = pet;
+            document.querySelectorAll('.pet-option').forEach(opt => {
+                opt.classList.remove('active');
+                if (opt.dataset.pet === pet) opt.classList.add('active');
+            });
+            await initPuzzle();
+            shufflePuzzle();
+            resetPuzzleSteps();
+            resetPuzzleTimer();
+            startPuzzleTimer();
+        }
+
+        function changePuzzleSize(size) {
+            if (gameState.puzzleGridSize === size) return;
+            elements.sizeOptions.forEach(opt => {
+                opt.classList.remove('active');
+                if (parseInt(opt.dataset.size) === size) opt.classList.add('active');
+            });
+            gameState.puzzleGridSize = size;
+            initPuzzle().then(() => { shufflePuzzle(); resetPuzzleSteps(); resetPuzzleTimer(); startPuzzleTimer(); });
+        }
+
+        function generateMatchGrid(gridSize) {
+            const totalCells = gridSize * gridSize;
+            const usableCells = totalCells % 2 === 0 ? totalCells : totalCells - 1;
+            gameState.totalPairs = usableCells / 2;
+            gameState.matchedPairs = 0;
+            gameState.selectedCells = [];
+            elements.matchGrid.style.gridTemplateColumns = `repeat(${gridSize}, 85px)`;
+            let gridData = [];
+            for (let i = 0; i < gameState.totalPairs; i++) {
+                const emoji = gameConfig.petEmojis[i % gameConfig.petEmojis.length];
+                gridData.push(emoji, emoji);
+            }
+            gridData = gridData.sort(() => Math.random() - 0.5);
+            elements.matchGrid.innerHTML = '';
+            gridData.forEach((emoji, index) => {
+                const cell = document.createElement('div');
+                cell.className = 'grid-cell';
+                cell.textContent = emoji;
+                cell.addEventListener('click', () => selectMatchCell(index, cell));
+                elements.matchGrid.appendChild(cell);
+            });
+        }
+
+        function selectMatchCell(index, cell) {
+            if (!gameState.isPlaying) {
+                alert('请先点击"开始游戏"按钮开始游戏！');
+                return;
+            }
+            if (gameState.selectedCells.length >= 2 || cell.classList.contains('matched')) return;
+            if (gameState.selectedCells.includes(index)) {
+                cell.classList.remove('selected');
+                gameState.selectedCells = gameState.selectedCells.filter(i => i !== index);
+                return;
+            }
+            cell.classList.add('selected');
+            gameState.selectedCells.push(index);
+            if (gameState.selectedCells.length === 2) checkMatch();
+        }
+
+        function checkMatch() {
+            const [idx1, idx2] = gameState.selectedCells;
+            const cells = elements.matchGrid.querySelectorAll('.grid-cell');
+            if (cells[idx1].textContent === cells[idx2].textContent) {
+                cells[idx1].classList.add('matched');
+                cells[idx2].classList.add('matched');
+                gameState.matchedPairs++;
+                gameState.selectedCells = [];
+                if (gameState.matchedPairs === gameState.totalPairs) {
+                    clearInterval(gameState.timer);
+                    gameState.isPlaying = false;
+                    const reward = gameConfig.matchLevels[gameState.currentLevel - 1][2];
+                    gameState.coins += reward;
+                    updateCoinDisplay();
+                    elements.matchSuccess.style.display = 'block';
+                    showCoinAnimation();
+                    if (gameState.currentLevel < 10) {
+                        setTimeout(() => {
+                            gameState.currentLevel++;
+                            updateLevelDisplay();
+                            elements.startBtn.disabled = false;
+                            elements.matchSuccess.style.display = 'none';
+                            alert(`恭喜通关！获得${reward}金币，这些金币可以为流浪小动物兑换${reward >= 50 ? '猫咪罐头' : reward >= 30 ? '狗狗火腿肠' : '金枪鱼猫条'}啦～进入第${gameState.currentLevel}关`);
+                        }, 2000);
+                    } else {
+                        setTimeout(() => alert(`🎉 恭喜通关所有关卡！获得${gameState.coins}金币，你已经可以帮助很多流浪小动物了！`), 2000);
+                    }
+                }
+            } else {
+                setTimeout(() => {
+                    cells[idx1].classList.remove('selected');
+                    cells[idx2].classList.remove('selected');
+                    gameState.selectedCells = [];
+                }, 500);
+            }
+        }
+
+        function startMatchGame() {
+            const levelConfig = gameConfig.matchLevels[gameState.currentLevel - 1];
+            gameState.timeLeft = levelConfig[1];
+            updateTimerDisplay();
+            generateMatchGrid(levelConfig[0]);
+            gameState.timer = setInterval(() => {
+                gameState.timeLeft--;
+                updateTimerDisplay();
+                if (gameState.timeLeft <= 0) {
+                    clearInterval(gameState.timer);
+                    gameState.isPlaying = false;
+                    elements.matchFail.style.display = 'block';
+                    elements.startBtn.disabled = false;
+                    setTimeout(() => elements.matchFail.style.display = 'none', 3000);
+                }
+            }, 1000);
+            alert(`🎮 游戏开始！\n第 ${gameState.currentLevel} 关，时间：${Math.floor(gameState.timeLeft / 60)}分${gameState.timeLeft % 60}秒\n匹配相同的宠物表情，为流浪小动物赢取食物吧！`);
+        }
+
+        async function startPuzzleGame() {
+            await initPuzzle();
+            shufflePuzzle();
+            gameState.isPlaying = true;
+            startPuzzleTimer();
+            alert('🎮 拼图游戏开始！\n点击图块与空白交换，拼出完整宠物照片\n完成拼图就能获得20金币，为小动物兑换食物～');
+        }
+
+        function addFeedRecord(petName, foodName, cost) {
+            const now = new Date();
+            const timeStr = `${now.getFullYear()}-${(now.getMonth() + 1).toString().padStart(2, '0')}-${now.getDate().toString().padStart(2, '0')} ${now.getHours().toString().padStart(2, '0')}:${now.getMinutes().toString().padStart(2, '0')}`;
+
+            const record = {
+                time: timeStr,
+                pet: petName,
+                food: foodName,
+                cost: cost
+            };
+
+            gameState.feedDiary.unshift(record);
+            updateDiaryDisplay();
+            showPetFeedback(petName);
+        }
+
+        function updateDiaryDisplay() {
+            if (gameState.feedDiary.length === 0) {
+                elements.diaryEmpty.style.display = 'block';
+                elements.diaryList.style.display = 'none';
+                return;
+            }
+
+            elements.diaryEmpty.style.display = 'none';
+            elements.diaryList.style.display = 'block';
+            elements.diaryList.innerHTML = '';
+
+            gameState.feedDiary.forEach(record => {
+                const li = document.createElement('li');
+                li.className = 'diary-item';
+                li.innerHTML = `
+                <span class="diary-icon">📅</span>
+                ${record.time} - 投喂${record.pet}：${record.food}（消耗${record.cost}金币）
+            `;
+                elements.diaryList.appendChild(li);
+            });
+        }
+
+        function showPetFeedback(petName) {
+            const feedback = petFeedbacks[petName] || petFeedbacks['🐾 所有小动物'];
+
+            const randomEmoji = feedback.emojis[Math.floor(Math.random() * feedback.emojis.length)];
+            const randomMessage = feedback.messages[Math.floor(Math.random() * feedback.messages.length)];
+            const randomExtra = feedback.extraMessages[Math.floor(Math.random() * feedback.extraMessages.length)];
+
+            elements.feedbackPet.textContent = randomEmoji;
+            elements.feedbackMessage.textContent = randomMessage;
+            elements.feedbackSpeechBubble.textContent = randomMessage;
+            elements.feedbackExtra.textContent = randomExtra;
+
+            elements.feedbackPet.style.display = 'block';
+            elements.feedbackSpeechBubble.style.display = 'block';
+            elements.feedbackMessage.style.display = 'block';
+            elements.feedbackExtra.style.display = 'block';
+
+            elements.feedbackPet.style.animation = 'petHappy 1.5s infinite';
+            elements.feedbackMessage.style.animation = 'fadeInUp 0.5s ease-out';
+            elements.feedbackExtra.style.animation = 'float 3s ease-in-out infinite';
+
+            setTimeout(() => {
+                elements.feedbackSpeechBubble.style.opacity = '0';
+                elements.feedbackExtra.style.opacity = '0';
+                elements.feedbackPet.style.animation = '';
+
+                setTimeout(() => {
+                    elements.feedbackPet.style.display = 'none';
+                    elements.feedbackSpeechBubble.style.display = 'none';
+                    elements.feedbackMessage.style.display = 'none';
+                    elements.feedbackExtra.style.display = 'none';
+                    elements.feedbackSpeechBubble.style.opacity = '1';
+                    elements.feedbackExtra.style.opacity = '1';
+                }, 1000);
+            }, 8000);
+        }
+
+        function startGame() {
+            resetGameState();
+            elements.startBtn.disabled = true;
+            elements.resetBtn.disabled = false;
+            elements.matchSuccess.style.display = 'none';
+            elements.matchFail.style.display = 'none';
+            elements.puzzleSuccess.style.display = 'none';
+            if (gameState.currentGame === 'match') startMatchGame();
+            else startPuzzleGame();
+            gameState.isPlaying = true;
+        }
+
+        function resetGame() {
+            clearInterval(gameState.timer);
+            if (gameState.currentGame === 'match') {
+                gameState.matchedPairs = 0;
+                gameState.totalPairs = 0;
+                gameState.selectedCells = [];
+            } else {
+                initPuzzle().then(() => { resetPuzzle(); resetPuzzleSteps(); resetPuzzleTimer(); });
+            }
+            gameState.isPlaying = false;
+            elements.startBtn.disabled = false;
+            elements.resetBtn.disabled = true;
+            elements.matchGrid.innerHTML = '';
+            elements.puzzleContainer.innerHTML = '';
+            elements.matchSuccess.style.display = 'none';
+            elements.matchFail.style.display = 'none';
+            elements.puzzleSuccess.style.display = 'none';
+        }
+
+        function resetGameState() {
+            clearInterval(gameState.timer);
+            gameState.selectedCells = [];
+            gameState.matchedPairs = 0;
+            gameState.isPlaying = false;
+        }
+
+        function updateLevelDisplay() { elements.levelDisplay.textContent = gameState.currentLevel; }
+        function updateTimerDisplay() {
+            const minutes = Math.floor(gameState.timeLeft / 60);
+            const seconds = gameState.timeLeft % 60;
+            elements.timerDisplay.textContent = `${minutes}:${seconds.toString().padStart(2, '0')}`;
+        }
+        function updateCoinDisplay() { elements.coinDisplay.textContent = gameState.coins; }
+
+        function showCoinAnimation() {
+            const rect = elements.coinDisplay.getBoundingClientRect();
+            for (let i = 0; i < 10; i++) {
+                const coin = document.createElement('div');
+                coin.textContent = '💰';
+                coin.style.position = 'absolute';
+                coin.style.fontSize = '24px';
+                coin.style.left = `${rect.left + Math.random() * rect.width}px`;
+                coin.style.top = `${rect.top + Math.random() * rect.height}px`;
+                coin.style.pointerEvents = 'none';
+                coin.style.animation = 'coinFly 1s ease-out forwards';
+                document.body.appendChild(coin);
+                setTimeout(() => coin.remove(), 1000);
+            }
+        }
+
+        function openLoveModal(petName, foodName) {
+            const feedback = petFeedbacks[petName] || petFeedbacks['🐾 所有小动物'];
+            const randomVolunteer = feedback.volunteer[Math.floor(Math.random() * feedback.volunteer.length)];
+
+            elements.modalText.textContent = `恭喜您为${petName}投喂了${foodName}！我们的志愿者会帮您把这份爱心送到小家伙手中～`;
+            elements.volunteerMessage.textContent = randomVolunteer;
+
+            elements.overlay.classList.add('active');
+            elements.loveModal.classList.add('active');
+        }
+
+        function closeLoveModal() {
+            elements.overlay.classList.remove('active');
+            elements.loveModal.classList.remove('active');
+        }
+
+        function bindEvents() {
+            elements.gameButtons.forEach(btn => {
+                btn.addEventListener('click', () => {
+                    elements.gameButtons.forEach(b => b.classList.remove('active'));
+                    btn.classList.add('active');
+                    gameState.currentGame = btn.dataset.game;
+                    if (gameState.currentGame === 'match') {
+                        elements.matchGame.style.display = 'flex';
+                        elements.puzzleGame.style.display = 'none';
+                    } else {
+                        elements.matchGame.style.display = 'none';
+                        elements.puzzleGame.style.display = 'flex';
+                    }
+                    resetGame();
+                    if (gameState.currentGame === 'puzzle') {
+                        initPuzzle().then(() => { shufflePuzzle(); resetPuzzleSteps(); resetPuzzleTimer(); startPuzzleTimer(); });
+                    }
+                });
+            });
+
+            elements.startBtn.addEventListener('click', startGame);
+            elements.resetBtn.addEventListener('click', resetGame);
+            elements.puzzleShuffleBtn.addEventListener('click', () => { if (gameState.currentGame === 'puzzle') shufflePuzzle(); });
+            elements.puzzleResetBtn.addEventListener('click', () => { if (gameState.currentGame === 'puzzle') resetPuzzle(); });
+
+            document.querySelectorAll('.pet-option').forEach(opt => {
+                opt.addEventListener('click', () => { if (gameState.currentGame === 'puzzle') changePuzzlePet(opt.dataset.pet); });
+            });
+
+            elements.sizeOptions.forEach(opt => {
+                opt.addEventListener('click', () => { if (gameState.currentGame === 'puzzle') changePuzzleSize(parseInt(opt.dataset.size)); });
+            });
+
+            elements.exchangeBtns.forEach(btn => {
+                btn.addEventListener('click', () => {
+                    const cost = parseInt(btn.dataset.cost);
+                    const name = btn.dataset.name;
+                    const pet = btn.dataset.pet || '🐾 所有小动物';
+
+                    if (gameState.coins >= cost) {
+                        gameState.coins -= cost;
+                        updateCoinDisplay();
+                        addFeedRecord(pet, name, cost);
+                        openLoveModal(pet, name);
+                    } else {
+                        alert(`金币不足！为${pet}投喂${name}需要${cost}金币，当前只有${gameState.coins}金币\n快去玩游戏赚金币吧，每一份努力都能温暖小生命～`);
+                    }
+                });
+            });
+
+            elements.loveClose.addEventListener('click', closeLoveModal);
+        }
+
+        function init() {
+            bindEvents();
+            updateLevelDisplay();
+            updateTimerDisplay();
+            updateCoinDisplay();
+            updatePuzzlePreview();
+            updateDiaryDisplay();
+
+            // 初始化时显示游戏网格（不启动计时器）
+            if (gameState.currentGame === 'match') {
+                const levelConfig = gameConfig.matchLevels[gameState.currentLevel - 1];
+                generateMatchGrid(levelConfig[0]);
+            } else {
+                initPuzzle().then(() => { renderPuzzle(); });
+            }
+        }
+
+        init();
+    </script>
+
+<!-- 极简页脚 -->
+<footer class="simple-footer" style="background: #faf8f5; text-align: center; padding: 20px 0; margin-top: 0; font-size: 0.9rem; color: #666; border-top: 1px solid #f2c29b;">
+    <p>© 2026 希望 paws · 专注流浪动物保护</p>
+    <p>
+        <a href="./about.html" style="color: #8B5A2B; text-decoration: none; margin: 0 6px;">关于我们</a> |
+        <a href="javascript:void(0)" onclick="showContactModal()" style="color: #8B5A2B; text-decoration: none; margin: 0 6px;">联系我们</a> |
+        <a href="javascript:void(0)" onclick="showFinanceModalFooter()" style="color: #8B5A2B; text-decoration: none; margin: 0 6px;">财务公开</a>
+    </p>
+</footer>
+
+<!-- 联系我们弹窗 -->
+<div id="contactModal" style="display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.5); z-index: 10000; justify-content: center; align-items: center;">
+    <div style="background: white; padding: 30px; border-radius: 20px; max-width: 500px; width: 90%; max-height: 80vh; overflow-y: auto; position: relative; box-shadow: 0 10px 40px rgba(0,0,0,0.3);">
+        <button onclick="closeContactModal()" style="position: absolute; top: 15px; right: 15px; background: none; border: none; font-size: 1.5rem; cursor: pointer; z-index: 10;">✕</button>
+        <h2 style="color: #2f5d62; margin-bottom: 20px; text-align: center;">📞 联系我们</h2>
+        <div style="background: #f9f6f2; padding: 20px; border-radius: 15px; margin-bottom: 20px;">
+            <h3 style="color: #8B5A2B; margin-bottom: 15px;">📍 联系方式</h3>
+            <div style="margin-bottom: 15px;">
+                <p style="margin-bottom: 8px;"><strong>地址：</strong>江苏省淮安市清江浦区希望 paws 流浪动物救助基地</p>
+                <p style="margin-bottom: 8px;"><strong>电话：</strong>15161779596（工作日 9:00-18:00）</p>
+                <p style="margin-bottom: 8px;"><strong>邮箱：</strong>contact@hopepaws.org</p>
+            </div>
+        </div>
+        <div style="background: #fff8f0; padding: 20px; border-radius: 15px; margin-bottom: 20px;">
+            <h3 style="color: #8B5A2B; margin-bottom: 15px;">💬 留言咨询</h3>
+            <p style="color: #666; font-size: 0.9rem;">如果您发现流浪动物需要救助，或者想加入我们的公益行动，请通过以下方式联系我们，让我们一起为流浪动物创造更美好的未来。</p>
+        </div>
+        <div style="text-align: center;">
+            <button onclick="closeContactModal()" style="display: inline-block; background: #8B5A2B; color: white; padding: 10px 25px; border-radius: 25px; border: none; cursor: pointer; font-size: 1rem;">OK</button>
+        </div>
+    </div>
+</div>
+
+<!-- 财务公示弹窗 -->
+<div id="financeModal" style="display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.5); z-index: 10000; justify-content: center; align-items: center;">
+    <div style="background: white; padding: 30px; border-radius: 20px; max-width: 500px; width: 90%; max-height: 80vh; overflow-y: auto; position: relative; box-shadow: 0 10px 40px rgba(0,0,0,0.3);">
+        <button onclick="closeFinanceModal()" style="position: absolute; top: 15px; right: 15px; background: none; border: none; font-size: 1.5rem; cursor: pointer; z-index: 10;">✕</button>
+        <h2 style="color: #2f5d62; margin-bottom: 20px; text-align: center;">📊 财务公示</h2>
+        <div style="background: #f9f6f2; padding: 20px; border-radius: 15px; margin-bottom: 20px;">
+            <h3 style="color: #8B5A2B; margin-bottom: 15px;">2025年12月收支明细</h3>
+            <table style="width: 100%; border-collapse: collapse; font-size: 0.9rem;">
+                <tr style="border-bottom: 1px solid #ddd;">
+                    <td style="padding: 8px;">捐款收入</td>
+                    <td style="padding: 8px; text-align: right; color: #4CAF50;">+¥12,580</td>
+                </tr>
+                <tr style="border-bottom: 1px solid #ddd;">
+                    <td style="padding: 8px;">医疗支出</td>
+                    <td style="padding: 8px; text-align: right; color: #f44336;">-¥8,420</td>
+                </tr>
+                <tr style="border-bottom: 1px solid #ddd;">
+                    <td style="padding: 8px;">粮食支出</td>
+                    <td style="padding: 8px; text-align: right; color: #f44336;">-¥3,650</td>
+                </tr>
+                <tr style="border-bottom: 1px solid #ddd;">
+                    <td style="padding: 8px;">其他支出</td>
+                    <td style="padding: 8px; text-align: right; color: #f44336;">-¥1,280</td>
+                </tr>
+                <tr style="font-weight: bold; background: #fff8f0;">
+                    <td style="padding: 8px;">本月结余</td>
+                    <td style="padding: 8px; text-align: right; color: #4CAF50;">+¥770</td>
+                </tr>
+            </table>
+        </div>
+        <div style="text-align: center;">
+            <button onclick="closeFinanceModal()" style="display: inline-block; background: #8B5A2B; color: white; padding: 10px 25px; border-radius: 25px; border: none; cursor: pointer; font-size: 1rem;">OK</button>
+        </div>
+    </div>
+</div>
+
+<script>
+    // 联系我们弹窗
+    function showContactModal() {
+        const modal = document.getElementById('contactModal');
+        modal.style.display = 'flex';
+    }
+
+    function closeContactModal() {
+        const modal = document.getElementById('contactModal');
+        modal.style.display = 'none';
+    }
+
+    // 财务公开弹窗（页脚调用）
+    function showFinanceModalFooter() {
+        const modal = document.getElementById('financeModal');
+        modal.style.display = 'flex';
+    }
+
+    function closeFinanceModal() {
+        const modal = document.getElementById('financeModal');
+        modal.style.display = 'none';
+    }
+
+    // 点击弹窗外部关闭
+    document.addEventListener('click', function(e) {
+        const contactModal = document.getElementById('contactModal');
+        const financeModal = document.getElementById('financeModal');
+        if (e.target === contactModal) {
+            closeContactModal();
+        }
+        if (e.target === financeModal) {
+            closeFinanceModal();
+        }
+    });
+</script>
+
+<!-- AI宠物助手 -->
+<link rel="stylesheet" href="../css/ai-chat.css">
+<script src="../js/ai-chat.js"></script>
+</body>
+
+</html>

@@ -1,0 +1,122 @@
+<!-- 引入 index 页面的样式 -->
+<link rel="stylesheet" href="../css/sy.css">
+
+<!-- 固定头部 -->
+<header class="site-header snap-section" style="position: fixed; top: 0; left: 0; right: 0; z-index: 1000;">
+    <div class="container header-inner">
+        <div class="logo-area">
+            <span class="logo-icon">🐾</span>
+            <div class="logo-text">
+                <h1>希望 paws</h1>
+                <span>流浪猫狗救助站 </span>
+            </div>
+        </div>
+        <nav class="main-nav">
+            <ul>
+                <li><a href="../index.html">首页</a></li>
+                <li><a href="about.html">关于我们</a></li>
+                <li><a href="main.html">归宠驿站</a></li>
+                <li><a href="yunyang.html">云养爱宠</a></li>
+                <li><a href="save_stations.html">救助站</a></li>
+                <li><a href="volunteer.html">志愿信息</a></li>
+                <li><a href="forum.html">爱心论坛</a></li>
+            </ul>
+        </nav>
+
+        <!-- 用户菜单 -->
+        <div class="user-menu" id="userMenu">
+            <!-- 登录/注册按钮（未登录状态） -->
+            <div id="loginRegisterBtn">
+                <button class="user-icon-btn" onclick="showLoginModal()">
+                    <span class="animal-icon">🐕</span>
+                    <span>登录/注册</span>
+                    <span class="arrow">▼</span>
+                </button>
+            </div>
+
+            <!-- 用户信息按钮（登录后状态，默认隐藏） -->
+            <div id="userProfileBtn" style="display: none;">
+                <button class="user-profile-btn" onclick="toggleUserDropdown()">
+                    <span class="avatar" id="headerAvatar">🐕</span>
+                    <span class="user-name" id="headerUserName">用户</span>
+                    <span class="arrow">▼</span>
+                </button>
+            </div>
+
+            <!-- 下拉菜单 -->
+            <div class="dropdown-menu" id="userDropdown">
+                <a href="profile.html" onclick="showProfilePage(); return false;">
+                    <span>👤</span> 个人资料
+                </a>
+                <a href="#" onclick="showMyPets(); return false;">
+                    <span>🐾</span> 我的关注
+                </a>
+                <a href="my_pets.html" onclick="return false;">
+                    <span>📝</span> 登记走失动物
+                </a>
+                <a href="#" onclick="showDonations(); return false;">
+                    <span>❤️</span> 捐赠记录
+                </a>
+                <a href="../admin/login.php">
+                    <span>⚙️</span> 管理员后台
+                </a>
+                <a href="#" class="logout" onclick="logout(); return false;">
+                    <span>🚪</span> 退出登录
+                </a>
+            </div>
+        </div>
+    </div>
+</header>
+
+<!-- 页面内容顶部间距 -->
+<div style="height: 80px;"></div>
+
+<script>
+    // 从 localStorage 获取用户信息
+    const user = JSON.parse(localStorage.getItem('user'));
+    
+    if (user) {
+        // 已登录状态
+        document.getElementById('loginRegisterBtn').style.display = 'none';
+        document.getElementById('userProfileBtn').style.display = 'block';
+        document.getElementById('headerUserName').textContent = user.username || '用户';
+        if (user.avatar) {
+            document.getElementById('headerAvatar').textContent = user.avatar;
+        }
+    }
+
+    function toggleUserDropdown() {
+        document.getElementById('userDropdown').classList.toggle('show');
+    }
+
+    // 点击外部关闭下拉菜单
+    document.addEventListener('click', function(e) {
+        const userMenu = document.getElementById('userMenu');
+        if (!userMenu.contains(e.target)) {
+            document.getElementById('userDropdown').classList.remove('show');
+        }
+    });
+
+    function logout() {
+        localStorage.removeItem('user');
+        alert('已退出登录');
+        location.reload();
+    }
+
+    function showLoginModal() {
+        // 跳转到登录页面或显示登录弹窗
+        window.location.href = '../index.html#login';
+    }
+
+    function showProfilePage() {
+        window.location.href = 'profile.html';
+    }
+
+    function showMyPets() {
+        window.location.href = 'my_pets.html';
+    }
+
+    function showDonations() {
+        alert('捐赠记录功能开发中...');
+    }
+</script>

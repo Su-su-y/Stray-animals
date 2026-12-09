@@ -1,0 +1,1003 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>希望 paws - 后台管理系统</title>
+    <style>
+        /* 基础样式 */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: "Microsoft Yahei", sans-serif;
+        }
+        body {
+            background-color: #f5f5f5;
+        }
+        .container {
+            width: 95%;
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+        /* 头部样式 */
+        .admin-header {
+            background-color: #2c3e50;
+            color: white;
+            padding: 15px 0;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+        }
+        .header-inner {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .logo {
+            font-size: 1.5rem;
+            font-weight: bold;
+        }
+        .logout-btn {
+            background-color: #e74c3c;
+            color: white;
+            border: none;
+            padding: 8px 15px;
+            border-radius: 4px;
+            cursor: pointer;
+            transition: background-color 0.3s;
+        }
+        .logout-btn:hover {
+            background-color: #c0392b;
+        }
+        /* 导航标签 */
+        .admin-tabs {
+            display: flex;
+            background-color: white;
+            border-radius: 8px 8px 0 0;
+            margin-top: 20px;
+            overflow: hidden;
+        }
+        .tab-btn {
+            padding: 15px 25px;
+            border: none;
+            background: none;
+            cursor: pointer;
+            font-size: 1rem;
+            font-weight: 500;
+            color: #666;
+            transition: all 0.3s;
+        }
+        .tab-btn.active {
+            background-color: #3498db;
+            color: white;
+        }
+        .tab-btn:hover:not(.active) {
+            background-color: #f0f0f0;
+        }
+        /* 内容区域 */
+        .tab-content {
+            display: none;
+            background-color: white;
+            padding: 20px;
+            border-radius: 0 0 8px 8px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+            margin-bottom: 20px;
+        }
+        .tab-content.active {
+            display: block;
+        }
+        /* 按钮样式 */
+        .btn {
+            padding: 8px 15px;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 0.9rem;
+            transition: background-color 0.3s;
+            margin: 5px;
+        }
+        .btn-primary {
+            background-color: #3498db;
+            color: white;
+        }
+        .btn-primary:hover {
+            background-color: #2980b9;
+        }
+        .btn-success {
+            background-color: #2ecc71;
+            color: white;
+        }
+        .btn-success:hover {
+            background-color: #27ae60;
+        }
+        .btn-danger {
+            background-color: #e74c3c;
+            color: white;
+        }
+        .btn-danger:hover {
+            background-color: #c0392b;
+        }
+        /* 表格样式 */
+        .data-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 20px 0;
+        }
+        .data-table th, .data-table td {
+            padding: 12px 15px;
+            text-align: left;
+            border-bottom: 1px solid #ddd;
+        }
+        .data-table th {
+            background-color: #f8f9fa;
+            font-weight: 600;
+        }
+        .data-table tr:hover {
+            background-color: #f5f5f5;
+        }
+        /* 表单样式 */
+        .form-group {
+            margin-bottom: 15px;
+        }
+        .form-group label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: 500;
+        }
+        .form-group input, .form-group select, .form-group textarea {
+            width: 100%;
+            padding: 8px 10px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            font-size: 0.9rem;
+        }
+        .form-group textarea {
+            resize: vertical;
+            min-height: 80px;
+        }
+        .form-modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0,0,0,0.5);
+            z-index: 1000;
+            align-items: center;
+            justify-content: center;
+        }
+        .modal-inner {
+            background-color: white;
+            padding: 25px;
+            border-radius: 8px;
+            width: 90%;
+            max-width: 600px;
+            max-height: 90vh;
+            overflow-y: auto;
+        }
+        .modal-close {
+            float: right;
+            background: none;
+            border: none;
+            font-size: 1.2rem;
+            cursor: pointer;
+            color: #666;
+        }
+        .modal-title {
+            margin-bottom: 20px;
+            font-size: 1.2rem;
+            font-weight: 600;
+        }
+        /* 导入导出区域 */
+        .excel-ops {
+            margin: 15px 0;
+            display: flex;
+            gap: 10px;
+            align-items: center;
+        }
+        .file-input {
+            display: none;
+        }
+        .file-label {
+            padding: 8px 15px;
+            background-color: #95a5a6;
+            color: white;
+            border-radius: 4px;
+            cursor: pointer;
+        }
+        .file-label:hover {
+            background-color: #7f8c8d;
+        }
+    </style>
+</head>
+<body>
+    <!-- 管理员头部 -->
+    <header class="admin-header">
+        <div class="container header-inner">
+            <div class="logo">希望 paws · 后台管理系统</div>
+            <button class="logout-btn" onclick="logoutAdmin()">退出登录</button>
+        </div>
+    </header>
+
+    <div class="container">
+        <!-- 导航标签 -->
+        <div class="admin-tabs">
+            <button class="tab-btn active" onclick="switchTab('user')">用户信息</button>
+            <button class="tab-btn" onclick="switchTab('animal')">流浪动物信息</button>
+            <button class="tab-btn" onclick="switchTab('adopter')">收养人信息</button>
+            <button class="tab-btn" onclick="switchTab('adopter-audit')">待审核收养人</button>
+            <button class="tab-btn" onclick="switchTab('found-animal')">捡到动物登记</button>
+            <button class="tab-btn" onclick="switchTab('volunteer')">志愿者信息</button>
+            <button class="tab-btn" onclick="switchTab('volunteer-apply')">志愿者申请</button>
+        </div>
+
+        <!-- 1. 用户信息标签页 -->
+        <div class="tab-content active" id="user-tab">
+            <div class="excel-ops">
+                <button class="btn btn-success" onclick="exportExcel('user')">导出Excel</button>
+                <label class="file-label">
+                    导入Excel
+                    <input type="file" class="file-input" id="user-excel-import" accept=".xlsx,.xls" onchange="importExcel('user', this)">
+                </label>
+                <button class="btn btn-primary" onclick="openAddModal('user')">添加用户</button>
+            </div>
+            <table class="data-table" id="user-table">
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>昵称</th>
+                        <th>角色</th>
+                        <th>注册时间</th>
+                        <th>操作</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <!-- 数据由JS动态填充 -->
+                </tbody>
+            </table>
+        </div>
+
+        <!-- 2. 流浪动物信息标签页 -->
+        <div class="tab-content" id="animal-tab">
+            <div class="excel-ops">
+                <button class="btn btn-success" onclick="exportExcel('animal')">导出Excel</button>
+                <label class="file-label">
+                    导入Excel
+                    <input type="file" class="file-input" id="animal-excel-import" accept=".xlsx,.xls" onchange="importExcel('animal', this)">
+                </label>
+                <button class="btn btn-primary" onclick="openAddModal('animal')">添加动物</button>
+            </div>
+            <table class="data-table" id="animal-table">
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>名字</th>
+                        <th>类型（猫/狗）</th>
+                        <th>年龄</th>
+                        <th>状态（待领养/已领养）</th>
+                        <th>操作</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <!-- 数据由JS动态填充 -->
+                </tbody>
+            </table>
+        </div>
+
+        <!-- 3. 收养人信息标签页 -->
+        <div class="tab-content" id="adopter-tab">
+            <div class="excel-ops">
+                <button class="btn btn-success" onclick="exportExcel('adopter')">导出Excel</button>
+                <label class="file-label">
+                    导入Excel
+                    <input type="file" class="file-input" id="adopter-excel-import" accept=".xlsx,.xls" onchange="importExcel('adopter', this)">
+                </label>
+                <button class="btn btn-primary" onclick="openAddModal('adopter')">添加收养人</button>
+            </div>
+            <table class="data-table" id="adopter-table">
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>姓名</th>
+                        <th>联系方式</th>
+                        <th>收养动物</th>
+                        <th>收养时间</th>
+                        <th>操作</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <!-- 数据由JS动态填充 -->
+                </tbody>
+            </table>
+        </div>
+
+        <!-- 4. 待审核收养人标签页 -->
+        <div class="tab-content" id="adopter-audit-tab">
+            <div class="excel-ops">
+                <button class="btn btn-success" onclick="exportExcel('adopter-audit')">导出Excel</button>
+                <label class="file-label">
+                    导入Excel
+                    <input type="file" class="file-input" id="adopter-audit-excel-import" accept=".xlsx,.xls" onchange="importExcel('adopter-audit', this)">
+                </label>
+            </div>
+            <table class="data-table" id="adopter-audit-table">
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>姓名</th>
+                        <th>联系方式</th>
+                        <th>申请收养动物</th>
+                        <th>申请时间</th>
+                        <th>操作</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <!-- 数据由JS动态填充 -->
+                </tbody>
+            </table>
+        </div>
+
+        <!-- 5. 捡到动物登记标签页 -->
+        <div class="tab-content" id="found-animal-tab">
+            <div class="excel-ops">
+                <button class="btn btn-success" onclick="exportExcel('found-animal')">导出Excel</button>
+                <label class="file-label">
+                    导入Excel
+                    <input type="file" class="file-input" id="found-animal-excel-import" accept=".xlsx,.xls" onchange="importExcel('found-animal', this)">
+                </label>
+                <button class="btn btn-primary" onclick="openAddModal('found-animal')">添加登记</button>
+            </div>
+            <table class="data-table" id="found-animal-table">
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>发现人</th>
+                        <th>联系方式</th>
+                        <th>动物类型</th>
+                        <th>发现地点</th>
+                        <th>发现时间</th>
+                        <th>操作</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <!-- 数据由JS动态填充 -->
+                </tbody>
+            </table>
+        </div>
+
+        <!-- 6. 志愿者信息标签页 -->
+        <div class="tab-content" id="volunteer-tab">
+            <div class="excel-ops">
+                <button class="btn btn-success" onclick="exportExcel('volunteer')">导出Excel</button>
+                <label class="file-label">
+                    导入Excel
+                    <input type="file" class="file-input" id="volunteer-excel-import" accept=".xlsx,.xls" onchange="importExcel('volunteer', this)">
+                </label>
+                <button class="btn btn-primary" onclick="openAddModal('volunteer')">添加志愿者</button>
+            </div>
+            <table class="data-table" id="volunteer-table">
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>姓名</th>
+                        <th>联系方式</th>
+                        <th>服务时长（小时）</th>
+                        <th>加入时间</th>
+                        <th>操作</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <!-- 数据由JS动态填充 -->
+                </tbody>
+            </table>
+        </div>
+
+        <!-- 7. 志愿者申请标签页 -->
+        <div class="tab-content" id="volunteer-apply-tab">
+            <div class="excel-ops">
+                <button class="btn btn-success" onclick="exportExcel('volunteer-apply')">导出Excel</button>
+                <label class="file-label">
+                    导入Excel
+                    <input type="file" class="file-input" id="volunteer-apply-excel-import" accept=".xlsx,.xls" onchange="importExcel('volunteer-apply', this)">
+                </label>
+            </div>
+            <table class="data-table" id="volunteer-apply-table">
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>姓名</th>
+                        <th>联系方式</th>
+                        <th>申请时间</th>
+                        <th>操作</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <!-- 数据由JS动态填充 -->
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <!-- 添加/编辑数据的模态框 -->
+    <div class="form-modal" id="data-modal">
+        <div class="modal-inner">
+            <button class="modal-close" onclick="closeModal()">✕</button>
+            <h3 class="modal-title" id="modal-title">添加数据</h3>
+            <form id="data-form">
+                <!-- 表单内容由JS动态生成 -->
+            </form>
+            <div style="margin-top: 20px; text-align: right;">
+                <button class="btn btn-danger" onclick="closeModal()">取消</button>
+                <button class="btn btn-primary" onclick="saveData()">保存</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 引入Excel处理库（SheetJS） -->
+    <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+    <script>
+        // 全局变量
+        let currentTab = 'user'; // 当前激活的标签
+        let currentEditId = null; // 当前编辑的ID
+        let dataStore = {
+            // 初始化模拟数据
+            user: [
+                { id: 1, nickname: 'admin', role: '管理员', registerTime: '2026-01-01' },
+                { id: 2, nickname: '爱心用户1', role: '普通用户', registerTime: '2026-01-05' }
+            ],
+            animal: [
+                { id: 1, name: '小橘', type: '猫', age: '1岁', status: '待领养' },
+                { id: 2, name: '花花', type: '狗', age: '2岁', status: '已领养' }
+            ],
+            adopter: [
+                { id: 1, name: '张三', phone: '13800138000', animal: '花花', adoptTime: '2026-02-01' }
+            ],
+            'adopter-audit': [
+                { id: 1, name: '李四', phone: '13900139000', animal: '小橘', applyTime: '2026-03-01' }
+            ],
+            'found-animal': [
+                { id: 1, founder: '王五', phone: '13700137000', animalType: '猫', address: '南京市江宁区', foundTime: '2026-02-15' }
+            ],
+            volunteer: [
+                { id: 1, name: '赵六', phone: '13600136000', serviceHours: 20, joinTime: '2026-01-10' }
+            ],
+            'volunteer-apply': [
+                { id: 1, name: '钱七', phone: '13500135000', applyTime: '2026-03-05' }
+            ]
+        };
+
+        // 标签切换
+        function switchTab(tabName) {
+            // 移除所有激活状态
+            document.querySelectorAll('.tab-btn').forEach(btn => btn.classList.remove('active'));
+            document.querySelectorAll('.tab-content').forEach(content => content.classList.remove('active'));
+            // 激活当前标签
+            event.target.classList.add('active');
+            document.getElementById(`${tabName}-tab`).classList.add('active');
+            currentTab = tabName;
+            // 刷新表格数据
+            renderTable(tabName);
+        }
+
+        // 渲染表格
+        function renderTable(tabName) {
+            const tableBody = document.getElementById(`${tabName}-table`).querySelector('tbody');
+            tableBody.innerHTML = '';
+            const dataList = dataStore[tabName];
+
+            if (dataList.length === 0) {
+                tableBody.innerHTML = `<tr><td colspan="10" style="text-align:center; color:#999;">暂无数据</td></tr>`;
+                return;
+            }
+
+            // 根据不同标签渲染不同列
+            dataList.forEach(item => {
+                const tr = document.createElement('tr');
+                switch (tabName) {
+                    case 'user':
+                        tr.innerHTML = `
+                            <td>${item.id}</td>
+                            <td>${item.nickname}</td>
+                            <td>${item.role}</td>
+                            <td>${item.registerTime}</td>
+                            <td>
+                                <button class="btn btn-primary" onclick="openEditModal('${tabName}', ${item.id})">编辑</button>
+                                <button class="btn btn-danger" onclick="deleteData('${tabName}', ${item.id})">删除</button>
+                            </td>
+                        `;
+                        break;
+                    case 'animal':
+                        tr.innerHTML = `
+                            <td>${item.id}</td>
+                            <td>${item.name}</td>
+                            <td>${item.type}</td>
+                            <td>${item.age}</td>
+                            <td>${item.status}</td>
+                            <td>
+                                <button class="btn btn-primary" onclick="openEditModal('${tabName}', ${item.id})">编辑</button>
+                                <button class="btn btn-danger" onclick="deleteData('${tabName}', ${item.id})">删除</button>
+                            </td>
+                        `;
+                        break;
+                    case 'adopter':
+                        tr.innerHTML = `
+                            <td>${item.id}</td>
+                            <td>${item.name}</td>
+                            <td>${item.phone}</td>
+                            <td>${item.animal}</td>
+                            <td>${item.adoptTime}</td>
+                            <td>
+                                <button class="btn btn-primary" onclick="openEditModal('${tabName}', ${item.id})">编辑</button>
+                                <button class="btn btn-danger" onclick="deleteData('${tabName}', ${item.id})">删除</button>
+                            </td>
+                        `;
+                        break;
+                    case 'adopter-audit':
+                        tr.innerHTML = `
+                            <td>${item.id}</td>
+                            <td>${item.name}</td>
+                            <td>${item.phone}</td>
+                            <td>${item.animal}</td>
+                            <td>${item.applyTime}</td>
+                            <td>
+                                <button class="btn btn-success" onclick="passAudit(${item.id})">通过</button>
+                                <button class="btn btn-danger" onclick="rejectAudit(${item.id})">拒绝</button>
+                            </td>
+                        `;
+                        break;
+                    case 'found-animal':
+                        tr.innerHTML = `
+                            <td>${item.id}</td>
+                            <td>${item.founder}</td>
+                            <td>${item.phone}</td>
+                            <td>${item.animalType}</td>
+                            <td>${item.address}</td>
+                            <td>${item.foundTime}</td>
+                            <td>
+                                <button class="btn btn-primary" onclick="openEditModal('${tabName}', ${item.id})">编辑</button>
+                                <button class="btn btn-danger" onclick="deleteData('${tabName}', ${item.id})">删除</button>
+                            </td>
+                        `;
+                        break;
+                    case 'volunteer':
+                        tr.innerHTML = `
+                            <td>${item.id}</td>
+                            <td>${item.name}</td>
+                            <td>${item.phone}</td>
+                            <td>${item.serviceHours}</td>
+                            <td>${item.joinTime}</td>
+                            <td>
+                                <button class="btn btn-primary" onclick="openEditModal('${tabName}', ${item.id})">编辑</button>
+                                <button class="btn btn-danger" onclick="deleteData('${tabName}', ${item.id})">删除</button>
+                            </td>
+                        `;
+                        break;
+                    case 'volunteer-apply':
+                        tr.innerHTML = `
+                            <td>${item.id}</td>
+                            <td>${item.name}</td>
+                            <td>${item.phone}</td>
+                            <td>${item.applyTime}</td>
+                            <td>
+                                <button class="btn btn-success" onclick="passVolunteer(${item.id})">通过</button>
+                                <button class="btn btn-danger" onclick="rejectVolunteer(${item.id})">拒绝</button>
+                            </td>
+                        `;
+                        break;
+                }
+                tableBody.appendChild(tr);
+            });
+        }
+
+        // 打开添加模态框
+        function openAddModal(tabName) {
+            currentEditId = null;
+            const modal = document.getElementById('data-modal');
+            const modalTitle = document.getElementById('modal-title');
+            const form = document.getElementById('data-form');
+            
+            modalTitle.textContent = `添加${getTabNameCN(tabName)}`;
+            // 生成对应表单
+            form.innerHTML = generateFormHtml(tabName);
+            // 显示模态框
+            modal.style.display = 'flex';
+        }
+
+        // 打开编辑模态框
+        function openEditModal(tabName, id) {
+            currentEditId = id;
+            const modal = document.getElementById('data-modal');
+            const modalTitle = document.getElementById('modal-title');
+            const form = document.getElementById('data-form');
+            
+            modalTitle.textContent = `编辑${getTabNameCN(tabName)}`;
+            // 找到要编辑的数据
+            const data = dataStore[tabName].find(item => item.id === id);
+            // 生成表单并填充数据
+            form.innerHTML = generateFormHtml(tabName, data);
+            // 显示模态框
+            modal.style.display = 'flex';
+        }
+
+        // 关闭模态框
+        function closeModal() {
+            document.getElementById('data-modal').style.display = 'none';
+            currentEditId = null;
+        }
+
+        // 保存数据
+        function saveData() {
+            const form = document.getElementById('data-form');
+            const formData = getFormData(form);
+            const tabName = currentTab;
+
+            if (currentEditId) {
+                // 编辑模式
+                const index = dataStore[tabName].findIndex(item => item.id === currentEditId);
+                formData.id = currentEditId;
+                dataStore[tabName][index] = formData;
+                alert('编辑成功！');
+            } else {
+                // 添加模式
+                const maxId = dataStore[tabName].length > 0 ? Math.max(...dataStore[tabName].map(item => item.id)) : 0;
+                formData.id = maxId + 1;
+                // 补充默认时间
+                if (tabName === 'user') formData.registerTime = new Date().toLocaleDateString().replace(/\//g, '-');
+                if (tabName === 'volunteer') formData.joinTime = new Date().toLocaleDateString().replace(/\//g, '-');
+                dataStore[tabName].push(formData);
+                alert('添加成功！');
+            }
+
+            // 保存到本地存储（持久化）
+            localStorage.setItem(`paws_${tabName}`, JSON.stringify(dataStore[tabName]));
+            // 刷新表格
+            renderTable(tabName);
+            // 关闭模态框
+            closeModal();
+        }
+
+        // 删除数据
+        function deleteData(tabName, id) {
+            if (confirm(`确定要删除这条${getTabNameCN(tabName)}数据吗？`)) {
+                dataStore[tabName] = dataStore[tabName].filter(item => item.id !== id);
+                // 更新本地存储
+                localStorage.setItem(`paws_${tabName}`, JSON.stringify(dataStore[tabName]));
+                // 刷新表格
+                renderTable(tabName);
+                alert('删除成功！');
+            }
+        }
+
+        // 收养人审核通过
+        function passAudit(id) {
+            const auditData = dataStore['adopter-audit'].find(item => item.id === id);
+            if (auditData) {
+                // 添加到已通过收养人列表
+                const maxId = dataStore.adopter.length > 0 ? Math.max(...dataStore.adopter.map(item => item.id)) : 0;
+                dataStore.adopter.push({
+                    id: maxId + 1,
+                    name: auditData.name,
+                    phone: auditData.phone,
+                    animal: auditData.animal,
+                    adoptTime: new Date().toLocaleDateString().replace(/\//g, '-')
+                });
+                // 更新动物状态为已领养
+                const animal = dataStore.animal.find(item => item.name === auditData.animal);
+                if (animal) {
+                    animal.status = '已领养';
+                }
+                // 删除待审核数据
+                dataStore['adopter-audit'] = dataStore['adopter-audit'].filter(item => item.id !== id);
+                // 保存到本地存储
+                localStorage.setItem('paws_adopter', JSON.stringify(dataStore.adopter));
+                localStorage.setItem('paws_animal', JSON.stringify(dataStore.animal));
+                localStorage.setItem('paws_adopter-audit', JSON.stringify(dataStore['adopter-audit']));
+                // 刷新表格
+                renderTable('adopter-audit');
+                renderTable('adopter');
+                renderTable('animal');
+                alert('审核通过！已添加到收养人列表');
+            }
+        }
+
+        // 收养人审核拒绝
+        function rejectAudit(id) {
+            if (confirm('确定要拒绝该收养申请吗？')) {
+                dataStore['adopter-audit'] = dataStore['adopter-audit'].filter(item => item.id !== id);
+                localStorage.setItem('paws_adopter-audit', JSON.stringify(dataStore['adopter-audit']));
+                renderTable('adopter-audit');
+                alert('已拒绝该收养申请');
+            }
+        }
+
+        // 志愿者申请通过
+        function passVolunteer(id) {
+            const applyData = dataStore['volunteer-apply'].find(item => item.id === id);
+            if (applyData) {
+                // 添加到志愿者列表
+                const maxId = dataStore.volunteer.length > 0 ? Math.max(...dataStore.volunteer.map(item => item.id)) : 0;
+                dataStore.volunteer.push({
+                    id: maxId + 1,
+                    name: applyData.name,
+                    phone: applyData.phone,
+                    serviceHours: 0,
+                    joinTime: new Date().toLocaleDateString().replace(/\//g, '-')
+                });
+                // 删除待审核数据
+                dataStore['volunteer-apply'] = dataStore['volunteer-apply'].filter(item => item.id !== id);
+                // 保存到本地存储
+                localStorage.setItem('paws_volunteer', JSON.stringify(dataStore.volunteer));
+                localStorage.setItem('paws_volunteer-apply', JSON.stringify(dataStore['volunteer-apply']));
+                // 刷新表格
+                renderTable('volunteer-apply');
+                renderTable('volunteer');
+                alert('审核通过！已添加到志愿者列表');
+            }
+        }
+
+        // 志愿者申请拒绝
+        function rejectVolunteer(id) {
+            if (confirm('确定要拒绝该志愿者申请吗？')) {
+                dataStore['volunteer-apply'] = dataStore['volunteer-apply'].filter(item => item.id !== id);
+                localStorage.setItem('paws_volunteer-apply', JSON.stringify(dataStore['volunteer-apply']));
+                renderTable('volunteer-apply');
+                alert('已拒绝该志愿者申请');
+            }
+        }
+
+        // 导出Excel
+        function exportExcel(tabName) {
+            const data = dataStore[tabName];
+            if (data.length === 0) {
+                alert('暂无数据可导出！');
+                return;
+            }
+
+            // 创建工作簿
+            const wb = XLSX.utils.book_new();
+            // 转换数据为工作表
+            const ws = XLSX.utils.json_to_sheet(data);
+            // 添加工作表到工作簿
+            XLSX.utils.book_append_sheet(wb, ws, getTabNameCN(tabName));
+            // 导出文件
+            XLSX.writeFile(wb, `${getTabNameCN(tabName)}-${new Date().toLocaleDateString()}.xlsx`);
+        }
+
+        // 导入Excel
+        function importExcel(tabName, fileInput) {
+            const file = fileInput.files[0];
+            if (!file) return;
+
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                try {
+                    const data = new Uint8Array(e.target.result);
+                    const wb = XLSX.read(data, { type: 'array' });
+                    // 获取第一个工作表
+                    const wsname = wb.SheetNames[0];
+                    const ws = wb.Sheets[wsname];
+                    // 转换为JSON
+                    const jsonData = XLSX.utils.sheet_to_json(ws);
+                    
+                    if (jsonData.length === 0) {
+                        alert('导入的Excel文件中无数据！');
+                        return;
+                    }
+
+                    // 验证数据结构（简单验证）
+                    const firstItem = jsonData[0];
+                    let isValid = true;
+                    switch (tabName) {
+                        case 'user':
+                            isValid = !!firstItem.nickname && !!firstItem.role;
+                            break;
+                        case 'animal':
+                            isValid = !!firstItem.name && !!firstItem.type;
+                            break;
+                        case 'adopter':
+                            isValid = !!firstItem.name && !!firstItem.phone;
+                            break;
+                    }
+
+                    if (!isValid) {
+                        alert('导入的Excel数据格式不正确！');
+                        return;
+                    }
+
+                    // 重置ID并添加到数据存储
+                    jsonData.forEach((item, index) => {
+                        item.id = dataStore[tabName].length + index + 1;
+                        // 补充默认字段
+                        if (tabName === 'user' && !item.registerTime) {
+                            item.registerTime = new Date().toLocaleDateString().replace(/\//g, '-');
+                        }
+                    });
+
+                    dataStore[tabName] = [...dataStore[tabName], ...jsonData];
+                    // 保存到本地存储
+                    localStorage.setItem(`paws_${tabName}`, JSON.stringify(dataStore[tabName]));
+                    // 刷新表格
+                    renderTable(tabName);
+                    alert(`成功导入 ${jsonData.length} 条数据！`);
+                    // 清空文件输入
+                    fileInput.value = '';
+                } catch (err) {
+                    alert('导入失败：' + err.message);
+                    fileInput.value = '';
+                }
+            };
+            reader.readAsArrayBuffer(file);
+        }
+
+        // 退出管理员登录
+        function logoutAdmin() {
+            if (confirm('确定要退出后台管理系统吗？')) {
+                window.location.href = '../index.html';
+            }
+        }
+
+        // 辅助函数：获取标签中文名
+        function getTabNameCN(tabName) {
+            const nameMap = {
+                'user': '用户',
+                'animal': '流浪动物',
+                'adopter': '收养人',
+                'adopter-audit': '待审核收养人',
+                'found-animal': '捡到动物登记',
+                'volunteer': '志愿者',
+                'volunteer-apply': '志愿者申请'
+            };
+            return nameMap[tabName] || tabName;
+        }
+
+        // 辅助函数：生成表单HTML
+        function generateFormHtml(tabName, data = {}) {
+            let html = '';
+            switch (tabName) {
+                case 'user':
+                    html = `
+                        <div class="form-group">
+                            <label>昵称</label>
+                            <input type="text" name="nickname" value="${data.nickname || ''}" required>
+                        </div>
+                        <div class="form-group">
+                            <label>角色</label>
+                            <select name="role" required>
+                                <option value="普通用户" ${data.role === '普通用户' ? 'selected' : ''}>普通用户</option>
+                                <option value="管理员" ${data.role === '管理员' ? 'selected' : ''}>管理员</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label>注册时间</label>
+                            <input type="date" name="registerTime" value="${data.registerTime || ''}">
+                        </div>
+                    `;
+                    break;
+                case 'animal':
+                    html = `
+                        <div class="form-group">
+                            <label>名字</label>
+                            <input type="text" name="name" value="${data.name || ''}" required>
+                        </div>
+                        <div class="form-group">
+                            <label>类型</label>
+                            <select name="type" required>
+                                <option value="猫" ${data.type === '猫' ? 'selected' : ''}>猫</option>
+                                <option value="狗" ${data.type === '狗' ? 'selected' : ''}>狗</option>
+                                <option value="其他" ${data.type === '其他' ? 'selected' : ''}>其他</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label>年龄</label>
+                            <input type="text" name="age" value="${data.age || ''}" required>
+                        </div>
+                        <div class="form-group">
+                            <label>状态</label>
+                            <select name="status" required>
+                                <option value="待领养" ${data.status === '待领养' ? 'selected' : ''}>待领养</option>
+                                <option value="已领养" ${data.status === '已领养' ? 'selected' : ''}>已领养</option>
+                                <option value="治疗中" ${data.status === '治疗中' ? 'selected' : ''}>治疗中</option>
+                            </select>
+                        </div>
+                    `;
+                    break;
+                case 'adopter':
+                    html = `
+                        <div class="form-group">
+                            <label>姓名</label>
+                            <input type="text" name="name" value="${data.name || ''}" required>
+                        </div>
+                        <div class="form-group">
+                            <label>联系方式</label>
+                            <input type="tel" name="phone" value="${data.phone || ''}" required>
+                        </div>
+                        <div class="form-group">
+                            <label>收养动物</label>
+                            <input type="text" name="animal" value="${data.animal || ''}" required>
+                        </div>
+                        <div class="form-group">
+                            <label>收养时间</label>
+                            <input type="date" name="adoptTime" value="${data.adoptTime || ''}">
+                        </div>
+                    `;
+                    break;
+                case 'found-animal':
+                    html = `
+                        <div class="form-group">
+                            <label>发现人</label>
+                            <input type="text" name="founder" value="${data.founder || ''}" required>
+                        </div>
+                        <div class="form-group">
+                            <label>联系方式</label>
+                            <input type="tel" name="phone" value="${data.phone || ''}" required>
+                        </div>
+                        <div class="form-group">
+                            <label>动物类型</label>
+                            <select name="animalType" required>
+                                <option value="猫" ${data.animalType === '猫' ? 'selected' : ''}>猫</option>
+                                <option value="狗" ${data.animalType === '狗' ? 'selected' : ''}>狗</option>
+                                <option value="其他" ${data.animalType === '其他' ? 'selected' : ''}>其他</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label>发现地点</label>
+                            <input type="text" name="address" value="${data.address || ''}" required>
+                        </div>
+                        <div class="form-group">
+                            <label>发现时间</label>
+                            <input type="date" name="foundTime" value="${data.foundTime || ''}">
+                        </div>
+                    `;
+                    break;
+                case 'volunteer':
+                    html = `
+                        <div class="form-group">
+                            <label>姓名</label>
+                            <input type="text" name="name" value="${data.name || ''}" required>
+                        </div>
+                        <div class="form-group">
+                            <label>联系方式</label>
+                            <input type="tel" name="phone" value="${data.phone || ''}" required>
+                        </div>
+                        <div class="form-group">
+                            <label>服务时长（小时）</label>
+                            <input type="number" name="serviceHours" value="${data.serviceHours || 0}" min="0" required>
+                        </div>
+                        <div class="form-group">
+                            <label>加入时间</label>
+                            <input type="date" name="joinTime" value="${data.joinTime || ''}">
+                        </div>
+                    `;
+                    break;
+            }
+            return html;
+        }
+
+        // 辅助函数：获取表单数据
+        function getFormData(form) {
+            const formData = {};
+            const inputs = form.querySelectorAll('input, select, textarea');
+            inputs.forEach(input => {
+                formData[input.name] = input.value.trim();
+            });
+            return formData;
+        }
+
+        // 初始化：从本地存储加载数据
+        function initData() {
+            Object.keys(dataStore).forEach(tabName => {
+                const savedData = localStorage.getItem(`paws_${tabName}`);
+                if (savedData) {
+                    dataStore[tabName] = JSON.parse(savedData);
+                }
+            });
+            // 初始渲染用户表格
+            renderTable('user');
+        }
+
+        // 页面加载完成后初始化
+        window.onload = initData;
+    </script>
+</body>
+</html>

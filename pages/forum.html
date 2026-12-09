@@ -1,0 +1,507 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <title>关爱流浪动物 - 交流论坛</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: system-ui, -apple-system, 'Segoe UI', 'Roboto', 'Noto Sans', sans-serif;
+        }
+        
+        /* 可爱的渐变背景 */
+        body {
+            background: linear-gradient(135deg, #FFF8F0 0%, #FFEFEB 25%, #FFF5E6 50%, #FDF2E9 75%, #FFF8F0 100%);
+            background-attachment: fixed;
+            padding: 30px 20px;
+            padding-right: 60px;
+            padding-bottom: 100px;
+            color: #5A4B40;
+            position: relative;
+            min-height: 100vh;
+        }
+        
+        /* 可爱的背景装饰图案 */
+        body::before {
+            content: '';
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background-image: 
+                url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='60' height='60' viewBox='0 0 60 60'%3E%3Ctext x='10' y='40' font-size='30' opacity='0.03'%3E🐾%3C/text%3E%3C/svg%3E"),
+                url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='80' height='80' viewBox='0 0 80 80'%3E%3Ctext x='20' y='50' font-size='25' opacity='0.02'%3E🐱%3C/text%3E%3C/svg%3E"),
+                url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='100' height='100' viewBox='0 0 100 100'%3E%3Ctext x='30' y='60' font-size='30' opacity='0.02'%3E🐕%3C/text%3E%3C/svg%3E");
+            pointer-events: none;
+            z-index: 0;
+        }
+        
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+            position: relative;
+            z-index: 1;
+        }
+        
+        /* 可爱的头部标题区 */
+        .header {
+            text-align: center;
+            margin-bottom: 30px;
+            padding: 35px 25px;
+            background: linear-gradient(145deg, #FFFFFF 0%, #FFF9F5 100%);
+            border-radius: 24px;
+            box-shadow: 0 8px 32px rgba(139, 90, 43, 0.1);
+            border: 2px solid #F5D5C8;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .header::before {
+            content: '🐾';
+            position: absolute;
+            top: 15px;
+            left: 20px;
+            font-size: 28px;
+            opacity: 0.3;
+            animation: float 3s ease-in-out infinite;
+        }
+        
+        .header::after {
+            content: '🐾';
+            position: absolute;
+            bottom: 15px;
+            right: 20px;
+            font-size: 28px;
+            opacity: 0.3;
+            animation: float 3s ease-in-out infinite 1.5s;
+        }
+        
+        @keyframes float {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-5px); }
+        }
+        
+        .header h1 {
+            color: #8B5A2B;
+            font-size: 32px;
+            margin-bottom: 12px;
+            font-weight: 700;
+            text-shadow: 2px 2px 4px rgba(139, 90, 43, 0.1);
+        }
+        
+        .header p {
+            color: #A67C52;
+            font-size: 16px;
+            line-height: 1.6;
+        }
+        
+        /* 可爱的引导说明区 */
+        .guide {
+            background: linear-gradient(135deg, #FFF8F0 0%, #FFEFEB 100%);
+            padding: 20px 25px;
+            border-radius: 20px;
+            margin-bottom: 25px;
+            border-left: 5px solid #E8A87C;
+            box-shadow: 0 4px 16px rgba(232, 168, 124, 0.15);
+            position: relative;
+        }
+        
+        .guide::before {
+            content: '💡';
+            margin-right: 8px;
+            font-size: 20px;
+        }
+        
+        .guide p {
+            color: #8B6B5C;
+            font-size: 15px;
+            line-height: 1.7;
+            display: inline;
+        }
+        
+        /* 可爱的论坛板块区 */
+        .forum-section {
+            background: linear-gradient(145deg, #FFFFFF 0%, #FFFCFA 100%);
+            padding: 28px;
+            border-radius: 24px;
+            box-shadow: 0 8px 32px rgba(139, 90, 43, 0.08);
+            margin-bottom: 25px;
+            border: 2px solid #F5E6DC;
+            position: relative;
+        }
+        
+        .forum-section::before {
+            content: '🐱';
+            position: absolute;
+            top: -15px;
+            right: 30px;
+            font-size: 40px;
+            background: #FFF;
+            padding: 5px;
+            border-radius: 50%;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+        }
+        
+        .section-title {
+            font-size: 22px;
+            color: #8B5A2B;
+            margin-bottom: 20px;
+            padding-bottom: 12px;
+            border-bottom: 3px solid;
+            border-image: linear-gradient(90deg, #E8A87C, #F5D5C8, transparent) 1;
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .topic-list {
+            list-style: none;
+        }
+        
+        .topic-item {
+            padding: 16px 20px;
+            margin-bottom: 12px;
+            background: linear-gradient(135deg, #FFFAF7 0%, #FFF5F0 100%);
+            border-radius: 16px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            transition: all 0.3s ease;
+            border: 1px solid #F5E6DC;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .topic-item::before {
+            content: '';
+            position: absolute;
+            left: 0;
+            top: 0;
+            bottom: 0;
+            width: 4px;
+            background: linear-gradient(180deg, #E8A87C, #F5D5C8);
+            opacity: 0;
+            transition: opacity 0.3s ease;
+        }
+        
+        .topic-item:hover {
+            transform: translateX(5px);
+            box-shadow: 0 6px 20px rgba(232, 168, 124, 0.2);
+            border-color: #E8A87C;
+        }
+        
+        .topic-item:hover::before {
+            opacity: 1;
+        }
+        
+        .topic-item:last-child {
+            margin-bottom: 0;
+        }
+        
+        .topic-title {
+            color: #6D4C41;
+            font-size: 16px;
+            text-decoration: none;
+            transition: 0.2s;
+            font-weight: 500;
+            flex: 1;
+        }
+        
+        .topic-title:hover {
+            color: #E8A87C;
+        }
+        
+        .topic-meta {
+            font-size: 13px;
+            color: #B8957A;
+            background: #FFF8F0;
+            padding: 6px 12px;
+            border-radius: 20px;
+            white-space: nowrap;
+        }
+        
+        /* 可爱的统计信息区 */
+        .stats-section {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 15px;
+            margin-bottom: 25px;
+        }
+        
+        .stat-card {
+            background: linear-gradient(145deg, #FFFFFF 0%, #FFF9F5 100%);
+            padding: 20px 15px;
+            border-radius: 20px;
+            text-align: center;
+            box-shadow: 0 6px 20px rgba(139, 90, 43, 0.08);
+            border: 2px solid #F5E6DC;
+            transition: all 0.3s ease;
+        }
+        
+        .stat-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 30px rgba(139, 90, 43, 0.15);
+        }
+        
+        .stat-icon {
+            font-size: 32px;
+            margin-bottom: 8px;
+        }
+        
+        .stat-number {
+            font-size: 24px;
+            font-weight: 700;
+            color: #8B5A2B;
+            margin-bottom: 4px;
+        }
+        
+        .stat-label {
+            font-size: 13px;
+            color: #A67C52;
+        }
+        
+        /* 可爱的快速操作区 */
+        .quick-actions {
+            display: flex;
+            gap: 15px;
+            margin-bottom: 25px;
+            flex-wrap: wrap;
+        }
+        
+        .action-btn {
+            flex: 1;
+            min-width: 150px;
+            padding: 18px 24px;
+            background: linear-gradient(135deg, #E8A87C 0%, #D4956A 100%);
+            color: white;
+            border: none;
+            border-radius: 16px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            box-shadow: 0 6px 20px rgba(232, 168, 124, 0.3);
+            text-decoration: none;
+        }
+        
+        .action-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 10px 30px rgba(232, 168, 124, 0.4);
+        }
+        
+        .action-btn.secondary {
+            background: linear-gradient(135deg, #8B5A2B 0%, #6B4423 100%);
+            box-shadow: 0 6px 20px rgba(139, 90, 43, 0.3);
+        }
+        
+        .action-btn.secondary:hover {
+            box-shadow: 0 10px 30px rgba(139, 90, 43, 0.4);
+        }
+        
+        /* 畅言核心修复：强制显示发送按钮 */
+        #SOHUCS {
+            background: linear-gradient(145deg, #FFFFFF 0%, #FFFCFA 100%) !important;
+            padding: 25px !important;
+            border-radius: 24px !important;
+            box-shadow: 0 8px 32px rgba(139, 90, 43, 0.1) !important;
+            width: 100% !important;
+            max-width: 100% !important;
+            border: 2px solid #F5E6DC !important;
+        }
+        
+        /* 固定发送按钮在右下角，永不消失 + 统一配色 */
+        .cy-submit-btn, .cy-editor-submit, [class*="cy-btn"] {
+            display: block !important;
+            visibility: visible !important;
+            opacity: 1 !important;
+            position: fixed !important;
+            bottom: 30px !important;
+            right: 30px !important;
+            width: 100px !important;
+            height: 42px !important;
+            background: linear-gradient(135deg, #E8A87C 0%, #D4956A 100%) !important;
+            color: white !important;
+            border: none !important;
+            border-radius: 12px !important;
+            font-size: 15px !important;
+            z-index: 99999 !important;
+            cursor: pointer !important;
+            font-weight: 500 !important;
+            transition: 0.2s !important;
+            box-shadow: 0 4px 16px rgba(232, 168, 124, 0.4) !important;
+        }
+        
+        .cy-submit-btn:hover, .cy-editor-submit:hover {
+            background: linear-gradient(135deg, #D4956A 0%, #C4845B 100%) !important;
+            transform: translateY(-2px) !important;
+        }
+        
+        /* 输入框间距调整，避免和按钮重叠 */
+        .cy-editor-container {
+            margin-bottom: 70px !important;
+        }
+        
+        /* 响应式设计 */
+        @media (max-width: 768px) {
+            .stats-section {
+                grid-template-columns: repeat(2, 1fr);
+            }
+            
+            .quick-actions {
+                flex-direction: column;
+            }
+            
+            .action-btn {
+                width: 100%;
+            }
+        }
+    </style>
+</head>
+<body>
+
+<button onclick="location.href='/index.html'" 
+style="
+position: fixed; 
+top: 20px; 
+left: 20px; 
+z-index: 9999; 
+background: linear-gradient(135deg, #E8A87C 0%, #D4956A 100%); 
+color: white; 
+border: none; 
+border-radius: 50px; 
+padding: 12px 24px; 
+font-size: 16px; 
+font-weight: bold; 
+cursor: pointer;
+box-shadow: 0 6px 20px rgba(232, 168, 124, 0.4);
+transition: all 0.3s ease;
+" onmouseover="this.style.transform='translateY(-3px)'; this.style.boxShadow='0 10px 30px rgba(232, 168, 124, 0.5)'" 
+onmouseout="this.style.transform='translateY(0)'; this.style.boxShadow='0 6px 20px rgba(232, 168, 124, 0.4)'"
+>🏠 返回首页</button>
+
+    <div class="container">
+        <!-- 头部标题 -->
+        <div class="header">
+            <h1>🐾 关爱流浪动物 - 交流论坛 🐾</h1>
+            <p>分享领养、救助、喂养经验，一起帮助流浪毛孩子找到温暖的家</p>
+        </div>
+        
+        <!-- 统计信息 -->
+        <div class="stats-section">
+            <div class="stat-card">
+                <div class="stat-icon">👥</div>
+                <div class="stat-number">1,234</div>
+                <div class="stat-label">注册用户</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon">💬</div>
+                <div class="stat-number">567</div>
+                <div class="stat-label">讨论话题</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon">🏠</div>
+                <div class="stat-number">89</div>
+                <div class="stat-label">成功领养</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon">❤️</div>
+                <div class="stat-number">2,456</div>
+                <div class="stat-label">爱心互动</div>
+            </div>
+        </div>
+        
+        <!-- 快速操作 -->
+        <div class="quick-actions">
+            <a href="#SOHUCS" class="action-btn">
+                <span>✏️</span> 发布新话题
+            </a>
+            <a href="main.html" class="action-btn secondary">
+                <span>🐱</span> 去领养中心
+            </a>
+        </div>
+
+        <!-- 引导说明 -->
+        <div class="guide">
+            <p>欢迎在这里交流：你可以分享救助故事、发布领养信息，也可以回复他人的评论，一起为流浪动物出一份力！</p>
+        </div>
+
+        <!-- 热门话题板块（可点击跳转） -->
+        <div class="forum-section">
+            <h2 class="section-title">🔥 热门讨论话题</h2>
+            <ul class="topic-list">
+                <li class="topic-item">
+                    <a href="topic1.html" class="topic-title">📍 坐标上海，想领养一只橘猫，有推荐的救助站吗？</a>
+                    <span class="topic-meta">👁️ 102浏览</span>
+                </li>
+                <li class="topic-item">
+                    <a href="topic2.html" class="topic-title">🏠 冬天到了，怎么给流浪猫做简易保暖窝？</a>
+                    <span class="topic-meta">👁️ 156浏览</span>
+                </li>
+                <li class="topic-item">
+                    <a href="topic3.html" class="topic-title">🆘 求助：发现一只受伤的流浪狗，该怎么送医？</a>
+                    <span class="topic-meta">👁️ 89浏览</span>
+                </li>
+                <li class="topic-item">
+                    <a href="topic4.html" class="topic-title">🤝 有没有小伙伴一起组织小区流浪猫投喂？</a>
+                    <span class="topic-meta">👁️ 63浏览</span>
+                </li>
+            </ul>
+        </div>
+
+        <!-- 畅言自适应评论区（主论坛） -->
+        <div id="SOHUCS" sid="stray-animal-forum"></div> 
+        <script type="text/javascript"> 
+        (function(){ 
+        var appid = 'cyyqp1WkC'; 
+        var conf = 'prod_5802474e02ee630cc3e677d83319d983'; 
+        var width = window.innerWidth || document.documentElement.clientWidth; 
+        if (width < 1000) {
+        var head = document.getElementsByTagName('head')[0]||document.head||document.documentElement;
+        var script = document.createElement('script');
+        script.type = 'text/javascript';
+        script.charset = 'utf-8';
+        script.id = 'changyan_mobile_js';
+        script.src = 'https://cy-cdn.kuaizhan.com/upload/mobile/wap-js/changyan_mobile.js?client_id=' + appid + '&conf=' + conf;
+        head.appendChild(script);
+        } else { 
+            var loadJs=function(d,a){
+                var c=document.getElementsByTagName("head")[0]||document.head||document.documentElement;
+                var b=document.createElement("script");
+                b.setAttribute("type","text/javascript");
+                b.setAttribute("charset","UTF-8");
+                b.setAttribute("src",d);
+                if(typeof a==="function"){
+                    if(window.attachEvent){
+                        b.onreadystatechange=function(){
+                            var e=b.readyState;
+                            if(e==="loaded"||e==="complete"){
+                                b.onreadystatechange=null;a()
+                            }
+                        }
+                    }else{
+                        b.onload=a
+                    }
+                }
+                c.appendChild(b)
+            };
+            loadJs("https://cy-cdn.kuaizhan.com/upload/changyan.js",function(){
+                window.changyan.api.config({appid:appid,conf:conf})
+            }); 
+        } 
+        })(); 
+        </script>
+    </div>
+
+<!-- AI宠物助手 -->
+<link rel="stylesheet" href="../css/ai-chat.css">
+<script src="../js/ai-chat.js"></script>
+</body>
+</html>

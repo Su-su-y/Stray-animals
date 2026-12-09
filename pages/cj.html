@@ -1,0 +1,554 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>流浪动物生存困境 | 希望 paws</title>
+    <style>
+        :root {
+            --primary: #683319;
+            --primary-light: #fef0e7;
+            --secondary: #2f5d62;
+            --secondary-light: #e0f0f2;
+            --text-dark: #c5c2c2;
+            --text-soft: #5e5e5e;
+            --bg-light: #faf8f5;
+            --card-shadow: 0 12px 28px rgba(0,0,0,0.06), 0 4px 12px rgba(0,0,0,0.02);
+        }
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Roboto, system-ui, -apple-system, sans-serif;
+        }
+        body {
+            background-color: var(--bg-light);
+            color: var(--text-dark);
+            line-height: 1.6;
+        }
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 20px;
+        }
+
+        /* 返回按钮 */
+        .back-btn {
+            position: fixed;
+            top: 20px;
+            left: 20px;
+            background: var(--primary);
+            color: white;
+            padding: 10px 20px;
+            border-radius: 50px;
+            text-decoration: none;
+            box-shadow: var(--card-shadow);
+            transition: all 0.3s;
+            z-index: 999;
+        }
+        .back-btn:hover {
+            background: #d35e36;
+            transform: translateY(-2px);
+        }
+
+        /* 头部 */
+        .page-header {
+            text-align: center;
+            padding: 90px 0 50px;
+        }
+        .page-header h1 {
+            font-size: 3rem;
+            color: var(--secondary);
+            margin-bottom: 15px;
+        }
+        .page-header p {
+            font-size: 1.25rem;
+            color: var(--text-soft);
+            max-width: 800px;
+            margin: 0 auto;
+        }
+
+        /* 真实图片展示 */
+        .real-img {
+            width: 100%;
+            max-height: 500px;
+            object-fit: cover;
+            border-radius: 20px;
+            margin: 20px 0 40px;
+            box-shadow: var(--card-shadow);
+        }
+
+        /* 板块标题 */
+        .section-title {
+            font-size: 1.8rem;
+            color: var(--secondary);
+            margin: 60px 0 25px;
+            padding-left: 15px;
+            border-left: 6px solid var(--primary);
+        }
+
+        /* 图表容器 */
+        .chart-container {
+            background: white;
+            border-radius: 20px;
+            padding: 30px;
+            margin: 30px 0;
+            box-shadow: var(--card-shadow);
+        }
+        .chart-title {
+            font-size: 1.4rem;
+            color: var(--secondary);
+            margin-bottom: 20px;
+            text-align: center;
+        }
+        .chart-bar {
+            width: 100%;
+            height: 36px;
+            background: #fbfafa;
+            border-radius: 20px;
+            margin: 16px 0;
+            position: relative;
+            overflow: hidden;
+        }
+        .chart-bar-fill {
+            height: 100%;
+            background: var(--primary);
+            border-radius: 20px;
+            transition: width 1.2s ease;
+        }
+        .chart-label {
+            position: absolute;
+            left: 15px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: #f3f3f3;
+            font-weight: 600;
+            z-index: 2;
+        }
+        .chart-percent {
+            position: absolute;
+            right: 15px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: rgb(9, 9, 9);
+            font-weight: bold;
+            z-index: 2;
+        }
+
+        /* 卡片 */
+        .card-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 25px;
+            margin: 30px 0;
+        }
+        .card {
+            background: rgb(246, 245, 245);
+            border-radius: 20px;
+            padding: 28px;
+            box-shadow: var(--card-shadow);
+            transition: transform 0.3s;
+        }
+        .card:hover {
+            transform: translateY(-5px);
+        }
+        .card-icon {
+            font-size: 2.2rem;
+            margin-bottom: 15px;
+        }
+        .card h3 {
+            font-size: 1.5rem;
+            color: var(--secondary);
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        .card ul {
+            list-style: none;
+            color: var(--text-soft);
+        }
+        .card li {
+            margin-bottom: 12px;
+        }
+        .card li strong {
+            color: var(--primary);
+        }
+
+        /* 温馨提示框 */
+        .tip-box {
+            background: var(--secondary-light);
+            border-radius: 18px;
+            padding: 25px 30px;
+            margin: 40px 0;
+            border-left: 6px solid var(--secondary);
+        }
+        .tip-box h3 {
+            color: black;
+            margin-bottom: 10px;
+            font-size: 1.4rem;
+        }
+        .tip-box p {
+            color:black;
+            line-height: 1.7;
+        }
+
+        /* 呼吁区 */
+        .callout {
+            background: var(--primary-light);
+            border-radius: 24px;
+            padding: 50px;
+            text-align: center;
+            margin: 70px 0;
+        }
+        .callout h2 {
+            font-size: 2.2rem;
+            color: black;
+            margin-bottom: 18px;
+        }
+        .callout p {
+            font-size: 1.15rem;
+            color: var(--text-soft);
+            margin-bottom: 30px;
+            max-width: 800px;
+            margin-left: auto;
+            margin-right: auto;
+        }
+        .callout .btn {
+            background: var(--primary);
+            color: white;
+            padding: 14px 40px;
+            border-radius: 50px;
+            text-decoration: none;
+            font-weight: 600;
+            transition: all 0.3s;
+            font-size: 1.05rem;
+        }
+        .callout .btn:hover {
+            background: #d35e36;
+            transform: translateY(-3px);
+        }
+
+
+       .back-btn {
+    background: #7D5536 !important;
+    color: #ffffff !important;
+    padding: 10px 20px;
+    border-radius: 50px;
+    text-decoration: none;
+}
+.back-btn:hover {
+    background: #664428 !important;
+}
+
+
+    </style>
+</head>
+<body>
+
+<!-- 一键返回 -->
+<a href="javascript:history.back()" class="back-btn">← 返回首页</a>
+
+
+<div class="container">
+
+    <!-- 头部 -->
+    <div class="page-header">
+        <h1>🐾 流浪动物的真实生存困境</h1>
+        <p>它们没有家，没有食物，没有安全感，每一天都在为活下去而努力。</p>
+    </div>
+
+    <!-- 真实流浪动物实拍图 -->
+    <img src="https://images.unsplash.com/photo-1587300003388-59208cc962cb?w=1200&h=500&fit=crop&auto=format" alt="可爱的金毛犬" class="real-img" onerror="this.src='https://images.unsplash.com/photo-1537151608828-ea2b11777ee8?w=1200&h=500&fit=crop&auto=format'">
+
+    <!-- ====================== 统计图表 1：流浪动物数量 ====================== -->
+    <div class="chart-container">
+        <h3 class="chart-title">📊 全国流浪动物数量统计</h3>
+        <div class="chart-bar">
+            <span class="chart-label">流浪猫</span>
+            <div class="chart-bar-fill" style="width: 62%;"></div>
+            <span class="chart-percent">62%</span>
+        </div>
+        <div class="chart-bar">
+            <span class="chart-label">流浪狗</span>
+            <div class="chart-bar-fill" style="width: 38%;"></div>
+            <span class="chart-percent">38%</span>
+        </div>
+        <div style="text-align:center; margin-top:15px; color:var(--text-soft);">
+            全国总量：约 <strong>4000 万 +</strong> 只
+        </div>
+    </div>
+
+    <!-- ====================== 第一板块：数量与现状 ====================== -->
+    <h2 class="section-title">📊 整体数量与现状</h2>
+    <div class="card-grid">
+        <div class="card">
+            <div class="card-icon">🌍</div>
+            <h3>数量规模</h3>
+            <ul>
+                <li><strong>全国流浪动物：</strong>超过 4000 万只</li>
+                <li><strong>每年新增：</strong>数百万只流浪猫狗</li>
+                <li><strong>城市密度：</strong>城区流浪动物高度集中</li>
+            </ul>
+        </div>
+
+        <div class="card">
+            <div class="card-icon">🔄</div>
+            <h3>繁殖失控</h3>
+            <ul>
+                <li><strong>未绝育动物快速繁衍</strong>，一年可繁殖 2-3 胎</li>
+                <li><strong>流浪二代、三代</strong>数量持续暴增</li>
+                <li>种群扩大 → 生存资源更加紧缺</li>
+            </ul>
+        </div>
+
+        <div class="card">
+            <div class="card-icon">🏠</div>
+            <h3>领养现状</h3>
+            <ul>
+                <li><strong>领养率不足 2%</strong></li>
+                <li>多数人更愿意购买宠物</li>
+                <li>流浪动物难以获得长期家庭</li>
+            </ul>
+        </div>
+    </div>
+
+    <!-- ====================== 统计图表 2：寿命对比 ====================== -->
+    <div class="chart-container">
+        <h3 class="chart-title">⏳ 平均寿命对比（年）</h3>
+        <div class="chart-bar">
+            <span class="chart-label">家养宠物</span>
+            <div class="chart-bar-fill" style="width: 90%; background:var(--secondary);"></div>
+            <span class="chart-percent">12 - 18 年</span>
+        </div>
+        <div class="chart-bar">
+            <span class="chart-label">流浪动物</span>
+            <div class="chart-bar-fill" style="width: 20%;"></div>
+            <span class="chart-percent">2 - 3 年</span>
+        </div>
+    </div>
+
+    <!-- ====================== 第二板块：生存环境 ====================== -->
+    <h2 class="section-title">🌤️ 残酷的生存环境</h2>
+    <div class="card-grid">
+        <div class="card">
+            <div class="card-icon">❄️</div>
+            <h3>寒冬威胁</h3>
+            <ul>
+                <li>冬季存活率 <strong>不足 30%</strong></li>
+                <li>失温、冻伤、饥饿是主要死因</li>
+                <li>无处避寒，只能蜷缩角落</li>
+            </ul>
+        </div>
+
+        <div class="card">
+            <div class="card-icon">☀️</div>
+            <h3>酷暑考验</h3>
+            <ul>
+                <li>高温导致<strong>脱水、中暑、休克</strong></li>
+                <li>地面高温烫伤脚掌</li>
+                <li>城市热岛效应加剧危险</li>
+            </ul>
+        </div>
+
+        <div class="card">
+            <div class="card-icon">🚧</div>
+            <h3>无处为家</h3>
+            <ul>
+                <li>楼道、车底、垃圾桶旁度日</li>
+                <li>频繁被驱赶、无固定栖息地</li>
+                <li>长期处于紧张与恐惧中</li>
+            </ul>
+        </div>
+    </div>
+
+    <!-- ====================== 真实图片 ====================== -->
+    <img src="https://images.unsplash.com/photo-1519052537078-e6302a4968d4?w=1200&h=500&fit=crop&auto=format" alt="可爱的猫咪" class="real-img" onerror="this.src='https://images.unsplash.com/photo-1574158622682-e40e69881006?w=1200&h=500&fit=crop&auto=format'">
+
+    <!-- ====================== 统计图表 3：主要死亡原因 ====================== -->
+    <div class="chart-container">
+        <h3 class="chart-title">⚰️ 流浪动物主要死亡原因占比</h3>
+        <div class="chart-bar">
+            <span class="chart-label">疾病 / 无医疗</span>
+            <div class="chart-bar-fill" style="width: 45%;"></div>
+            <span class="chart-percent">45%</span>
+        </div>
+        <div class="chart-bar">
+            <span class="chart-label">交通事故</span>
+            <div class="chart-bar-fill" style="width: 25%;"></div>
+            <span class="chart-percent">20%</span>
+        </div>
+        <div class="chart-bar">
+            <span class="chart-label">饥饿 / 营养不良</span>
+            <div class="chart-bar-fill" style="width: 20%;"></div>
+            <span class="chart-percent">20%</span>
+        </div>
+        <div class="chart-bar">
+            <span class="chart-label">人为伤害 / 其他</span>
+            <div class="chart-bar-fill" style="width: 15%;"></div>
+            <span class="chart-percent">15%</span>
+        </div>
+    </div>
+
+    <!-- ====================== 第三板块：健康与疾病 ====================== -->
+    <h2 class="section-title">🏥 健康与疾病危机</h2>
+    <div class="card-grid">
+        <div class="card">
+            <div class="card-icon">🦠</div>
+            <h3>高患病风险</h3>
+            <ul>
+                <li><strong>80% 以上</strong>携带寄生虫、皮肤病</li>
+                <li>传染病高发，相互传染</li>
+                <li>伤口感染、溃烂极为常见</li>
+            </ul>
+        </div>
+
+        <div class="card">
+            <div class="card-icon">⏳</div>
+            <h3>短暂寿命</h3>
+            <ul>
+                <li>平均寿命仅 <strong>2-3 年</strong></li>
+                <li>家宠寿命的<strong>1/5 ~ 1/6</strong></li>
+                <li>多数在幼年因疾病、意外死亡</li>
+            </ul>
+        </div>
+
+        <div class="card">
+            <div class="card-icon">🚫</div>
+            <h3>医疗缺失</h3>
+            <ul>
+                <li>几乎无法获得疫苗、驱虫</li>
+                <li>受伤后只能<strong>自愈或死亡</strong></li>
+                <li>无任何健康保障</li>
+            </ul>
+        </div>
+    </div>
+
+    <!-- ====================== 第四板块：意外伤害 ====================== -->
+    <h2 class="section-title">🚨 意外伤害与威胁</h2>
+    <div class="card-grid">
+        <div class="card">
+            <div class="card-icon">🚗</div>
+            <h3>交通意外</h3>
+            <ul>
+                <li>每年<strong>50万+</strong>死于车轮下</li>
+                <li>不懂交通规则，无处躲避</li>
+                <li>受伤后无人救助</li>
+            </ul>
+        </div>
+
+        <div class="card">
+            <div class="card-icon">👤</div>
+            <h3>人为伤害</h3>
+            <ul>
+                <li>虐待、毒杀、捕捉时有发生</li>
+                <li>被驱赶、殴打、惊吓</li>
+                <li>对人类产生深度恐惧</li>
+            </ul>
+        </div>
+
+        <div class="card">
+            <div class="card-icon">⚡</div>
+            <h3>其他意外</h3>
+            <ul>
+                <li>高处坠落、溺水、被困</li>
+                <li>误食有毒物品、垃圾</li>
+                <li>生存环境充满危险</li>
+            </ul>
+        </div>
+    </div>
+
+    <!-- ====================== 第五板块：食物与营养 ====================== -->
+    <h2 class="section-title">🍽️ 饥饿与营养不良</h2>
+    <div class="card-grid">
+        <div class="card">
+            <div class="card-icon">🍎</div>
+            <h3>长期饥饿</h3>
+            <ul>
+                <li><strong>70% 营养不良</strong></li>
+                <li>长期半饥饿状态</li>
+                <li>身体虚弱，抵抗力极低</li>
+            </ul>
+        </div>
+
+        <div class="card">
+            <div class="card-icon">🗑️</div>
+            <h3>垃圾觅食</h3>
+            <ul>
+                <li>依靠厨余垃圾、变质食物生存</li>
+                <li>易摄入有毒、尖锐物品</li>
+                <li>肠胃疾病高发</li>
+            </ul>
+        </div>
+
+        <div class="card">
+            <div class="card-icon">⚔️</div>
+            <h3>生存竞争</h3>
+            <ul>
+                <li>为食物激烈打斗</li>
+                <li>弱小、老弱个体更难存活</li>
+                <li>资源极度短缺</li>
+            </ul>
+        </div>
+    </div>
+
+    <!-- ====================== 第六板块：心理与情感 ====================== -->
+    <h2 class="section-title">💔 心理创伤与情感缺失</h2>
+    <div class="card-grid">
+        <div class="card">
+            <div class="card-icon">🛑</div>
+            <h3>信任崩塌</h3>
+            <ul>
+                <li>被抛弃、伤害后<strong>不再相信人类</strong></li>
+                <li>警惕性极高，易应激、攻击</li>
+                <li>难以再次亲近人类</li>
+            </ul>
+        </div>
+
+        <div class="card">
+            <div class="card-icon">😔</div>
+            <h3>心理问题</h3>
+            <ul>
+                <li>焦虑、抑郁、恐惧</li>
+                <li>长期流浪导致行为异常</li>
+                <li>难以适应家庭生活</li>
+            </ul>
+        </div>
+
+        <div class="card">
+            <div class="card-icon">🤝</div>
+            <h3>社交障碍</h3>
+            <ul>
+                <li>缺乏社会化训练</li>
+                <li>不会与同类、人类正常相处</li>
+                <li>被世界彻底孤立</li>
+            </ul>
+        </div>
+    </div>
+
+    <!-- ====================== 科普小知识 ====================== -->
+    <div class="tip-box">
+        <h3>📌 科普小知识</h3>
+        <p>
+            流浪动物并不是“野生”的，它们大多是被遗弃的宠物及其后代。它们原本也拥有家庭和爱。
+            流浪不是它们的选择，而是被迫接受的命运。TNR（捕捉-绝育-放归）是目前国际公认最科学、最人道的流浪动物控制方法，能有效减少数量，提升生存质量。
+        </p>
+    </div>
+
+    <!-- ====================== 结尾行动呼吁 ====================== -->
+    <div class="callout">
+        <h2>✨ 了解，是帮助的开始</h2>
+        <p>
+            它们的一生短暂又艰难。你可以选择领养代替购买、科学投喂、支持绝育、参与救助、文明对待。
+            一点点善意，就能改变它们的一生。
+        </p>
+        <a href="javascript:history.back()" class="btn">返回首页，一起帮助它们 →</a>
+    </div>
+
+</div>
+
+<!-- AI宠物助手 -->
+<link rel="stylesheet" href="../css/ai-chat.css">
+<script src="../js/ai-chat.js"></script>
+</body>
+</html>

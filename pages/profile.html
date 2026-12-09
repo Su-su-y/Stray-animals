@@ -1,0 +1,766 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>个人资料 · 希望 paws</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --primary: #e67e4a;
+            --primary-light: #fef0e7;
+            --secondary: #2f5d62;
+            --secondary-light: #e0f0f2;
+            --text-dark: #3e3e3e;
+            --text-soft: #5e5e5e;
+            --bg-light: #faf8f5;
+        }
+
+        body {
+            font-family: 'Segoe UI', Roboto, system-ui, sans-serif;
+            background-color: var(--bg-light);
+            color: var(--text-dark);
+            line-height: 1.6;
+            padding: 40px 20px;
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .profile-container {
+            max-width: 700px;
+            width: 100%;
+            margin: 0 auto;
+            background: white;
+            border-radius: 50px 30px 50px 30px;
+            padding: 50px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.1);
+            border: 4px solid var(--primary-light);
+            position: relative;
+        }
+
+        .back-home {
+            position: absolute;
+            top: 30px;
+            right: 30px;
+            background: var(--primary-light);
+            color: var(--secondary);
+            text-decoration: none;
+            padding: 10px 20px;
+            border-radius: 30px;
+            font-size: 0.9rem;
+            transition: all 0.3s;
+            border: 2px solid transparent;
+        }
+
+        .back-home:hover {
+            background: var(--primary);
+            color: white;
+            transform: translateY(-2px);
+        }
+
+        h1 {
+            color: var(--secondary);
+            margin-bottom: 30px;
+            font-size: 2.2rem;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        h1 span {
+            font-size: 2.5rem;
+        }
+
+        /* 头像上传区域 */
+        .avatar-section {
+            display: flex;
+            align-items: center;
+            gap: 40px;
+            margin-bottom: 40px;
+            padding: 20px;
+            background: var(--primary-light);
+            border-radius: 40px 20px 40px 20px;
+        }
+
+        .avatar-upload {
+            position: relative;
+            width: 120px;
+            height: 120px;
+        }
+
+        .avatar-preview {
+            width: 100%;
+            height: 100%;
+            border-radius: 50%;
+            background: white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 4rem;
+            border: 4px solid var(--primary);
+            cursor: pointer;
+            transition: all 0.3s;
+            overflow: hidden;
+        }
+
+        .avatar-preview:hover {
+            transform: scale(1.05);
+            box-shadow: 0 10px 20px rgba(230,126,74,0.3);
+        }
+
+        .avatar-preview img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        #avatarInput {
+            display: none;
+        }
+
+        .avatar-info h3 {
+            color: var(--secondary);
+            margin-bottom: 8px;
+        }
+
+        .avatar-info p {
+            color: var(--text-soft);
+            font-size: 0.9rem;
+        }
+
+        /* 表单区域 */
+        .form-section {
+            margin-bottom: 30px;
+        }
+
+        .form-group {
+            margin-bottom: 25px;
+        }
+
+        .form-group label {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            color: var(--secondary);
+            font-weight: 600;
+            margin-bottom: 8px;
+            font-size: 1.1rem;
+        }
+
+        .form-group label span {
+            font-size: 1.3rem;
+        }
+
+        .input-wrapper {
+            position: relative;
+        }
+
+        .input-wrapper input,
+        .input-wrapper textarea {
+            width: 100%;
+            padding: 14px 18px;
+            border: 2px solid var(--primary-light);
+            border-radius: 30px;
+            font-size: 1rem;
+            transition: all 0.3s;
+            background: white;
+        }
+
+        .input-wrapper input:focus,
+        .input-wrapper textarea:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 4px rgba(230,126,74,0.1);
+        }
+
+        .input-wrapper input:disabled {
+            background: #f5f5f5;
+            cursor: not-allowed;
+        }
+
+        .input-wrapper textarea {
+            min-height: 100px;
+            resize: vertical;
+        }
+
+        .nickname-info {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-top: 5px;
+            font-size: 0.9rem;
+        }
+
+        .remain-chance {
+            color: var(--primary);
+            font-weight: 600;
+        }
+
+        .edit-btn {
+            background: none;
+            border: 2px solid var(--primary);
+            color: var(--primary);
+            padding: 5px 15px;
+            border-radius: 30px;
+            cursor: pointer;
+            font-size: 0.9rem;
+            transition: all 0.3s;
+        }
+
+        .edit-btn:hover {
+            background: var(--primary);
+            color: white;
+        }
+
+        .edit-btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+            border-color: #ccc;
+            color: #999;
+        }
+
+        .edit-btn:disabled:hover {
+            background: none;
+            color: #999;
+        }
+
+        /* 密码修改区域 */
+        .password-section {
+            background: var(--primary-light);
+            padding: 25px;
+            border-radius: 30px 15px 30px 15px;
+            margin: 30px 0;
+        }
+
+        .password-section h3 {
+            color: var(--secondary);
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .password-input-group {
+            margin-bottom: 15px;
+        }
+
+        .password-input-group input {
+            width: 100%;
+            padding: 12px 18px;
+            border: 2px solid white;
+            border-radius: 30px;
+            font-size: 1rem;
+        }
+
+        .password-input-group input:focus {
+            outline: none;
+            border-color: var(--primary);
+        }
+
+        .password-error {
+            color: #e67e4a;
+            font-size: 0.85rem;
+            margin-top: 5px;
+            display: none;
+        }
+
+        .password-error.show {
+            display: block;
+        }
+
+        /* 按钮区域 */
+        .button-group {
+            display: flex;
+            gap: 15px;
+            margin-top: 30px;
+        }
+
+        .save-btn {
+            flex: 1;
+            background: var(--primary);
+            color: white;
+            border: none;
+            padding: 15px;
+            border-radius: 50px;
+            font-size: 1.1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            border: 2px solid var(--primary);
+        }
+
+        .save-btn:hover {
+            background: var(--secondary);
+            border-color: var(--secondary);
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px rgba(0,0,0,0.1);
+        }
+
+        .logout-btn {
+            flex: 1;
+            background: white;
+            color: var(--primary);
+            border: 2px solid var(--primary);
+            padding: 15px;
+            border-radius: 50px;
+            font-size: 1.1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .logout-btn:hover {
+            background: var(--primary);
+            color: white;
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px rgba(0,0,0,0.1);
+        }
+
+        .message {
+            padding: 15px;
+            border-radius: 30px;
+            margin-bottom: 20px;
+            display: none;
+        }
+
+        .message.success {
+            display: block;
+            background: #d4edda;
+            color: #155724;
+            border: 2px solid #c3e6cb;
+        }
+
+        .message.error {
+            display: block;
+            background: #f8d7da;
+            color: #721c24;
+            border: 2px solid #f5c6cb;
+        }
+
+        /* 响应式 */
+        @media (max-width: 600px) {
+            .profile-container {
+                padding: 30px 20px;
+            }
+            
+            .avatar-section {
+                flex-direction: column;
+                text-align: center;
+                gap: 20px;
+            }
+            
+            .button-group {
+                flex-direction: column;
+            }
+            
+            .back-home {
+                position: static;
+                display: inline-block;
+                margin-bottom: 20px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="profile-container">
+        <a href="../index.html" class="back-home">🏠 返回首页</a>
+        
+        <h1>
+            <span>🐾</span> 
+            个人资料
+        </h1>
+
+        <!-- 提示消息 -->
+        <div id="messageBox" class="message"></div>
+
+        <!-- 头像上传区域 -->
+        <div class="avatar-section">
+            <div class="avatar-upload">
+                <div class="avatar-preview" id="avatarPreview" onclick="document.getElementById('avatarInput').click()">
+                    <span id="avatarEmoji">🐕</span>
+                </div>
+                <input type="file" id="avatarInput" accept="image/*" onchange="handleAvatarUpload(event)">
+            </div>
+            <div class="avatar-info">
+                <h3>点击头像上传</h3>
+                <p>支持 JPG、PNG、GIF<br>建议使用正方形图片</p>
+            </div>
+        </div>
+
+        <!-- 表单区域 -->
+        <div class="form-section">
+            <!-- 昵称 -->
+            <div class="form-group">
+                <label>
+                    <span>📝</span>
+                    昵称
+                </label>
+                <div class="input-wrapper">
+                    <input type="text" id="nickname" value="" disabled>
+                </div>
+                <div class="nickname-info">
+                    <span class="remain-chance" id="remainChance">今日还可修改 2 次</span>
+                    <button class="edit-btn" id="editNicknameBtn" onclick="enableNicknameEdit()">修改昵称</button>
+                </div>
+            </div>
+
+            <!-- 养宠简介 -->
+            <div class="form-group">
+                <label>
+                    <span>🐱</span>
+                    养宠简介（选填）
+                </label>
+                <div class="input-wrapper">
+                    <textarea id="bio" placeholder="介绍一下你和毛孩子的故事... 如果没有养宠，也可以写写为什么喜欢小动物"></textarea>
+                </div>
+            </div>
+        </div>
+
+        <!-- 修改密码区域 -->
+        <div class="password-section">
+            <h3>
+                <span>🔒</span>
+                修改密码
+            </h3>
+            
+            <div class="password-input-group">
+                <input type="password" id="currentPassword" placeholder="当前密码">
+                <div class="password-error" id="currentPwdError">请输入当前密码</div>
+            </div>
+            
+            <div class="password-input-group">
+                <input type="password" id="newPassword" placeholder="新密码">
+                <div class="password-error" id="newPwdError">密码至少6位</div>
+            </div>
+            
+            <div class="password-input-group">
+                <input type="password" id="confirmPassword" placeholder="确认新密码">
+                <div class="password-error" id="confirmPwdError">两次密码不一致</div>
+            </div>
+        </div>
+
+        <!-- 按钮区域 -->
+        <div class="button-group">
+            <button class="save-btn" onclick="saveProfile()">保存修改</button>
+            <button class="logout-btn" onclick="logout()">退出登录</button>
+        </div>
+    </div>
+
+    <script>
+        // ========== 用户数据管理 ==========
+        let currentUser = null;
+        let nicknameEditCount = 0;  // 今日已修改次数
+        let lastEditDate = '';       // 最后修改日期
+
+        // 初始化：加载用户数据
+        (function init() {
+            // 获取当前登录用户（兼容 user 和 currentUser）
+            let savedUser = localStorage.getItem('user') || localStorage.getItem('currentUser');
+            if (!savedUser) {
+                alert('请先登录');
+                window.location.href = '/index.html';
+                return;
+            }
+
+            currentUser = JSON.parse(savedUser);
+            
+            // 加载昵称修改记录
+            loadNicknameEditRecord();
+            
+            // 显示用户数据
+            displayUserInfo();
+        })();
+
+        // 显示用户信息
+        function displayUserInfo() {
+            // 兼容 username 和 nickname 字段
+            document.getElementById('nickname').value = currentUser.nickname || currentUser.username || '';
+            document.getElementById('bio').value = currentUser.bio || '';
+            
+            // 显示头像
+            if (currentUser.avatar) {
+                if (currentUser.avatar.startsWith('data:image')) {
+                    // 如果是图片数据
+                    document.getElementById('avatarEmoji').innerHTML = `<img src="${currentUser.avatar}" style="width:100%;height:100%;object-fit:cover;">`;
+                } else {
+                    // 如果是emoji
+                    document.getElementById('avatarEmoji').textContent = currentUser.avatar;
+                }
+            }
+            
+            // 更新剩余修改次数显示
+            updateRemainChance();
+        }
+
+        // 加载昵称修改记录
+        function loadNicknameEditRecord() {
+            const today = new Date().toDateString();
+            const record = localStorage.getItem(`nicknameEdit_${currentUser.id}`);
+            
+            if (record) {
+                const data = JSON.parse(record);
+                if (data.date === today) {
+                    nicknameEditCount = data.count;
+                    lastEditDate = today;
+                } else {
+                    // 新的一天，重置次数
+                    nicknameEditCount = 0;
+                    lastEditDate = today;
+                    saveNicknameEditRecord();
+                }
+            } else {
+                nicknameEditCount = 0;
+                lastEditDate = today;
+            }
+        }
+
+        // 保存昵称修改记录
+        function saveNicknameEditRecord() {
+            const record = {
+                date: lastEditDate,
+                count: nicknameEditCount
+            };
+            localStorage.setItem(`nicknameEdit_${currentUser.id}`, JSON.stringify(record));
+        }
+
+        // 更新剩余修改次数显示
+        function updateRemainChance() {
+            const remain = 2 - nicknameEditCount;
+            document.getElementById('remainChance').textContent = `今日还可修改 ${remain} 次`;
+            
+            // 如果次数用完，禁用修改按钮
+            const editBtn = document.getElementById('editNicknameBtn');
+            if (remain <= 0) {
+                editBtn.disabled = true;
+            } else {
+                editBtn.disabled = false;
+            }
+        }
+
+        // 启用昵称编辑
+        function enableNicknameEdit() {
+            if (nicknameEditCount >= 2) {
+                showMessage('今日修改次数已用完', 'error');
+                return;
+            }
+            
+            const nicknameInput = document.getElementById('nickname');
+            nicknameInput.disabled = false;
+            nicknameInput.focus();
+            
+            // 临时修改按钮文字
+            const editBtn = document.getElementById('editNicknameBtn');
+            editBtn.textContent = '确认修改';
+            editBtn.onclick = confirmNicknameEdit;
+        }
+
+        // 确认昵称修改
+        function confirmNicknameEdit() {
+            const newNickname = document.getElementById('nickname').value.trim();
+            
+            if (!newNickname) {
+                showMessage('昵称不能为空', 'error');
+                return;
+            }
+            
+            // 检查是否和原来相同
+            const currentNickname = currentUser.nickname || currentUser.username || '';
+            if (newNickname === currentNickname) {
+                cancelNicknameEdit();
+                return;
+            }
+            
+            // 更新昵称
+            currentUser.nickname = newNickname;
+            nicknameEditCount++;
+            saveNicknameEditRecord();
+            
+            // 保存到用户数据
+            updateUserData();
+            
+            // 恢复输入框状态
+            cancelNicknameEdit();
+            updateRemainChance();
+            
+            showMessage('昵称修改成功', 'success');
+        }
+
+        // 取消昵称编辑
+        function cancelNicknameEdit() {
+            document.getElementById('nickname').disabled = true;
+            document.getElementById('nickname').value = currentUser.nickname || currentUser.username || '';
+            
+            const editBtn = document.getElementById('editNicknameBtn');
+            editBtn.textContent = '修改昵称';
+            editBtn.onclick = enableNicknameEdit;
+        }
+
+        // ========== 头像上传 ==========
+        function handleAvatarUpload(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+
+            // 检查文件类型
+            if (!file.type.startsWith('image/')) {
+                showMessage('请选择图片文件', 'error');
+                return;
+            }
+
+            // 检查文件大小（限制2MB）
+            if (file.size > 2 * 1024 * 1024) {
+                showMessage('图片大小不能超过2MB', 'error');
+                return;
+            }
+
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                const imageData = e.target.result;
+                
+                // 更新显示
+                document.getElementById('avatarEmoji').innerHTML = `<img src="${imageData}" style="width:100%;height:100%;object-fit:cover;">`;
+                
+                // 保存到头像数据
+                currentUser.avatar = imageData;
+                
+                // 更新localStorage中的用户数据
+                updateUserData();
+                
+                showMessage('头像上传成功', 'success');
+            };
+            reader.readAsDataURL(file);
+        }
+
+        // ========== 密码修改 ==========
+        function validatePassword() {
+            const currentPwd = document.getElementById('currentPassword').value;
+            const newPwd = document.getElementById('newPassword').value;
+            const confirmPwd = document.getElementById('confirmPassword').value;
+            
+            let isValid = true;
+            
+            // 清除所有错误提示
+            document.querySelectorAll('.password-error').forEach(el => el.classList.remove('show'));
+            
+            // 验证当前密码
+            if (!currentPwd) {
+                document.getElementById('currentPwdError').classList.add('show');
+                isValid = false;
+            } else if (currentPwd !== currentUser.password) {
+                document.getElementById('currentPwdError').textContent = '当前密码错误';
+                document.getElementById('currentPwdError').classList.add('show');
+                isValid = false;
+            }
+            
+            // 验证新密码
+            if (!newPwd) {
+                document.getElementById('newPwdError').classList.add('show');
+                isValid = false;
+            } else if (newPwd.length < 6) {
+                document.getElementById('newPwdError').textContent = '密码至少6位';
+                document.getElementById('newPwdError').classList.add('show');
+                isValid = false;
+            }
+            
+            // 验证确认密码
+            if (newPwd !== confirmPwd) {
+                document.getElementById('confirmPwdError').classList.add('show');
+                isValid = false;
+            }
+            
+            return isValid;
+        }
+
+        // ========== 保存所有修改 ==========
+        function saveProfile() {
+            // 获取简介内容
+            const bio = document.getElementById('bio').value.trim();
+            
+            // 验证密码（如果填写了密码）
+            const currentPwd = document.getElementById('currentPassword').value;
+            const newPwd = document.getElementById('newPassword').value;
+            const confirmPwd = document.getElementById('confirmPassword').value;
+            
+            // 如果填写了密码，进行验证
+            if (currentPwd || newPwd || confirmPwd) {
+                if (!validatePassword()) {
+                    return;
+                }
+                
+                // 更新密码
+                currentUser.password = newPwd;
+                
+                // 清空密码输入框
+                document.getElementById('currentPassword').value = '';
+                document.getElementById('newPassword').value = '';
+                document.getElementById('confirmPassword').value = '';
+            }
+            
+            // 更新简介
+            currentUser.bio = bio;
+            
+            // 保存所有更改
+            updateUserData();
+            
+            showMessage('资料保存成功', 'success');
+        }
+
+        // 更新用户数据到localStorage
+        function updateUserData() {
+            // 更新用户列表
+            const users = JSON.parse(localStorage.getItem('users') || '[]');
+            const index = users.findIndex(u => u.id === currentUser.id);
+            if (index !== -1) {
+                users[index] = currentUser;
+                localStorage.setItem('users', JSON.stringify(users));
+            }
+            
+            // 更新当前登录用户（同时更新 user 和 currentUser）
+            localStorage.setItem('user', JSON.stringify(currentUser));
+            localStorage.setItem('currentUser', JSON.stringify(currentUser));
+        }
+
+        // ========== 退出登录 ==========
+        function logout() {
+            if (confirm('确定要退出登录吗？')) {
+                localStorage.removeItem('user');
+                localStorage.removeItem('currentUser');
+                window.location.href = '/index.html';
+            }
+        }
+
+        // ========== 显示消息 ==========
+        function showMessage(text, type) {
+            const messageBox = document.getElementById('messageBox');
+            messageBox.textContent = text;
+            messageBox.className = `message ${type}`;
+            
+            // 3秒后自动隐藏
+            setTimeout(() => {
+                messageBox.style.display = 'none';
+                messageBox.className = 'message';
+            }, 3000);
+        }
+
+        // 点击页面其他区域取消昵称编辑
+        document.addEventListener('click', function(e) {
+            if (!e.target.closest('#nickname') && !e.target.closest('#editNicknameBtn')) {
+                const nicknameInput = document.getElementById('nickname');
+                if (!nicknameInput.disabled) {
+                    cancelNicknameEdit();
+                }
+            }
+        });
+    </script>
+
+<!-- AI宠物助手 -->
+<link rel="stylesheet" href="../css/ai-chat.css">
+<script src="../js/ai-chat.js"></script>
+</body>
+</html>

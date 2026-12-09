@@ -1,0 +1,1730 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>暖心宠物领养中心</title>
+    <!-- Font Awesome 图标 -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- 自定义样式 -->
+    <style>
+        /* 全局样式 */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Microsoft Yahei', sans-serif;
+        }
+
+        body {
+            background-color: #f8f4e9;
+            color: #5d4037;
+            line-height: 1.6;
+        }
+
+        .container-fluid {
+            width: 100%;
+            padding-right: 15px;
+            padding-left: 15px;
+            margin-right: auto;
+            margin-left: auto;
+        }
+
+        /* 黄棕色主题色 */
+        :root {
+            --primary-color: #8b5a2b;      /* 深棕色 */
+            --secondary-color: #d2b48c;    /* 浅棕色/黄褐色 */
+            --accent-color: #f5deb3;       /* 小麦色 */
+            --light-color: #fff8e1;        /* 米黄色 */
+            --dark-color: #3e2723;         /* 深咖啡色 */
+            --healthy-color: #4CAF50;      /* 健康状态色 */
+            --treating-color: #FF9800;     /* 治疗中状态色 */
+        }
+
+        /* 通用组件样式 */
+        .section-container {
+            padding: 60px 0;
+        }
+
+        .section-header {
+            text-align: center;
+            margin-bottom: 40px;
+        }
+
+        .section-title h2 {
+            color: var(--primary-color);
+            font-size: 2.5rem;
+            margin-bottom: 15px;
+            font-weight: 700;
+        }
+
+        .section-title p {
+            color: var(--dark-color);
+            font-size: 1.1rem;
+            max-width: 800px;
+            margin: 0 auto;
+        }
+
+        /* 筛选面板样式 */
+        .filter-panel {
+            background-color: white;
+            border-radius: 10px;
+            padding: 25px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.05);
+            margin-bottom: 40px;
+            max-width: 1200px;
+            margin-left: auto;
+            margin-right: auto;
+        }
+
+        .filter-title {
+            font-size: 1.4rem;
+            color: var(--primary-color);
+            font-weight: 600;
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            border-bottom: 2px solid var(--secondary-color);
+            padding-bottom: 10px;
+        }
+
+        .filter-title i {
+            margin-right: 10px;
+        }
+
+        .filter-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+            gap: 20px;
+            margin-bottom: 25px;
+        }
+
+        .form-group {
+            width: 100%;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: var(--primary-color);
+        }
+
+        .form-group label i {
+            margin-right: 5px;
+        }
+
+        .form-control {
+            width: 100%;
+            padding: 10px 15px;
+            border: 1px solid var(--secondary-color);
+            border-radius: 6px;
+            font-size: 1rem;
+            color: var(--dark-color);
+            background-color: white;
+            transition: border-color 0.3s;
+        }
+
+        .form-control:focus {
+            outline: none;
+            border-color: var(--primary-color);
+            box-shadow: 0 0 0 2px rgba(139, 90, 43, 0.1);
+        }
+
+        .filter-actions {
+            display: flex;
+            gap: 15px;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+
+        .filter-btn {
+            padding: 10px 25px;
+            border: none;
+            border-radius: 6px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            display: flex;
+            align-items: center;
+        }
+
+        .filter-btn i {
+            margin-right: 8px;
+        }
+
+        .btn-primary-custom {
+            background-color: var(--primary-color);
+            color: white;
+        }
+
+        .btn-primary-custom:hover {
+            background-color: var(--dark-color);
+            transform: translateY(-2px);
+        }
+
+        .btn-secondary-custom {
+            background-color: var(--secondary-color);
+            color: var(--dark-color);
+        }
+
+        .btn-secondary-custom:hover {
+            background-color: var(--accent-color);
+            transform: translateY(-2px);
+        }
+
+        /* 宠物列表样式 - 改为4个一行布局 */
+        #petContainer {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .pet-grid {
+            display: grid;
+            /* 核心修改：固定4列布局，上下排布 */
+            grid-template-columns: repeat(4, 1fr);
+            gap: 30px;
+            margin-bottom: 40px;
+        }
+
+        .pet-card {
+            background-color: white;
+            border-radius: 10px;
+            overflow: hidden;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.08);
+            transition: transform 0.3s, box-shadow 0.3s;
+            /* 关键修改：设置卡片为flex布局，垂直方向排列 */
+            display: flex;
+            flex-direction: column;
+            height: 100%;
+        }
+
+        .pet-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.12);
+        }
+
+        .pet-img-container {
+            position: relative;
+            height: 250px;
+            overflow: hidden;
+        }
+
+        .pet-tag {
+            position: absolute;
+            top: 15px;
+            left: 15px;
+            padding: 5px 12px;
+            border-radius: 20px;
+            font-size: 0.85rem;
+            font-weight: 600;
+            color: white;
+            z-index: 10;
+        }
+
+        .tag-healthy {
+            background-color: var(--healthy-color);
+        }
+
+        .tag-treating {
+            background-color: var(--treating-color);
+        }
+
+        .pet-img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            transition: transform 0.5s;
+        }
+
+        .pet-card:hover .pet-img {
+            transform: scale(1.05);
+        }
+
+        .pet-info {
+            padding: 20px;
+            /* 关键修改：让info区域填充剩余空间，并设置flex布局 */
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .pet-name {
+            font-size: 1.4rem;
+            color: var(--primary-color);
+            margin-bottom: 15px;
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+        }
+
+        .pet-name i {
+            margin-right: 8px;
+        }
+
+        .pet-attributes {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-bottom: 15px;
+        }
+
+        .pet-attr {
+            background-color: var(--accent-color);
+            padding: 5px 10px;
+            border-radius: 4px;
+            font-size: 0.85rem;
+            color: var(--dark-color);
+            display: flex;
+            align-items: center;
+        }
+
+        .pet-attr i {
+            margin-right: 5px;
+            font-size: 0.8rem;
+        }
+
+        .pet-desc {
+            color: var(--dark-color);
+            font-size: 0.95rem;
+            margin-bottom: 20px;
+            line-height: 1.6;
+            /* 关键修改：让描述区域可以伸缩，限制最大高度并支持滚动 */
+            flex: 1;
+            max-height: 120px;
+            overflow-y: auto;
+        }
+
+        .pet-action {
+            display: flex;
+            gap: 10px;
+            /* 关键修改：确保按钮区域始终在底部 */
+            margin-top: auto;
+        }
+
+        .pet-btn {
+            flex: 1;
+            padding: 10px;
+            border: none;
+            border-radius: 6px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .btn-detail {
+            background-color: var(--secondary-color);
+            color: var(--dark-color);
+        }
+
+        .btn-detail:hover {
+            background-color: var(--accent-color);
+        }
+
+        .btn-adopt {
+            background-color: var(--primary-color);
+            color: white;
+        }
+
+        .btn-adopt:hover {
+            background-color: var(--dark-color);
+        }
+
+        /* 无结果提示 */
+        .no-result {
+            text-align: center;
+            padding: 60px 20px;
+            color: var(--primary-color);
+            grid-column: 1 / -1; /* 跨4列显示 */
+        }
+
+        .no-result i {
+            font-size: 4rem;
+            margin-bottom: 20px;
+            color: var(--secondary-color);
+        }
+
+        .no-result h4 {
+            font-size: 1.5rem;
+            margin-bottom: 10px;
+        }
+
+        .no-result p {
+            font-size: 1.1rem;
+            color: var(--dark-color);
+        }
+
+        /* 分页控件样式 */
+        .pagination {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 10px;
+            margin-top: 20px;
+            flex-wrap: wrap;
+        }
+
+        .page-btn {
+            padding: 8px 15px;
+            border: 1px solid var(--secondary-color);
+            border-radius: 6px;
+            background-color: white;
+            color: var(--primary-color);
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .page-btn:hover {
+            background-color: var(--accent-color);
+            border-color: var(--primary-color);
+        }
+
+        .page-btn.active {
+            background-color: var(--primary-color);
+            color: white;
+            border-color: var(--primary-color);
+        }
+
+        .page-btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+            background-color: var(--light-color);
+        }
+
+        /* AI推荐弹窗样式 - 修改为文本输入型 */
+        .ai-modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.7);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+        }
+
+        .ai-modal {
+            background-color: white;
+            border-radius: 10px;
+            padding: 30px;
+            width: 90%;
+            max-width: 600px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+            position: relative;
+        }
+
+        .ai-modal h3 {
+            color: var(--primary-color);
+            font-size: 1.6rem;
+            margin-bottom: 25px;
+            display: flex;
+            align-items: center;
+        }
+
+        .ai-modal h3 i {
+            margin-right: 10px;
+        }
+
+        /* AI文本输入框样式 */
+        .ai-textarea {
+            width: 100%;
+            min-height: 180px;
+            padding: 15px;
+            border: 1px solid var(--secondary-color);
+            border-radius: 8px;
+            font-size: 1rem;
+            color: var(--dark-color);
+            resize: vertical;
+            font-family: inherit;
+            line-height: 1.6;
+            margin-bottom: 20px;
+        }
+
+        .ai-textarea:focus {
+            outline: none;
+            border-color: var(--primary-color);
+            box-shadow: 0 0 0 2px rgba(139, 90, 43, 0.1);
+        }
+
+        /* 输入提示文字 */
+        .ai-input-tips {
+            color: #999;
+            font-size: 0.9rem;
+            margin-bottom: 25px;
+            padding: 10px;
+            background-color: var(--light-color);
+            border-radius: 6px;
+        }
+
+        .ai-modal-buttons {
+            display: flex;
+            justify-content: flex-end;
+            gap: 15px;
+            margin-top: 10px;
+        }
+
+        .ai-cancel {
+            padding: 10px 20px;
+            border: 1px solid var(--secondary-color);
+            border-radius: 6px;
+            background-color: white;
+            color: var(--primary-color);
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .ai-cancel:hover {
+            background-color: var(--light-color);
+        }
+
+        .ai-submit {
+            padding: 10px 20px;
+            border: none;
+            border-radius: 6px;
+            background-color: var(--primary-color);
+            color: white;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .ai-submit:hover {
+            background-color: var(--dark-color);
+        }
+
+        /* 推荐结果提示 */
+        .ai-result-toast {
+            position: fixed;
+            bottom: 30px;
+            left: 50%;
+            transform: translateX(-50%);
+            background-color: var(--primary-color);
+            color: white;
+            padding: 15px 30px;
+            border-radius: 50px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+            z-index: 9999;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            animation: fadeInUp 0.3s ease;
+        }
+
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translate(-50%, 20px);
+            }
+            to {
+                opacity: 1;
+                transform: translate(-50%, 0);
+            }
+        }
+
+        /* 宠物详情弹窗样式 */
+        .detail-modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.7);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 1001;
+            padding: 20px;
+        }
+
+        .detail-modal {
+            background-color: white;
+            border-radius: 10px;
+            width: 90%;
+            max-width: 800px;
+            max-height: 90vh;
+            overflow-y: auto;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+        }
+
+        .detail-header {
+            position: relative;
+            height: 300px;
+        }
+
+        .detail-close {
+            position: absolute;
+            top: 15px;
+            right: 15px;
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background-color: rgba(0, 0, 0, 0.5);
+            color: white;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            cursor: pointer;
+            border: none;
+            font-size: 1.2rem;
+            z-index: 10;
+        }
+
+        .detail-close:hover {
+            background-color: var(--primary-color);
+        }
+
+        .detail-img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .detail-body {
+            padding: 30px;
+        }
+
+        .detail-title {
+            font-size: 2rem;
+            color: var(--primary-color);
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+        }
+
+        .detail-title i {
+            margin-right: 10px;
+        }
+
+        .detail-info-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+            gap: 15px;
+            margin-bottom: 25px;
+            padding-bottom: 25px;
+            border-bottom: 1px solid var(--accent-color);
+        }
+
+        .detail-info-item {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .detail-info-item i {
+            color: var(--primary-color);
+            font-size: 1.2rem;
+            width: 24px;
+            text-align: center;
+        }
+
+        .detail-info-item span {
+            font-size: 1.1rem;
+            color: var(--dark-color);
+        }
+
+        .detail-desc-title {
+            font-size: 1.4rem;
+            color: var(--primary-color);
+            margin-bottom: 15px;
+            font-weight: 600;
+        }
+
+        .detail-desc {
+            font-size: 1.1rem;
+            line-height: 1.8;
+            color: var(--dark-color);
+            margin-bottom: 30px;
+        }
+
+        .detail-actions {
+            display: flex;
+            gap: 15px;
+            justify-content: center;
+        }
+
+        .detail-btn {
+            padding: 12px 30px;
+            border: none;
+            border-radius: 6px;
+            font-size: 1.1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        /* 领养申请弹窗样式 */
+        .adopt-modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.7);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 1002;
+            padding: 20px;
+        }
+
+        .adopt-modal {
+            background-color: white;
+            border-radius: 10px;
+            width: 90%;
+            max-width: 600px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+            padding: 30px;
+        }
+
+        .adopt-title {
+            font-size: 1.8rem;
+            color: var(--primary-color);
+            margin-bottom: 25px;
+            text-align: center;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .adopt-title i {
+            margin-right: 10px;
+        }
+
+        .adopt-form {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .adopt-form-group {
+            width: 100%;
+        }
+
+        .adopt-form-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: var(--primary-color);
+        }
+
+        .adopt-form-control {
+            width: 100%;
+            padding: 12px 15px;
+            border: 1px solid var(--secondary-color);
+            border-radius: 6px;
+            font-size: 1rem;
+            color: var(--dark-color);
+        }
+
+        .adopt-form-control:focus {
+            outline: none;
+            border-color: var(--primary-color);
+            box-shadow: 0 0 0 2px rgba(139, 90, 43, 0.1);
+        }
+
+        .adopt-form-group textarea {
+            min-height: 100px;
+            resize: vertical;
+        }
+
+        .adopt-actions {
+            display: flex;
+            gap: 15px;
+            justify-content: center;
+        }
+
+        .success-message {
+            text-align: center;
+            padding: 40px 20px;
+        }
+
+        .success-message i {
+            font-size: 5rem;
+            color: var(--healthy-color);
+            margin-bottom: 20px;
+        }
+
+        .success-message h3 {
+            font-size: 1.8rem;
+            color: var(--primary-color);
+            margin-bottom: 15px;
+        }
+
+        .success-message p {
+            font-size: 1.1rem;
+            color: var(--dark-color);
+            margin-bottom: 30px;
+        }
+
+        /* 响应式样式 - 适配小屏幕 */
+        @media (max-width: 1200px) {
+            .pet-grid {
+                grid-template-columns: repeat(3, 1fr); /* 平板端3列 */
+            }
+        }
+
+        @media (max-width: 768px) {
+            .filter-grid {
+                grid-template-columns: 1fr 1fr;
+            }
+            
+            .pet-grid {
+                grid-template-columns: repeat(2, 1fr); /* 手机端2列 */
+            }
+            
+            .section-title h2 {
+                font-size: 2rem;
+            }
+            
+            .filter-actions {
+                flex-direction: column;
+            }
+            
+            .filter-btn {
+                width: 100%;
+                justify-content: center;
+            }
+
+            .detail-header {
+                height: 200px;
+            }
+
+            .detail-title {
+                font-size: 1.6rem;
+            }
+
+            .adopt-form {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        @media (max-width: 576px) {
+            .filter-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .pet-grid {
+                grid-template-columns: 1fr; /* 小手机端1列 */
+            }
+            
+            .section-container {
+                padding: 30px 0;
+            }
+            
+            .filter-panel {
+                padding: 15px;
+            }
+            
+            .ai-modal {
+                padding: 20px;
+            }
+
+            .detail-body {
+                padding: 20px;
+            }
+
+            .detail-info-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .adopt-modal {
+                padding: 20px;
+            }
+
+            .adopt-title {
+                font-size: 1.5rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- 宠物领养模块 -->
+    <section id="adopt" class="section-container">
+        <div class="container-fluid">
+            <div class="section-header section-title" data-aos="fade-up">
+                <h2>待领养宠物</h2>
+                <p>目前有56只可爱的毛孩子等待新家，AI智能匹配帮您找到最合适的伙伴</p>
+            </div>
+
+            <!-- 筛选面板 -->
+            <div class="filter-panel" data-aos="zoom-in">
+                <div class="filter-title">
+                    <i class="fas fa-magic"></i> AI智能筛选
+                </div>
+                <div class="filter-grid">
+                    <div class="form-group">
+                        <label><i class="fas fa-paw"></i> 宠物类型</label>
+                        <select class="form-control" id="petType">
+                            <option value="">全部类型</option>
+                            <option value="猫">猫咪</option>
+                            <option value="狗">狗狗</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label><i class="fas fa-dog"></i> 品种</label>
+                        <select class="form-control" id="petBreed">
+                            <option value="">全部品种</option>
+                            <option value="橘猫">橘猫</option>
+                            <option value="泰迪">泰迪</option>
+                            <option value="蓝猫">蓝猫</option>
+                            <option value="金毛">金毛</option>
+                            <option value="美短">美短</option>
+                            <option value="哈士奇">哈士奇</option>
+                            <option value="布偶">布偶</option>
+                            <option value="萨摩耶">萨摩耶</option>
+                            <option value="柯基">柯基</option>
+                            <option value="柴犬">柴犬</option>
+                            <option value="英短">英短</option>
+                            <option value="加菲猫">加菲猫</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label><i class="fas fa-calendar-alt"></i> 年龄</label>
+                        <select class="form-control" id="petAge">
+                            <option value="">全部年龄</option>
+                            <option value="幼年">幼年(&lt;1岁)</option>
+                            <option value="青年">青年(1-3岁)</option>
+                            <option value="成年">成年(3-8岁)</option>
+                            <option value="老年">老年(&gt;8岁)</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label><i class="fas fa-venus-mars"></i> 性别</label>
+                        <select class="form-control" id="petGender">
+                            <option value="">全部性别</option>
+                            <option value="公">公</option>
+                            <option value="母">母</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label><i class="fas fa-weight-hanging"></i> 体型</label>
+                        <select class="form-control" id="petSize">
+                            <option value="">全部体型</option>
+                            <option value="小型">小型</option>
+                            <option value="中型">中型</option>
+                            <option value="大型">大型</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label><i class="fas fa-heartbeat"></i> 健康状况</label>
+                        <select class="form-control" id="petHealth">
+                            <option value="">全部状况</option>
+                            <option value="健康">健康</option>
+                            <option value="治疗中">治疗中</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label><i class="fas fa-smile"></i> 性格</label>
+                        <select class="form-control" id="petCharacter">
+                            <option value="">全部性格</option>
+                            <option value="温顺">温顺</option>
+                            <option value="活泼">活泼</option>
+                            <option value="粘人">粘人</option>
+                            <option value="独立">独立</option>
+                            <option value="安静">安静</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label><i class="fas fa-star"></i> 特殊技能</label>
+                        <select class="form-control" id="petSkill">
+                            <option value="">全部技能</option>
+                            <option value="会握手">会握手</option>
+                            <option value="会用猫砂">会用猫砂</option>
+                            <option value="不拆家">不拆家</option>
+                            <option value="护主">护主</option>
+                            <option value="会坐下">会坐下</option>
+                            <option value="会捡球">会捡球</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="filter-actions">
+                    <button class="filter-btn btn-primary-custom" id="applyFilter">
+                        <i class="fas fa-search"></i> 开始筛选
+                    </button>
+                    <button class="filter-btn btn-secondary-custom" id="aiRecommend">
+                        <i class="fas fa-robot"></i> AI智能推荐
+                    </button>
+                    <button class="filter-btn btn-secondary-custom" id="resetFilter">
+                        <i class="fas fa-undo-alt"></i> 重置筛选
+                    </button>
+                </div>
+            </div>
+
+            <!-- 宠物列表容器 -->
+            <div id="petContainer">
+                <!-- 宠物网格容器（所有宠物都放在这里） -->
+                <div class="pet-grid" id="petGrid">
+                    <!-- 宠物卡片将通过JS动态生成 -->
+                </div>
+                
+                <!-- 分页控件 -->
+                <div class="pagination" id="pagination">
+                    <!-- 分页按钮将通过JS动态生成 -->
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <script>
+        // 宠物数据生成器 - 生成56只宠物（7页 × 8只）
+        function generatePetData() {
+            // 基础数据配置
+            const config = {
+                types: ['猫', '狗'],
+                breeds: {
+                    '猫': ['橘猫', '蓝猫', '美短', '布偶', '英短', '加菲猫', '狸花猫', '暹罗猫'],
+                    '狗': ['泰迪', '金毛', '哈士奇', '萨摩耶', '柯基', '柴犬', '拉布拉多', '比熊']
+                },
+                ages: ['幼年', '青年', '成年', '老年'],
+                genders: ['公', '母'],
+                sizes: ['小型', '中型', '大型'],
+                healths: ['健康', '治疗中'],
+                characters: ['温顺', '活泼', '粘人', '独立', '安静'],
+                skills: {
+                    '猫': ['会用猫砂', '不拆家'],
+                    '狗': ['会握手', '护主', '会坐下', '会捡球', '不拆家']
+                },
+                descriptions: {
+                    '橘猫': '性格温顺粘人，喜欢蹭人要吃的，不挑食，会用猫砂盆，适合新手饲养。已驱虫疫苗，健康状况良好。',
+                    '蓝猫': '英短蓝猫，性格安静独立，不吵闹，适合上班族饲养。会自己玩耍，不需要太多陪伴，已驱虫疫苗。',
+                    '美短': '美短虎斑，性格活泼好动，喜欢玩逗猫棒，好奇心强。会用猫砂盆，已驱虫，适合有耐心的主人。',
+                    '布偶': '布偶猫，性格温顺粘人，叫声轻柔。毛发柔顺，需要定期梳理，已完成疫苗接种。',
+                    '泰迪': '棕色泰迪，性格活泼，不掉毛，适合公寓饲养。聪明伶俐，可训练性强，已驱虫疫苗。',
+                    '金毛': '性格温顺，对人友好，适合有孩子的家庭。需要每天遛弯，已完成基础训练。',
+                    '哈士奇': '性格活泼，精力充沛，需要有经验的主人和足够的活动空间。已完成基础训练。',
+                    '萨摩耶': '白色萨摩耶，性格活泼开朗，笑容治愈。需要有足够活动空间的家庭，已驱虫疫苗。'
+                },
+                images: {
+                    '猫': [1069, 1080, 1081, 1082, 1074, 1079, 1068, 1059],
+                    '狗': [1026, 1024, 1035, 1072, 1025, 1052, 1065, 1058]
+                }
+            };
+
+            const pets = [];
+            let petId = 1;
+            
+            // 生成7页，每页8只宠物
+            for (let page = 1; page <= 7; page++) {
+                for (let i = 0; i < 8; i++) {
+                    // 随机选择基础属性
+                    const type = config.types[Math.floor(Math.random() * config.types.length)];
+                    const breed = config.breeds[type][Math.floor(Math.random() * config.breeds[type].length)];
+                    const age = config.ages[Math.floor(Math.random() * config.ages.length)];
+                    const gender = config.genders[Math.floor(Math.random() * config.genders.length)];
+                    const size = config.sizes[Math.floor(Math.random() * config.sizes.length)];
+                    const health = config.healths[Math.floor(Math.random() * config.healths.length)];
+                    const character = config.characters[Math.floor(Math.random() * config.characters.length)];
+                    const skill = config.skills[type][Math.floor(Math.random() * config.skills[type].length)];
+                    
+                    // 获取或生成描述
+                    const desc = config.descriptions[breed] || 
+                                `${breed}，性格${character}，适合${size === '小型' ? '公寓' : '带院子'}饲养。已完成驱虫疫苗${health === '治疗中' ? '，有轻微皮肤病正在治疗' : ''}。`;
+                    
+                    // 随机选择图片ID
+                    const imgTypeIndex = Math.floor(Math.random() * config.images[type].length);
+                    const imgId = config.images[type][imgTypeIndex];
+                    
+                    // 生成宠物名称
+                    const nameSuffix = Math.floor(Math.random() * 100);
+                    const name = breed === '橘猫' ? '大黄' : 
+                                breed === '蓝猫' ? '蓝宝' : 
+                                breed === '泰迪' ? '豆豆' : 
+                                breed === '金毛' ? '旺财' : 
+                                breed === '哈士奇' ? '哈哈' : 
+                                breed === '萨摩耶' ? '雪儿' : 
+                                `${breed}${nameSuffix}`;
+                    
+                    // 为所有宠物生成详细信息（不再限制前8只）
+                    const detailedInfo = `
+                        <strong>救助经历：</strong>${breed === '橘猫' ? '2024年3月在小区楼下被发现，当时只有2个月大，瘦弱不堪，现已健康成长。' : 
+                                                breed === '蓝猫' ? '原主人因搬家无法继续饲养，2024年5月送至领养中心，已适应新环境。' :
+                                                breed === '泰迪' ? '2024年1月被遗弃在宠物店门口，性格亲人，已完成所有疫苗和驱虫。' :
+                                                breed === '金毛' ? '2024年2月救助的流浪犬，性格温顺，已训练定点如厕，会简单指令。' :
+                                                `这只${breed}性格${character}，是我们在2024年救助的流浪宠物，现已完全康复，等待有爱主人。`}
+                        <br><br>
+                        <strong>饲养建议：</strong>${type === '猫' ? '建议准备猫爬架、猫抓板，定期梳毛，喂食优质猫粮，保持猫砂盆清洁。' : 
+                                                  '每天需要遛弯至少1小时，定期洗澡梳毛，喂食狗粮，需要足够的陪伴时间。'}
+                        <br><br>
+                        <strong>适应情况：</strong>${health === '健康' ? '完全适应家庭生活，能与其他宠物和平相处，适合有小孩的家庭。' : 
+                                                              '正在接受轻微皮肤病治疗，恢复良好，需要主人有耐心照顾。'}
+                    `;
+                    
+                    // 添加到数组
+                    pets.push({
+                        id: petId++,
+                        page: page,
+                        type: type,
+                        breed: breed,
+                        age: age,
+                        gender: gender,
+                        size: size,
+                        health: health,
+                        character: character,
+                        skill: skill,
+                        name: name,
+                        description: desc,
+                        imageId: imgId,
+                        detailedInfo: detailedInfo // 所有宠物都有详细信息
+                    });
+                }
+            }
+            
+            return pets;
+        }
+
+        // 全局变量
+        const allPets = generatePetData(); // 生成所有宠物数据
+        let currentPage = 1; // 当前页码
+        let filteredPets = [...allPets]; // 筛选后的宠物列表
+        const petsPerPage = 8; // 每页显示8只宠物（2行×4列）
+
+        // 初始化页面
+        document.addEventListener('DOMContentLoaded', () => {
+            // 渲染初始宠物列表
+            renderPetList(currentPage);
+            // 渲染分页控件
+            renderPagination();
+            // 绑定事件
+            bindEvents();
+        });
+
+        // 渲染宠物列表
+        function renderPetList(page) {
+            const petGrid = document.getElementById('petGrid');
+            petGrid.innerHTML = '';
+            
+            // 计算当前页显示的宠物
+            const startIndex = (page - 1) * petsPerPage;
+            const endIndex = startIndex + petsPerPage;
+            const pagePets = filteredPets.slice(startIndex, endIndex);
+            
+            // 如果没有匹配的宠物
+            if (pagePets.length === 0) {
+                petGrid.innerHTML = `
+                    <div class="no-result">
+                        <i class="fas fa-paw"></i>
+                        <h4>暂时没有合适的宠物</h4>
+                        <p>试试调整筛选条件，或许能找到命中注定的它~ 🐾</p>
+                    </div>
+                `;
+                return;
+            }
+            
+            // 生成宠物卡片
+            pagePets.forEach(pet => {
+                const petCard = document.createElement('div');
+                petCard.className = 'pet-card';
+                petCard.dataset.type = pet.type;
+                petCard.dataset.breed = pet.breed;
+                petCard.dataset.age = pet.age;
+                petCard.dataset.gender = pet.gender;
+                petCard.dataset.size = pet.size;
+                petCard.dataset.health = pet.health;
+                petCard.dataset.character = pet.character;
+                petCard.dataset.skill = pet.skill;
+                
+                // 性别图标
+                const genderIcon = pet.gender === '公' ? 'fa-mars' : 'fa-venus';
+                // 健康标签样式
+                const healthTagClass = pet.health === '健康' ? 'tag-healthy' : 'tag-treating';
+                // 年龄文本
+                const ageText = pet.age === '幼年' ? '幼年(&lt;1岁)' : 
+                               pet.age === '青年' ? '青年(1-3岁)' : 
+                               pet.age === '成年' ? '成年(3-8岁)' : '老年(&gt;8岁)';
+                // 类型图标
+                const typeIcon = pet.type === '猫' ? 'fa-cat' : 'fa-dog';
+                
+                // 移除了按钮的禁用限制，所有宠物都可以点击
+                petCard.innerHTML = `
+                    <div class="pet-img-container">
+                        <span class="pet-tag ${healthTagClass}">${pet.health}可领养</span>
+                        <img src="https://picsum.photos/id/${pet.imageId}/400/400" alt="${pet.name}" class="pet-img">
+                    </div>
+                    <div class="pet-info">
+                        <h3 class="pet-name"><i class="fas fa-paw"></i> ${pet.name}</h3>
+                        <div class="pet-attributes">
+                            <div class="pet-attr"><i class="fas ${typeIcon}"></i> ${pet.breed}</div>
+                            <div class="pet-attr"><i class="fas fa-birthday-cake"></i> ${ageText}</div>
+                            <div class="pet-attr"><i class="fas ${genderIcon}"></i> ${pet.gender}${pet.gender === '公' ? '(已绝育)' : ''}</div>
+                            <div class="pet-attr"><i class="fas fa-heart"></i> ${pet.health}</div>
+                        </div>
+                        <p class="pet-desc">${pet.description}</p>
+                        <div class="pet-action">
+                            <button class="pet-btn btn-detail" data-id="${pet.id}">查看详情</button>
+                            <button class="pet-btn btn-adopt" data-id="${pet.id}">申请领养</button>
+                        </div>
+                    </div>
+                `;
+                
+                petGrid.appendChild(petCard);
+            });
+
+            // 绑定详情和领养按钮事件（所有宠物都绑定）
+            bindPetButtonEvents();
+        }
+
+        // 绑定宠物卡片按钮事件（所有宠物都生效）
+        function bindPetButtonEvents() {
+            // 查看详情按钮 - 所有宠物都绑定
+            document.querySelectorAll('.btn-detail').forEach(btn => {
+                const petId = parseInt(btn.dataset.id);
+                btn.addEventListener('click', () => showPetDetail(petId));
+            });
+
+            // 申请领养按钮 - 所有宠物都绑定
+            document.querySelectorAll('.btn-adopt').forEach(btn => {
+                const petId = parseInt(btn.dataset.id);
+                btn.addEventListener('click', () => showAdoptForm(petId));
+            });
+        }
+
+        // 显示宠物详情弹窗
+        function showPetDetail(petId) {
+            // 找到对应宠物
+            const pet = allPets.find(p => p.id === petId);
+            if (!pet) return;
+
+            // 创建详情弹窗
+            const modalOverlay = document.createElement('div');
+            modalOverlay.className = 'detail-modal-overlay';
+            
+            // 性别图标
+            const genderIcon = pet.gender === '公' ? 'fa-mars' : 'fa-venus';
+            // 类型图标
+            const typeIcon = pet.type === '猫' ? 'fa-cat' : 'fa-dog';
+            // 年龄文本
+            const ageText = pet.age === '幼年' ? '幼年(&lt;1岁)' : 
+                           pet.age === '青年' ? '青年(1-3岁)' : 
+                           pet.age === '成年' ? '成年(3-8岁)' : '老年(&gt;8岁)';
+
+            modalOverlay.innerHTML = `
+                <div class="detail-modal">
+                    <div class="detail-header">
+                        <button class="detail-close"><i class="fas fa-times"></i></button>
+                        <img src="https://picsum.photos/id/${pet.imageId}/800/600" alt="${pet.name}" class="detail-img">
+                    </div>
+                    <div class="detail-body">
+                        <h2 class="detail-title"><i class="fas fa-paw"></i> ${pet.name} 的详细档案</h2>
+                        
+                        <div class="detail-info-grid">
+                            <div class="detail-info-item">
+                                <i class="fas ${typeIcon}"></i>
+                                <span><strong>品种：</strong>${pet.breed} (${pet.type})</span>
+                            </div>
+                            <div class="detail-info-item">
+                                <i class="fas fa-birthday-cake"></i>
+                                <span><strong>年龄：</strong>${ageText}</span>
+                            </div>
+                            <div class="detail-info-item">
+                                <i class="fas ${genderIcon}"></i>
+                                <span><strong>性别：</strong>${pet.gender}${pet.gender === '公' ? '(已绝育)' : ''}</span>
+                            </div>
+                            <div class="detail-info-item">
+                                <i class="fas fa-weight-hanging"></i>
+                                <span><strong>体型：</strong>${pet.size}</span>
+                            </div>
+                            <div class="detail-info-item">
+                                <i class="fas fa-heartbeat"></i>
+                                <span><strong>健康状况：</strong>${pet.health}</span>
+                            </div>
+                            <div class="detail-info-item">
+                                <i class="fas fa-smile"></i>
+                                <span><strong>性格：</strong>${pet.character}</span>
+                            </div>
+                            <div class="detail-info-item">
+                                <i class="fas fa-star"></i>
+                                <span><strong>特殊技能：</strong>${pet.skill}</span>
+                            </div>
+                            <div class="detail-info-item">
+                                <i class="fas fa-calendar-check"></i>
+                                <span><strong>救助时间：</strong>2024年</span>
+                            </div>
+                        </div>
+
+                        <h3 class="detail-desc-title">关于 ${pet.name}</h3>
+                        <div class="detail-desc">
+                            ${pet.detailedInfo || pet.description}
+                        </div>
+
+                        <div class="detail-actions">
+                            <button class="detail-btn btn-adopt" data-id="${pet.id}">申请领养 ${pet.name}</button>
+                        </div>
+                    </div>
+                </div>
+            `;
+
+            document.body.appendChild(modalOverlay);
+
+            // 关闭弹窗
+            const closeBtn = modalOverlay.querySelector('.detail-close');
+            closeBtn.addEventListener('click', () => {
+                modalOverlay.remove();
+            });
+
+            // 点击背景关闭
+            modalOverlay.addEventListener('click', (e) => {
+                if (e.target === modalOverlay) {
+                    modalOverlay.remove();
+                }
+            });
+
+            // 绑定详情弹窗中的领养按钮
+            const adoptBtn = modalOverlay.querySelector('.btn-adopt');
+            adoptBtn.addEventListener('click', () => {
+                modalOverlay.remove();
+                showAdoptForm(petId);
+            });
+        }
+
+        // 显示领养申请表单
+        function showAdoptForm(petId) {
+            // 找到对应宠物
+            const pet = allPets.find(p => p.id === petId);
+            if (!pet) return;
+
+            // 创建领养弹窗
+            const modalOverlay = document.createElement('div');
+            modalOverlay.className = 'adopt-modal-overlay';
+            
+            modalOverlay.innerHTML = `
+                <div class="adopt-modal" id="adoptModal">
+                    <h3 class="adopt-title"><i class="fas fa-heart"></i> 申请领养 ${pet.name}</h3>
+                    
+                    <div class="adopt-form-container">
+                        <form class="adopt-form" id="adoptForm">
+                            <div class="adopt-form-group">
+                                <label><i class="fas fa-user"></i> 您的姓名</label>
+                                <input type="text" class="adopt-form-control" id="userName" placeholder="请输入您的姓名" required>
+                            </div>
+                            <div class="adopt-form-group">
+                                <label><i class="fas fa-phone"></i> 联系电话</label>
+                                <input type="tel" class="adopt-form-control" id="userPhone" placeholder="请输入您的手机号码" required>
+                            </div>
+                            <div class="adopt-form-group">
+                                <label><i class="fas fa-home"></i> 居住地址</label>
+                                <input type="text" class="adopt-form-control" id="userAddress" placeholder="请输入详细居住地址" required>
+                            </div>
+                            <div class="adopt-form-group">
+                                <label><i class="fas fa-building"></i> 住房类型</label>
+                                <select class="adopt-form-control" id="housingType" required>
+                                    <option value="">请选择住房类型</option>
+                                    <option value="自有住房">自有住房</option>
+                                    <option value="租房">租房</option>
+                                    <option value="公寓">公寓</option>
+                                    <option value="别墅">别墅</option>
+                                </select>
+                            </div>
+                            <div class="adopt-form-group">
+                                <label><i class="fas fa-users"></i> 家庭情况</label>
+                                <input type="text" class="adopt-form-control" id="familyStatus" placeholder="例如：独居/和家人同住/有小孩/有其他宠物等" required>
+                            </div>
+                            <div class="adopt-form-group" style="grid-column: 1 / -1;">
+                                <label><i class="fas fa-comment"></i> 领养理由</label>
+                                <textarea class="adopt-form-control" id="adoptReason" placeholder="请简要说明您想领养${pet.name}的原因，以及您的饲养计划" required></textarea>
+                            </div>
+                        </form>
+
+                        <div class="adopt-actions">
+                            <button class="ai-cancel" id="cancelAdopt">取消</button>
+                            <button class="ai-submit" id="submitAdopt">提交申请</button>
+                        </div>
+                    </div>
+                </div>
+            `;
+
+            document.body.appendChild(modalOverlay);
+
+            // 取消按钮
+            const cancelBtn = modalOverlay.querySelector('#cancelAdopt');
+            cancelBtn.addEventListener('click', () => {
+                modalOverlay.remove();
+            });
+
+            // 提交申请
+            const submitBtn = modalOverlay.querySelector('#submitAdopt');
+            submitBtn.addEventListener('click', () => {
+                // 获取表单数据
+                const userName = modalOverlay.querySelector('#userName').value;
+                const userPhone = modalOverlay.querySelector('#userPhone').value;
+                const userAddress = modalOverlay.querySelector('#userAddress').value;
+                const housingType = modalOverlay.querySelector('#housingType').value;
+                const familyStatus = modalOverlay.querySelector('#familyStatus').value;
+                const adoptReason = modalOverlay.querySelector('#adoptReason').value;
+
+                // 简单验证
+                if (!userName || !userPhone || !userAddress || !housingType || !familyStatus || !adoptReason) {
+                    alert('请填写完整的申请信息！');
+                    return;
+                }
+
+                // 显示提交成功界面
+                const adoptModal = modalOverlay.querySelector('#adoptModal');
+                adoptModal.innerHTML = `
+                    <div class="success-message">
+                        <i class="fas fa-check-circle"></i>
+                        <h3>申请提交成功！</h3>
+                        <p>感谢您申请领养${pet.name}，我们的工作人员将在1-3个工作日内与您联系，请保持电话畅通。</p>
+                        <p>温馨提示：领养前请确保您已做好充分准备，给${pet.name}一个温暖的家❤️</p>
+                        <button class="ai-submit" id="closeSuccess">我知道了</button>
+                    </div>
+                `;
+
+                // 关闭成功提示
+                const closeSuccessBtn = modalOverlay.querySelector('#closeSuccess');
+                closeSuccessBtn.addEventListener('click', () => {
+                    modalOverlay.remove();
+                });
+
+                // 模拟提交数据（实际项目中会发送到后端）
+                console.log('领养申请提交：', {
+                    petId: pet.id,
+                    petName: pet.name,
+                    userName,
+                    userPhone,
+                    userAddress,
+                    housingType,
+                    familyStatus,
+                    adoptReason,
+                    submitTime: new Date().toLocaleString()
+                });
+            });
+
+            // 点击背景关闭
+            modalOverlay.addEventListener('click', (e) => {
+                if (e.target === modalOverlay) {
+                    modalOverlay.remove();
+                }
+            });
+        }
+
+        // 渲染分页控件
+        function renderPagination() {
+            const pagination = document.getElementById('pagination');
+            pagination.innerHTML = '';
+            
+            // 计算总页数
+            const totalPages = Math.ceil(filteredPets.length / petsPerPage);
+            
+            // 上一页按钮
+            const prevBtn = document.createElement('button');
+            prevBtn.className = 'page-btn';
+            prevBtn.innerHTML = '<i class="fas fa-chevron-left"></i> 上一页';
+            prevBtn.disabled = currentPage === 1;
+            prevBtn.addEventListener('click', () => {
+                if (currentPage > 1) {
+                    currentPage--;
+                    renderPetList(currentPage);
+                    renderPagination();
+                }
+            });
+            pagination.appendChild(prevBtn);
+            
+            // 页码按钮 - 只显示当前页前后2页 + 首尾页
+            const startPage = Math.max(1, currentPage - 2);
+            const endPage = Math.min(totalPages, currentPage + 2);
+            
+            // 首页按钮
+            if (startPage > 1) {
+                const firstBtn = createPageBtn(1);
+                pagination.appendChild(firstBtn);
+                
+                if (startPage > 2) {
+                    const ellipsis = document.createElement('span');
+                    ellipsis.textContent = '...';
+                    ellipsis.style.padding = '0 10px';
+                    pagination.appendChild(ellipsis);
+                }
+            }
+            
+            // 中间页码
+            for (let i = startPage; i <= endPage; i++) {
+                const pageBtn = createPageBtn(i);
+                pagination.appendChild(pageBtn);
+            }
+            
+            // 尾页按钮
+            if (endPage < totalPages) {
+                if (endPage < totalPages - 1) {
+                    const ellipsis = document.createElement('span');
+                    ellipsis.textContent = '...';
+                    ellipsis.style.padding = '0 10px';
+                    pagination.appendChild(ellipsis);
+                }
+                
+                const lastBtn = createPageBtn(totalPages);
+                pagination.appendChild(lastBtn);
+            }
+            
+            // 下一页按钮
+            const nextBtn = document.createElement('button');
+            nextBtn.className = 'page-btn';
+            nextBtn.innerHTML = '下一页 <i class="fas fa-chevron-right"></i>';
+            nextBtn.disabled = currentPage === totalPages || totalPages === 0;
+            nextBtn.addEventListener('click', () => {
+                if (currentPage < totalPages) {
+                    currentPage++;
+                    renderPetList(currentPage);
+                    renderPagination();
+                }
+            });
+            pagination.appendChild(nextBtn);
+            
+            // 创建页码按钮的辅助函数
+            function createPageBtn(pageNum) {
+                const btn = document.createElement('button');
+                btn.className = `page-btn ${pageNum === currentPage ? 'active' : ''}`;
+                btn.textContent = pageNum;
+                btn.addEventListener('click', () => {
+                    currentPage = pageNum;
+                    renderPetList(currentPage);
+                    renderPagination();
+                });
+                return btn;
+            }
+        }
+
+        // 筛选宠物
+        function filterPets() {
+            // 获取筛选条件
+            const filters = {
+                type: document.getElementById('petType').value,
+                breed: document.getElementById('petBreed').value,
+                age: document.getElementById('petAge').value,
+                gender: document.getElementById('petGender').value,
+                size: document.getElementById('petSize').value,
+                health: document.getElementById('petHealth').value,
+                character: document.getElementById('petCharacter').value,
+                skill: document.getElementById('petSkill').value
+            };
+            
+            // 应用筛选
+            filteredPets = allPets.filter(pet => {
+                if (filters.type && pet.type !== filters.type) return false;
+                if (filters.breed && pet.breed !== filters.breed) return false;
+                if (filters.age && pet.age !== filters.age) return false;
+                if (filters.gender && pet.gender !== filters.gender) return false;
+                if (filters.size && pet.size !== filters.size) return false;
+                if (filters.health && pet.health !== filters.health) return false;
+                if (filters.character && pet.character !== filters.character) return false;
+                if (filters.skill && pet.skill !== filters.skill) return false;
+                
+                return true;
+            });
+            
+            // 重置到第一页并重新渲染
+            currentPage = 1;
+            renderPetList(currentPage);
+            renderPagination();
+        }
+
+        // 重置筛选
+        function resetFilter() {
+            // 清空所有筛选框
+            document.getElementById('petType').value = '';
+            document.getElementById('petBreed').value = '';
+            document.getElementById('petAge').value = '';
+            document.getElementById('petGender').value = '';
+            document.getElementById('petSize').value = '';
+            document.getElementById('petHealth').value = '';
+            document.getElementById('petCharacter').value = '';
+            document.getElementById('petSkill').value = '';
+            
+            // 恢复所有宠物数据
+            filteredPets = [...allPets];
+            
+            // 重置到第一页并重新渲染
+            currentPage = 1;
+            renderPetList(currentPage);
+            renderPagination();
+        }
+
+        // AI智能推荐弹窗 - 文本输入版
+        function showAIRecommendModal() {
+            // 创建弹窗
+            const modalOverlay = document.createElement('div');
+            modalOverlay.className = 'ai-modal-overlay';
+            modalOverlay.innerHTML = `
+                <div class="ai-modal">
+                    <h3><i class="fas fa-robot"></i> AI智能宠物推荐</h3>
+                    <div class="ai-input-tips">
+                        <i class="fas fa-lightbulb"></i> 请描述您的养宠需求（例如：我想要一只温顺的小型猫咪，适合公寓饲养，性格粘人）
+                    </div>
+                    <textarea id="aiInput" class="ai-textarea" placeholder="请详细描述您的需求，比如：
+1. 想要猫咪还是狗狗？
+2. 期望的体型（小型/中型/大型）？
+3. 喜欢的性格（温顺/活泼/粘人等）？
+4. 居住环境（公寓/带院子等）？
+5. 其他特殊要求..."></textarea>
+                    <div class="ai-modal-buttons">
+                        <button class="ai-cancel" id="cancelAI">取消</button>
+                        <button class="ai-submit" id="submitAI">生成推荐 ✨</button>
+                    </div>
+                </div>
+            `;
+            
+            document.body.appendChild(modalOverlay);
+            
+            // 获取输入框和提交按钮
+            const aiInput = modalOverlay.querySelector('#aiInput');
+            const submitBtn = modalOverlay.querySelector('#submitAI');
+            const cancelBtn = modalOverlay.querySelector('#cancelAI');
+            
+            // 绑定Enter键提交
+            aiInput.addEventListener('keydown', (e) => {
+                // 按下Enter且没有按住Shift（避免换行时触发）
+                if (e.key === 'Enter' && !e.shiftKey) {
+                    e.preventDefault(); // 阻止默认换行行为
+                    submitBtn.click(); // 触发提交按钮点击
+                }
+            });
+            
+            // 关闭弹窗
+            cancelBtn.addEventListener('click', () => {
+                modalOverlay.remove();
+            });
+            
+            // 提交推荐（封装成独立函数方便复用）
+            function handleSubmitAI() {
+                const inputValue = aiInput.value.trim();
+                
+                if (!inputValue) {
+                    alert('请输入您的养宠需求，这样我才能为您精准推荐哦！');
+                    return;
+                }
+                
+                // 解析用户输入的关键词
+                const filters = analyzeUserInput(inputValue);
+                
+                // 应用筛选条件到筛选框
+                document.getElementById('petType').value = filters.type || '';
+                document.getElementById('petAge').value = filters.age || '';
+                document.getElementById('petCharacter').value = filters.character || '';
+                document.getElementById('petSize').value = filters.size || '';
+                document.getElementById('petBreed').value = '';
+                document.getElementById('petGender').value = '';
+                document.getElementById('petHealth').value = '健康'; // 默认推荐健康的宠物
+                document.getElementById('petSkill').value = '';
+                
+                // 执行筛选
+                filterPets();
+                
+                // 关闭弹窗
+                modalOverlay.remove();
+                
+                // 显示推荐成功提示
+                showResultToast(`已为您找到 ${filteredPets.length} 只匹配的宠物 🐾`);
+                
+                // 滚动到宠物列表
+                document.getElementById('petContainer').scrollIntoView({
+                    behavior: 'smooth',
+                    block: 'start'
+                });
+            }
+            
+            // 提交按钮点击事件
+            submitBtn.addEventListener('click', handleSubmitAI);
+            
+            // 点击背景关闭
+            modalOverlay.addEventListener('click', (e) => {
+                if (e.target === modalOverlay) modalOverlay.remove();
+            });
+            
+            // 自动聚焦输入框
+            aiInput.focus();
+        }
+
+        // 解析用户输入的关键词
+        function analyzeUserInput(input) {
+            const filters = {};
+            
+            // 转换为小写方便匹配
+            const text = input.toLowerCase();
+            
+            // 匹配宠物类型
+            if (text.includes('猫') || text.includes('猫咪') || text.includes('喵')) {
+                filters.type = '猫';
+            } else if (text.includes('狗') || text.includes('狗狗') || text.includes('汪')) {
+                filters.type = '狗';
+            }
+            
+            // 匹配体型
+            if (text.includes('小') || text.includes('迷你') || text.includes('公寓')) {
+                filters.size = '小型';
+            } else if (text.includes('中') || text.includes('普通')) {
+                filters.size = '中型';
+            } else if (text.includes('大') || text.includes('院子') || text.includes('别墅')) {
+                filters.size = '大型';
+            }
+            
+            // 匹配性格
+            if (text.includes('温顺') || text.includes('乖') || text.includes('听话')) {
+                filters.character = '温顺';
+            } else if (text.includes('活泼') || text.includes('好动') || text.includes('调皮')) {
+                filters.character = '活泼';
+            } else if (text.includes('粘人') || text.includes('撒娇') || text.includes('陪伴')) {
+                filters.character = '粘人';
+            } else if (text.includes('安静') || text.includes('独立') || text.includes('不吵')) {
+                filters.character = text.includes('独立') ? '独立' : '安静';
+            }
+            
+            // 匹配年龄
+            if (text.includes('幼') || text.includes('小奶') || text.includes('宝宝') || text.includes('<1')) {
+                filters.age = '幼年';
+            } else if (text.includes('青') || text.includes('年轻') || text.includes('1-3')) {
+                filters.age = '青年';
+            } else if (text.includes('成') || text.includes('成年') || text.includes('3-8')) {
+                filters.age = '成年';
+            } else if (text.includes('老') || text.includes('老年') || text.includes('>8')) {
+                filters.age = '老年';
+            }
+            
+            return filters;
+        }
+
+        // 显示推荐结果提示框
+        function showResultToast(message) {
+            // 先移除已存在的提示框
+            const existingToast = document.querySelector('.ai-result-toast');
+            if (existingToast) {
+                existingToast.remove();
+            }
+            
+            const toast = document.createElement('div');
+            toast.className = 'ai-result-toast';
+            toast.innerHTML = `<i class="fas fa-paw"></i> ${message}`;
+            
+            document.body.appendChild(toast);
+            
+            // 3秒后自动消失
+            setTimeout(() => {
+                toast.style.opacity = '0';
+                toast.style.transition = 'opacity 0.5s ease';
+                setTimeout(() => toast.remove(), 500);
+            }, 3000);
+        }
+
+        // 绑定所有事件
+        function bindEvents() {
+            // 筛选按钮事件
+            document.getElementById('applyFilter').addEventListener('click', filterPets);
+            // 重置按钮事件
+            document.getElementById('resetFilter').addEventListener('click', resetFilter);
+            // AI推荐按钮事件
+            document.getElementById('aiRecommend').addEventListener('click', showAIRecommendModal);
+        }
+    </script>
+
+<!-- AI宠物助手 -->
+<link rel="stylesheet" href="../css/ai-chat.css">
+<script src="../js/ai-chat.js"></script>
+</body>
+</html>

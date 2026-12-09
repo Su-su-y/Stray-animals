@@ -1,0 +1,1296 @@
+<?php
+// 1. 替换成你的真实密码！
+$db_host = 'localhost';
+$db_user = 'su';       // 你现在的用户是 su
+$db_pass = '123456'; // 填你小皮里 su 对应的密码
+$db_name = 'paws_db';  // 数据库名
+
+// 连接数据库
+$conn = mysqli_connect($db_host, $db_user, $db_pass, $db_name);
+
+if (!$conn) {
+    die("数据库连接失败");
+}
+?>
+
+
+
+<!DOCTYPE html>
+<html lang="zh-CN">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>行动的力量 | 流浪动物守护者 - 志愿者活动中心</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: system-ui, -apple-system, 'Segoe UI', 'Roboto', 'Noto Sans', sans-serif;
+            background-color: #f9ecdd;
+            color: #5A4B40;
+            line-height: 1.5;
+            scroll-behavior: smooth;
+        }
+
+        .container {
+            max-width: 1280px;
+            margin: 0 auto;
+            padding: 2rem 1.5rem;
+        }
+
+        /* 页面头部 */
+        .page-header {
+            text-align: center;
+            margin-bottom: 3rem;
+        }
+
+        .page-header h1 {
+            font-size: 2.4rem;
+            letter-spacing: -0.01em;
+            color: #6D4C41;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            flex-wrap: wrap;
+            justify-content: center;
+        }
+
+        .page-header h1 span {
+            background: #baa18c;
+            padding: 0.2rem 0.8rem;
+            border-radius: 40px;
+            font-size: 1.2rem;
+            font-weight: 400;
+            color: #6D4C41;
+        }
+
+        .intro-text {
+            max-width: 720px;
+            margin: 1rem auto 0;
+            font-size: 1.1rem;
+            color: #7B6B60;
+            background: #FFFFFF;
+            padding: 1.2rem 1.8rem;
+            border-radius: 32px;
+            border: 1px solid #baa18c;
+        }
+
+        /* 统计卡片 */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+            gap: 1.2rem;
+            margin: 2rem 0 2rem;
+        }
+
+        .stat-card {
+            background: white;
+            border-radius: 28px;
+            padding: 1.2rem;
+            text-align: center;
+            border: 1px solid #baa18c;
+            box-shadow: 0 2px 6px rgba(0, 0, 0, 0.02);
+        }
+
+        .stat-number {
+            font-size: 2.2rem;
+            font-weight: 700;
+            color: #A67C52;
+        }
+
+        .stat-label {
+            font-size: 0.85rem;
+            color: #8C6F5E;
+            margin-top: 0.3rem;
+        }
+
+        /* 活动卡片样式 */
+        .card-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(330px, 1fr));
+            gap: 2rem;
+            margin: 2rem 0 2.5rem;
+        }
+
+        .activity-card {
+            background: white;
+            border-radius: 28px;
+            overflow: hidden;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.03), 0 1px 2px rgba(0, 0, 0, 0.05);
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+            border: 1px solid #baa18c;
+        }
+
+        .activity-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 12px 24px rgba(0, 0, 0, 0.05);
+        }
+
+        .card-img {
+            height: 200px;
+            background-color: #baa68d;
+            background-size: cover;
+            background-position: center;
+        }
+
+        .img-placeholder {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            display: block;
+        }
+
+        .card-content {
+            padding: 1.5rem;
+        }
+
+        .card-content h3 {
+            font-size: 1.35rem;
+            font-weight: 600;
+            color: #6D4C41;
+            margin-bottom: 0.5rem;
+        }
+
+        .meta {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.8rem;
+            font-size: 0.85rem;
+            color: #957A6A;
+            margin: 0.5rem 0 0.75rem;
+            border-bottom: 1px dashed #E8D9CE;
+            padding-bottom: 0.75rem;
+        }
+
+        .meta span {
+            background: #F6F0EB;
+            padding: 0.2rem 0.6rem;
+            border-radius: 20px;
+        }
+
+        .desc {
+            margin: 0.8rem 0;
+            color: #5A4B40;
+            font-size: 0.95rem;
+        }
+
+        .volunteer-says {
+            background: #F6F0EB;
+            padding: 0.8rem 1rem;
+            border-radius: 24px;
+            font-style: italic;
+            color: #8C6F5E;
+            margin-top: 1rem;
+            font-size: 0.9rem;
+            border-left: 3px solid #c9a88f;
+        }
+
+        .section-title {
+            font-size: 1.8rem;
+            font-weight: 500;
+            margin: 2rem 0 0.5rem;
+            letter-spacing: -0.3px;
+            border-left: 5px solid #C9A88F;
+            padding-left: 1rem;
+            color: #6D4C41;
+        }
+
+        .section-sub {
+            color: #8C6F5E;
+            margin-bottom: 1.5rem;
+            margin-top: 0.2rem;
+            padding-left: 1rem;
+        }
+
+        /* 意义区块 */
+        .values-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1.5rem;
+            background: #FFFFFF;
+            padding: 2rem 1.8rem;
+            border-radius: 40px;
+            margin: 1.5rem 0 2rem;
+            border: 1px solid #baa18c;
+        }
+
+        .value-item {
+            text-align: center;
+        }
+
+        .value-icon {
+            font-size: 2rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .value-item h4 {
+            font-weight: 600;
+            margin-bottom: 0.3rem;
+            color: #6D4C41;
+        }
+
+        .value-item p {
+            font-size: 0.9rem;
+            color: #7B6B60;
+        }
+
+        /* 筛选栏 */
+        .filter-bar {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.8rem;
+            margin: 1rem 0 1.5rem;
+            align-items: center;
+        }
+
+        .filter-btn {
+            background: #F1E6DE;
+            border: none;
+            padding: 0.5rem 1.2rem;
+            border-radius: 40px;
+            font-size: 0.85rem;
+            cursor: pointer;
+            transition: all 0.2s;
+            font-family: inherit;
+            color: #7B6B60;
+        }
+
+        .filter-btn.active {
+            background: #C9A88F;
+            color: white;
+        }
+
+        .filter-btn:hover {
+            background: #c5b4a5;
+        }
+
+        /* 活动列表 */
+        .event-list {
+            display: flex;
+            flex-direction: column;
+            gap: 1.5rem;
+            margin: 2rem 0 2rem;
+        }
+
+        .event-item {
+            background: white;
+            border-radius: 28px;
+            padding: 1.2rem 1.5rem;
+            border: 1px solid #baa18c;
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            align-items: center;
+            transition: all 0.2s;
+        }
+
+        .event-info {
+            flex: 3;
+        }
+
+        .event-info h4 {
+            font-size: 1.25rem;
+            font-weight: 600;
+            margin-bottom: 0.4rem;
+            color: #6D4C41;
+        }
+
+        .event-detail {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 1rem;
+            font-size: 0.85rem;
+            color: #8C6F5E;
+            margin-top: 0.3rem;
+        }
+
+        .event-detail span {
+            background: #f2e7de;
+            padding: 0.2rem 0.7rem;
+            border-radius: 30px;
+        }
+
+        .btn-apply {
+            background: #baa18c;
+            border: none;
+            padding: 0.6rem 1.5rem;
+            border-radius: 40px;
+            font-weight: 500;
+            color: #6D4C41;
+            cursor: pointer;
+            transition: all 0.2s;
+            font-size: 0.9rem;
+            font-family: inherit;
+            box-shadow: 0 1px 1px rgba(0, 0, 0, 0.05);
+        }
+
+        .btn-apply:hover {
+            background: #D9C5B4;
+            transform: scale(0.97);
+        }
+
+        /* 分页 */
+        .pagination {
+            display: flex;
+            justify-content: center;
+            gap: 0.5rem;
+            margin: 1.5rem 0 2rem;
+        }
+
+        .page-num {
+            background: #F1E6DE;
+            border: none;
+            padding: 0.4rem 0.9rem;
+            border-radius: 30px;
+            cursor: pointer;
+            font-family: inherit;
+        }
+
+        .page-num.active-page {
+            background: #C9A88F;
+            color: white;
+        }
+
+        /* 志愿者故事 */
+        .stories-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 1.8rem;
+            margin: 1.5rem 0 2rem;
+        }
+
+        .story-card {
+            background: #FFFFFF;
+            border-radius: 24px;
+            padding: 1.5rem;
+            border-left: 4px solid #C9A88F;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.03);
+        }
+
+        .story-name {
+            font-weight: 600;
+            color: #A67C52;
+            margin-top: 0.8rem;
+        }
+
+        .notice-box {
+            background: #F6F0EB;
+            border-radius: 28px;
+            padding: 1.5rem 2rem;
+            margin: 2rem 0;
+            border-left: 6px solid #C9A88F;
+        }
+
+        .notice-box ul {
+            margin-left: 1.2rem;
+            margin-top: 0.5rem;
+        }
+
+        .longterm-box {
+            background: white;
+            border-radius: 32px;
+            padding: 1.8rem;
+            border: 1px solid #E8D9CE;
+            margin: 2rem 0 1rem;
+            text-align: center;
+        }
+
+        .btn-longterm {
+            background: #C9A88F;
+            color: white;
+            border: none;
+            padding: 0.7rem 2rem;
+            border-radius: 60px;
+            font-weight: 500;
+            font-size: 1rem;
+            margin-top: 1rem;
+            cursor: pointer;
+            font-family: inherit;
+            transition: 0.2s;
+        }
+
+        .btn-longterm:hover {
+            background: #B8957A;
+        }
+
+        /* 报名模态框样式 - 更美观 */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.6);
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+            backdrop-filter: blur(3px);
+        }
+
+        .modal-content {
+            background: white;
+            max-width: 500px;
+            width: 90%;
+            border-radius: 36px;
+            padding: 2rem 1.8rem;
+            position: relative;
+            box-shadow: 0 25px 40px rgba(0, 0, 0, 0.2);
+            animation: modalFadeIn 0.2s ease;
+        }
+
+        @keyframes modalFadeIn {
+            from {
+                opacity: 0;
+                transform: scale(0.96);
+            }
+
+            to {
+                opacity: 1;
+                transform: scale(1);
+            }
+        }
+
+        .close-modal {
+            position: absolute;
+            top: 1.2rem;
+            right: 1.5rem;
+            font-size: 1.8rem;
+            cursor: pointer;
+            color: #C9A88F;
+            transition: 0.2s;
+        }
+
+        .close-modal:hover {
+            color: #6D4C41;
+        }
+
+        .modal-content h3 {
+            font-size: 1.6rem;
+            color: #6D4C41;
+            margin-bottom: 0.5rem;
+            border-left: 4px solid #C9A88F;
+            padding-left: 0.8rem;
+        }
+
+        .modal-event-name {
+            background: #F6F0EB;
+            padding: 0.5rem 1rem;
+            border-radius: 30px;
+            font-size: 0.9rem;
+            color: #A67C52;
+            margin: 0.8rem 0 1.2rem;
+            word-break: break-word;
+        }
+
+        .form-group {
+            margin-bottom: 1rem;
+        }
+
+        .form-group label {
+            display: block;
+            font-weight: 500;
+            margin-bottom: 0.4rem;
+            color: #6D4C41;
+            font-size: 0.9rem;
+        }
+
+        .form-group label .required {
+            color: #C97E5A;
+        }
+
+        .form-group input,
+        .form-group select,
+        .form-group textarea {
+            width: 100%;
+            padding: 0.75rem 1rem;
+            border: 1.5px solid #E8D9CE;
+            border-radius: 28px;
+            font-family: inherit;
+            font-size: 0.95rem;
+            background: #FFFFFF;
+            transition: 0.2s;
+        }
+
+        .form-group input:focus,
+        .form-group select:focus,
+        .form-group textarea:focus {
+            outline: none;
+            border-color: #C9A88F;
+            background: white;
+        }
+
+        .modal-submit-btn {
+            background: #C9A88F;
+            border: none;
+            padding: 0.8rem;
+            width: 100%;
+            border-radius: 40px;
+            font-weight: 600;
+            font-size: 1rem;
+            color: white;
+            cursor: pointer;
+            margin-top: 0.8rem;
+            transition: 0.2s;
+        }
+
+        .modal-submit-btn:hover {
+            background: #B8957A;
+        }
+
+        .success-msg {
+            background: #E0E9CF;
+            color: #3F5C2A;
+            padding: 0.8rem;
+            border-radius: 30px;
+            text-align: center;
+            margin-top: 1rem;
+            display: none;
+        }
+
+        footer {
+            text-align: center;
+            margin-top: 4rem;
+            padding: 1.5rem;
+            border-top: 1px solid #E8D9CE;
+            font-size: 0.8rem;
+            color: #957A6A;
+        }
+
+        @media (max-width: 680px) {
+            .event-item {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 1rem;
+            }
+
+            .btn-apply {
+                align-self: flex-start;
+            }
+
+            .modal-content {
+                padding: 1.5rem;
+            }
+        }
+    </style>
+
+</head>
+
+<body>
+
+    <!-- 引入 index 页面的样式 -->
+    <link rel="stylesheet" href="../css/sy.css">
+
+    <!-- 固定头部 -->
+    <header class="site-header snap-section" style="position: fixed; top: 0; left: 0; right: 0; z-index: 1000;">
+        <div class="container header-inner">
+            <div class="logo-area">
+                <span class="logo-icon">🐾</span>
+                <div class="logo-text">
+                    <h1>希望 paws</h1>
+                    <span>流浪猫狗救助站 </span>
+                </div>
+            </div>
+            <nav class="main-nav">
+                <ul>
+                    <li><a href="../index.html">首页</a></li>
+                    <li><a href="about.html">关于我们</a></li>
+                    <li><a href="main.html">归宠驿站</a></li>
+                    <li><a href="yunyang.html">云养爱宠</a></li>
+                    <li><a href="save_stations.html">救助站</a></li>
+                    <li><a href="volunteer.html">志愿信息</a></li>
+                    <li><a href="forum.html">爱心论坛</a></li>
+                </ul>
+            </nav>
+
+            <!-- 用户菜单 -->
+            <div class="user-menu" id="userMenu">
+                <!-- 登录/注册按钮（未登录状态） -->
+                <div id="loginRegisterBtn">
+                    <button class="user-icon-btn" onclick="showLoginModal()">
+                        <span class="animal-icon">🐕</span>
+                        <span>登录/注册</span>
+                        <span class="arrow">▼</span>
+                    </button>
+                </div>
+
+                <!-- 用户信息按钮（登录后状态，默认隐藏） -->
+                <div id="userProfileBtn" style="display: none;">
+                    <button class="user-profile-btn" onclick="toggleUserDropdown()">
+                        <span class="avatar" id="headerAvatar">🐕</span>
+                        <span class="user-name" id="headerUserName">用户</span>
+                        <span class="arrow">▼</span>
+                    </button>
+                </div>
+
+                <!-- 下拉菜单 -->
+                <div class="dropdown-menu" id="userDropdown">
+                    <a href="profile.html" onclick="showProfilePage(); return false;">
+                        <span>👤</span> 个人资料
+                    </a>
+                    <a href="#" onclick="showMyPets(); return false;">
+                        <span>🐾</span> 我的关注
+                    </a>
+                    <a href="my_pets.html" onclick="return false;">
+                        <span>📝</span> 登记走失动物
+                    </a>
+                    <a href="#" onclick="showDonations(); return false;">
+                        <span>❤️</span> 捐赠记录
+                    </a>
+                    <a href="../admin/login.php">
+                        <span>⚙️</span> 管理员后台
+                    </a>
+                    <a href="#" class="logout" onclick="logout(); return false;">
+                        <span>🚪</span> 退出登录
+                    </a>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- 页面内容顶部间距 -->
+    <div style="height: 80px;"></div>
+
+    <script>
+        // 从 localStorage 获取用户信息
+        const user = JSON.parse(localStorage.getItem('user'));
+        
+        if (user) {
+            // 已登录状态
+            document.getElementById('loginRegisterBtn').style.display = 'none';
+            document.getElementById('userProfileBtn').style.display = 'block';
+            document.getElementById('headerUserName').textContent = user.username || '用户';
+            if (user.avatar) {
+                document.getElementById('headerAvatar').textContent = user.avatar;
+            }
+        }
+
+        function toggleUserDropdown() {
+            document.getElementById('userDropdown').classList.toggle('show');
+        }
+
+        // 点击外部关闭下拉菜单
+        document.addEventListener('click', function(e) {
+            const userMenu = document.getElementById('userMenu');
+            if (!userMenu.contains(e.target)) {
+                document.getElementById('userDropdown').classList.remove('show');
+            }
+        });
+
+        function logout() {
+            localStorage.removeItem('user');
+            alert('已退出登录');
+            location.reload();
+        }
+
+        function showLoginModal() {
+            window.location.href = '../index.html#login';
+        }
+
+        function showProfilePage() {
+            window.location.href = 'profile.html';
+        }
+
+        function showMyPets() {
+            window.location.href = 'my_pets.html';
+        }
+
+        function showDonations() {
+            alert('捐赠记录功能开发中...');
+        }
+    </script>
+
+
+
+
+
+    <div class="container">
+        <div class="page-header">
+            <h1>🐾 行动的力量 <span>志愿者活动中心</span></h1>
+            <div class="intro-text">
+                每一次微小的行动，都是改变的开始。我们记录下志愿者们真实的付出，也期待下一个身影就是你。<br>
+                🌟 参与、体验、创造温暖——流浪动物的世界因你而不同。
+            </div>
+        </div>
+
+        <!-- 数据看板 -->
+        <div class="stats-grid">
+            <div class="stat-card">
+                <div class="stat-number">1,247</div>
+                <div class="stat-label">累计志愿时长(小时)</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-number">368</div>
+                <div class="stat-label">救助/帮助动物数量</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-number">142</div>
+                <div class="stat-label">参与志愿者人数</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-number">56</div>
+                <div class="stat-label">举办场次活动</div>
+            </div>
+        </div>
+
+        <!-- 活动纪实展示 -->
+        <div class="section-title">📸 志愿活动纪实</div>
+        <div class="section-sub">每一次行动都值得被看见，镜头下的温暖瞬间</div>
+        <div id="activitiesContainer" class="card-grid"></div>
+        <div id="activityPagination" class="pagination"></div>
+
+        <!-- 意义解读 -->
+        <div class="section-title">🌱 为什么参与？</div>
+        <div class="values-grid">
+            <div class="value-item">
+                <div class="value-icon">🏡</div>
+                <h4>直接帮助</h4>
+                <p>每一次打扫、喂养、陪伴，改善流浪动物生存质量。</p>
+            </div>
+            <div class="value-item">
+                <div class="value-icon">💬</div>
+                <h4>传播理念</h4>
+                <p>你的参与，就是“可以不爱，请勿伤害”的最好示范。</p>
+            </div>
+            <div class="value-item">
+                <div class="value-icon">✨</div>
+                <h4>自我成长</h4>
+                <p>收获责任感、同理心，以及一群有爱的伙伴。</p>
+            </div>
+            <div class="value-item">
+                <div class="value-icon">🔄</div>
+                <h4>推动改变</h4>
+                <p>志愿者的持续付出，让更多人关注流浪动物问题。</p>
+            </div>
+        </div>
+
+        <!-- 志愿者故事 -->
+        <div class="section-title">💬 志愿者心声 · 真实故事</div>
+        <div class="stories-grid">
+            <div class="story-card">“第一次参加TNR，紧张又兴奋。看到猫咪安全放归，整个社区的人都为它们留了食物。原来爱是接力赛。”<div class="story-name">—— 小林，大学生
+                </div>
+            </div>
+            <div class="story-card">“带孩子一起做救助站清洁，她学会了照顾弱小。现在女儿说长大后想当兽医，帮助更多流浪动物。”<div class="story-name">—— 杨妈妈，亲子志愿者
+                </div>
+            </div>
+            <div class="story-card">“摄影日我拍的那只独眼橘猫，因为照片被领养了！用镜头也能救命，这是最有意义的事。”<div class="story-name">—— 摄影师阿宽</div>
+            </div>
+        </div>
+
+        <!-- 活动筛选 & 可报名活动列表 -->
+        <div class="section-title">🗓️ 加入我们 · 近期志愿活动</div>
+        <div class="filter-bar">
+            <button class="filter-btn active" data-filter="all">全部活动</button>
+            <button class="filter-btn" data-filter="周末">🌿 周末场</button>
+            <button class="filter-btn" data-filter="户外">🚶 户外行动</button>
+            <button class="filter-btn" data-filter="室内">🏠 室内/救助站</button>
+        </div>
+        <div id="eventListContainer" class="event-list"></div>
+
+        <!-- 报名须知 -->
+        <div class="notice-box">
+            <strong>📋 报名须知（参与前必读）</strong>
+            <ul>
+                <li>年满18周岁（未成年人需监护人陪同）。活动前有简要线上培训（10分钟）。</li>
+                <li>户外活动建议穿耐脏衣物、运动鞋；救助站内需遵守消毒流程，保护动物健康。</li>
+                <li>报名后如无法参加，请提前24小时告知，便于重新安排名额。</li>
+                <li>所有活动均为公益性质，不收取任何费用，欢迎携带朋友一同参与。</li>
+            </ul>
+        </div>
+
+        <!-- 长期志愿者 -->
+        <div class="longterm-box">
+            <h3>🤝 成为长期守护者</h3>
+            <p>每月固定服务 / 专业技能支持（摄影/文案/医疗协助） / 成为活动领队<br>登记长期志愿者，我们会根据你的时间与擅长领域邀请你深度参与。</p>
+            <button id="longtermBtn" class="btn-longterm">✨ 登记长期意向</button>
+        </div>
+        <footer>🐾 每一次伸手，都是温暖的延续。感谢关注流浪动物公益。</footer>
+    </div>
+
+    <!-- 报名模态框（统一弹出报名表）-->
+    <div id="applyModal" class="modal">
+        <div class="modal-content">
+            <span class="close-modal">&times;</span>
+            <h3>📝 活动报名</h3>
+            <div id="modalEventDisplay" class="modal-event-name">正在加载活动信息...</div>
+            <form id="applyForm">
+                <div class="form-group">
+                    <label>姓名 <span class="required">*</span></label>
+                    <input type="text" id="userName" placeholder="请输入真实姓名" required>
+                </div>
+                <div class="form-group">
+                    <label>联系方式（手机/微信） <span class="required">*</span></label>
+                    <input type="text" id="userContact" placeholder="便于我们与您联系" required>
+                </div>
+                <div class="form-group">
+                    <label>年龄范围</label>
+                    <select id="userAge">
+                        <option value="18-25岁">18-25岁</option>
+                        <option value="26-35岁">26-35岁</option>
+                        <option value="36-50岁">36-50岁</option>
+                        <option value="50岁以上">50岁以上</option>
+                        <option value="未成年（需监护人陪同）">未成年（需监护人陪同）</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>是否有志愿经验</label>
+                    <select id="userExperience">
+                        <option value="无经验但充满热情">无经验但充满热情</option>
+                        <option value="有动物救助经验">有动物救助经验</option>
+                        <option value="有活动组织经验">有活动组织经验</option>
+                        <option value="其他">其他</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>给我们的留言（可选）</label>
+                    <textarea id="userMessage" rows="2" placeholder="分享你想参与的原因或特长..."></textarea>
+                </div>
+                <button type="submit" class="modal-submit-btn">✨ 提交报名</button>
+                <div id="formSuccessMsg" class="success-msg">✅ 报名成功！感谢你的热心，工作人员将在1-2日内与你确认～</div>
+            </form>
+        </div>
+    </div>
+
+    <!-- 长期志愿者模态框 -->
+    <div id="longtermModal" class="modal">
+        <div class="modal-content">
+            <span class="close-modal">&times;</span>
+            <h3>🐾 长期志愿者意向登记</h3>
+            <form id="longtermForm">
+                <div class="form-group"><label>姓名 *</label><input type="text" id="ltName" required></div>
+                <div class="form-group"><label>联系方式 *</label><input type="text" id="ltContact" required></div>
+                <div class="form-group"><label>可参与时间</label><select id="ltTime">
+                        <option>周末均可</option>
+                        <option>工作日晚上</option>
+                        <option>灵活时间</option>
+                    </select></div>
+                <div class="form-group"><label>擅长方向</label><select id="ltSkill">
+                        <option>清洁护理 / 遛狗</option>
+                        <option>摄影 / 文案</option>
+                        <option>活动策划 / 宣传</option>
+                        <option>医疗协助基础</option>
+                    </select></div>
+                <div class="form-group"><label>其他备注</label><textarea id="ltRemark" rows="2"></textarea></div>
+                <button type="submit" class="modal-submit-btn">提交意向</button>
+                <div id="longtermSuccessMsg" class="success-msg">🎉 登记成功！工作人员会尽快联系您～</div>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        // ---------- 活动纪实数据（扩充至9条） ----------
+        const activities = [
+            { title: "社区流浪猫窝暖冬计划", date: "2024年12月15日", location: "阳光社区", desc: "8名志愿者利用废旧纸箱制作12个防寒猫窝，放置在避风角落。", quote: "“看到小猫钻进猫窝的那一刻，觉得手冻红了也值。” — 小鹿", imgLabel: "🐱 暖冬猫窝" },
+            { title: "救助站开放日·清洁与陪伴", date: "2025年1月5日", location: "安心救助站", desc: "志愿者协助打扫犬舍、清洗食盆，陪伴胆小的小狗社会化训练。", quote: "“那只一直躲在角落的小黄狗，今天终于主动靠近我了。” — 阿杰", imgLabel: "🐕 清洁陪伴" },
+            { title: "街头领养日·宣传助理", date: "2025年2月22日", location: "城市广场", desc: "分发领养手册，讲述待领养动物的故事，成功为3只小猫找到意向家庭。", quote: "“原来一次真诚的介绍，就能帮一个小生命找到家。” — 玥玥", imgLabel: "📢 领养宣传" },
+            { title: "救助站物资搬运特勤队", date: "2025年3月5日", location: "安心救助站", desc: "10名志愿者协助搬运2吨狗粮猫粮，整理仓库，让物资管理更高效。", quote: "“虽然累，但想到毛孩子们能吃饱，再累也开心。” — 老张", imgLabel: "📦 物资搬运" },
+            { title: "社区文明养宠宣讲", date: "2025年2月18日", location: "柳园社区", desc: "志愿者们向居民科普文明养宠、流浪猫绝育知识，发放牵引绳。", quote: "“很多阿姨主动询问如何加入我们，特别感动。” — 小鱼", imgLabel: "📢 社区宣讲" },
+            { title: "春日救助站大扫除", date: "2025年3月12日", location: "安心救助站", desc: "彻底消毒犬舍、修剪草坪，改善动物居住环境，12名志愿者参与。", quote: "“看着焕然一新的院子，毛孩子们撒欢奔跑，一切都值得。” — 大鹏", imgLabel: "🌿 大扫除" },
+            // 新增3组活动
+            { title: "流浪动物疫苗接种协助", date: "2025年3月19日", location: "安心救助站", desc: "协助兽医为25只流浪猫狗接种疫苗，做好健康档案记录。", quote: "“每一针都在为它们的生命保驾护航。” — 护士小夏", imgLabel: "💉 疫苗接种" },
+            { title: "校园领养宣传日", date: "2025年3月26日", location: "淮阴工学院", desc: "走进校园举办领养分享会，吸引大学生关注流浪动物，收集意向领养信息12条。", quote: "“年轻的力量，让公益更有温度。” — 志愿者阿泽", imgLabel: "🎓 校园宣传" },
+            { title: "流浪狗行为矫正训练", date: "2025年4月2日", location: "安心救助站", desc: "在训犬师指导下，对8只流浪狗进行基础行为训练，提升领养适配度。", quote: "“耐心和爱，能改变它们的一生。” — 训犬师阿凯", imgLabel: "🐾 行为训练" }
+        ];
+        let currentActivityPage = 1;
+        const itemsPerPage = 3;
+        function renderActivities() {
+            const start = (currentActivityPage - 1) * itemsPerPage;
+            const pageData = activities.slice(start, start + itemsPerPage);
+            const container = document.getElementById('activitiesContainer');
+            container.innerHTML = pageData.map(act => `
+            <div class="activity-card">
+                <div class="card-img">
+                    <img class="img-placeholder" 
+                        src="${act.imgLabel === '🐱 暖冬猫窝' ? 'https://images.unsplash.com/photo-1514888286974-6c03e2ca1dba?w=400&h=300&fit=crop' :
+                    act.imgLabel === '🐕 清洁陪伴' ? 'https://images.unsplash.com/photo-1587300003388-59208cc962cb?w=400&h=300&fit=crop' :
+                        act.imgLabel === '📢 领养宣传' ? 'https://images.unsplash.com/photo-1596492784531-6e6eb5ea9993?w=400&h=300&fit=crop' :
+                            act.imgLabel === '📦 物资搬运' ? 'https://images.unsplash.com/photo-1548199973-03cce0bbc87b?w=400&h=300&fit=crop' :
+                                act.imgLabel === '📢 社区宣讲' ? 'https://images.unsplash.com/photo-1537151608828-ea2b11777ee8?w=400&h=300&fit=crop' :
+                                    act.imgLabel === '🌿 大扫除' ? 'https://images.unsplash.com/photo-1450778869180-41d0601e046e?w=400&h=300&fit=crop' :
+                                        act.imgLabel === '💉 疫苗接种' ? 'https://images.unsplash.com/photo-1574158622682-e40e69881006?w=400&h=300&fit=crop' :
+                                            act.imgLabel === '🎓 校园宣传' ? 'https://images.unsplash.com/photo-1513360371669-4adf3dd7dff8?w=400&h=300&fit=crop' :
+                                                'https://images.unsplash.com/photo-1425082661705-1834bfd09dca?w=400&h=300&fit=crop'}" 
+                        alt="${act.title}">
+                </div>
+                <div class="card-content"><h3>${act.title}</h3><div class="meta"><span>📅 ${act.date}</span><span>📍 ${act.location}</span></div><div class="desc">${act.desc}</div><div class="volunteer-says">💬 ${act.quote}</div></div>
+            </div>
+        `).join('');
+            const totalPages = Math.ceil(activities.length / itemsPerPage);
+            const pageDiv = document.getElementById('activityPagination');
+            pageDiv.innerHTML = '';
+            for (let i = 1; i <= totalPages; i++) {
+                const btn = document.createElement('button');
+                btn.innerText = i;
+                btn.classList.add('page-num');
+                if (i === currentActivityPage) btn.classList.add('active-page');
+                btn.addEventListener('click', () => { currentActivityPage = i; renderActivities(); window.scrollTo({ top: document.getElementById('activitiesContainer').offsetTop - 80, behavior: 'smooth' }); });
+                pageDiv.appendChild(btn);
+            }
+        }
+        renderActivities();
+
+        // 可报名活动数据
+        const allEvents = [
+            { id: 1, name: "周末救助站常规协助", date: "3月30日（周六）9:00-12:00", location: "安心救助站", need: "6人", task: "清理犬舍、遛狗、准备食物", type: "周末", detail: "适合初次体验者，有资深志愿者带领" },
+            { id: 2, name: "社区TNR协助", date: "4月6日（周六）8:30-11:30", location: "柳园小区", need: "4人", task: "布置诱捕笼、转移猫笼、记录", type: "户外", detail: "需有耐心，不怕小动物" },
+            { id: 3, name: "“镜头下的它们”摄影日", date: "4月13日（周日）14:00-17:00", location: "摄影棚/救助站", need: "3人", task: "拍摄待领养动物宣传照", type: "室内", detail: "需自带相机或手机摄影爱好者" },
+            { id: 4, name: "救助站物资整理日", date: "4月20日（周六）10:00-13:00", location: "安心救助站仓库", need: "5人", task: "分类整理物资、盘点库存", type: "室内", detail: "轻体力活动，适合各年龄段" },
+            { id: 5, name: "公园文明养宠宣传", date: "4月27日（周日）14:00-16:30", location: "中央公园", need: "8人", task: "发放宣传册、讲解领养代替购买", type: "户外", detail: "户外交流为主，热情友善" },
+            { id: 6, name: "流浪猫窝升级计划", date: "5月5日（周六）9:30-12:30", location: "阳光社区活动室", need: "6人", task: "制作防水猫窝+保暖内胆", type: "周末", detail: "动手制作，创意手工" }
+        ];
+
+        let currentFilter = "all";
+        function renderEventList() {
+            const filtered = currentFilter === "all" ? allEvents : allEvents.filter(ev => ev.type === currentFilter);
+            const container = document.getElementById('eventListContainer');
+            if (filtered.length === 0) {
+                container.innerHTML = '<div style="text-align:center; padding:2rem;">✨ 暂无该类型活动，看看其他分类吧～</div>';
+                return;
+            }
+            container.innerHTML = filtered.map(ev => `
+            <div class="event-item" data-event-id="${ev.id}">
+                <div class="event-info"><h4>${ev.name}</h4><div class="event-detail"><span>📅 ${ev.date}</span><span>📍 ${ev.location}</span><span>👥 ${ev.need}</span><span>🎯 ${ev.task}</span></div><div style="font-size:0.8rem; color:#b29172; margin-top:0.4rem;">💡 ${ev.detail}</div></div>
+                <button class="btn-apply" data-event-name="${ev.name}" data-event-full="${ev.name} (${ev.date})">我要报名</button>
+            </div>
+        `).join('');
+            // 绑定所有报名按钮的点击事件（弹出报名表）
+            document.querySelectorAll('.btn-apply').forEach(btn => {
+                btn.addEventListener('click', (e) => {
+                    const eventFullName = btn.getAttribute('data-event-full') || btn.getAttribute('data-event-name');
+                    openApplyModal(eventFullName);
+                });
+            });
+        }
+        renderEventList();
+
+        // 筛选器
+        document.querySelectorAll('.filter-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+                document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+                btn.classList.add('active');
+                currentFilter = btn.getAttribute('data-filter');
+                renderEventList();
+            });
+        });
+
+        // 打开报名模态框并填入活动名称
+        function openApplyModal(eventName) {
+            const modal = document.getElementById('applyModal');
+            const displaySpan = document.getElementById('modalEventDisplay');
+            displaySpan.innerHTML = `📌 正在报名：${eventName}`;
+            // 清空表单
+            document.getElementById('applyForm').reset();
+            document.getElementById('formSuccessMsg').style.display = 'none';
+            // 存储活动名到隐藏域或直接暂存，提交时可用
+            window.currentApplyingEvent = eventName;
+            modal.style.display = 'flex';
+        }
+
+        // 关闭模态框逻辑
+        const modals = document.querySelectorAll('.modal');
+        const closeBtns = document.querySelectorAll('.close-modal');
+        closeBtns.forEach(btn => {
+            btn.addEventListener('click', () => { modals.forEach(m => m.style.display = 'none'); });
+        });
+        window.addEventListener('click', (e) => { if (e.target.classList.contains('modal')) e.target.style.display = 'none'; });
+
+        // 短期活动报名提交
+        const applyForm = document.getElementById('applyForm');
+        applyForm.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const name = document.getElementById('userName').value.trim();
+            const contact = document.getElementById('userContact').value.trim();
+            if (!name || !contact) {
+                alert('请填写姓名和联系方式');
+                return;
+            }
+            const age = document.getElementById('userAge').value;
+            const experience = document.getElementById('userExperience').value;
+            const message = document.getElementById('userMessage').value;
+            const eventApplied = window.currentApplyingEvent || '未选择活动';
+
+            // 提交到数据库
+            try {
+                const response = await fetch('../api/submit_test.php', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        name: name,
+                        phone: contact,
+                        city: '未知',
+                        age_range: age,
+                        experience: experience,
+                        message: message,
+                        type: 'event',
+                        event_name: eventApplied
+                    })
+                });
+                const result = await response.json();
+                console.log('API返回:', result);
+                if (result.success) {
+                    const successDiv = document.getElementById('formSuccessMsg');
+                    successDiv.style.display = 'block';
+                    applyForm.reset();
+                    setTimeout(() => {
+                        successDiv.style.display = 'none';
+                        document.getElementById('applyModal').style.display = 'none';
+                    }, 2000);
+                } else {
+                    alert('提交失败：' + result.message);
+                }
+            } catch (error) {
+                console.error('提交错误:', error);
+                alert('提交失败，请检查网络连接');
+            }
+        });
+
+        // 长期志愿者提交
+        const longtermForm = document.getElementById('longtermForm');
+        document.getElementById('longtermBtn').addEventListener('click', () => { document.getElementById('longtermModal').style.display = 'flex'; });
+        longtermForm.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const name = document.getElementById('ltName').value.trim();
+            const contact = document.getElementById('ltContact').value.trim();
+            const availability = document.getElementById('ltTime').value;
+            const skills = document.getElementById('ltSkill').value;
+            const motivation = document.getElementById('ltRemark').value;
+
+            if (!name || !contact) { alert('请填写姓名和联系方式'); return; }
+
+            // 提交到数据库
+            try {
+                const response = await fetch('../api/submit_volunteer_debug.php', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        name: name,
+                        phone: contact,
+                        city: '未知',
+                        availability: availability,
+                        skills: skills,
+                        motivation: motivation,
+                        type: 'longterm'
+                    })
+                });
+                const result = await response.json();
+                console.log('API返回:', result);
+                if (result.success) {
+                    document.getElementById('longtermSuccessMsg').style.display = 'block';
+                    longtermForm.reset();
+                    setTimeout(() => {
+                        document.getElementById('longtermSuccessMsg').style.display = 'none';
+                        document.getElementById('longtermModal').style.display = 'none';
+                    }, 1800);
+                } else {
+                    alert('提交失败：' + result.message);
+                }
+            } catch (error) {
+                console.error('提交错误:', error);
+                alert('提交失败，请检查网络连接');
+            }
+        });
+
+        // 检测是否从首页跳转过来，显示返回按钮
+        (function checkBackButton() {
+            console.log('Current URL:', window.location.href);
+            console.log('Search params:', window.location.search);
+            const urlParams = new URLSearchParams(window.location.search);
+            const from = urlParams.get('from');
+            console.log('from parameter:', from);
+            
+            if (from === 'home' || from === 'about' || from === 'main' || from === 'save_stations') {
+                // 创建返回按钮
+                const backBtn = document.createElement('button');
+                backBtn.id = 'backToHomeBtn';
+                
+                // 根据来源设置按钮文字
+                let btnText = '← 返回上一步';
+                backBtn.innerHTML = btnText;
+                
+                backBtn.style.cssText = `
+                    position: fixed;
+                    left: 20px;
+                    top: 100px;
+                    background: linear-gradient(135deg, #e67e4a 0%, #d35400 100%);
+                    color: white;
+                    border: none;
+                    border-radius: 30px;
+                    padding: 12px 24px;
+                    font-size: 14px;
+                    font-weight: 600;
+                    cursor: pointer;
+                    box-shadow: 0 6px 20px rgba(230, 126, 74, 0.4);
+                    z-index: 1000;
+                    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+                    display: flex;
+                    align-items: center;
+                    gap: 6px;
+                    backdrop-filter: blur(10px);
+                `;
+                
+                // 添加悬停效果
+                backBtn.onmouseover = function() {
+                    this.style.background = 'linear-gradient(135deg, #d35400 0%, #e67e4a 100%)';
+                    this.style.transform = 'translateX(8px) scale(1.05)';
+                    this.style.boxShadow = '0 8px 25px rgba(230, 126, 74, 0.5)';
+                };
+                backBtn.onmouseout = function() {
+                    this.style.background = 'linear-gradient(135deg, #e67e4a 0%, #d35400 100%)';
+                    this.style.transform = 'translateX(0) scale(1)';
+                    this.style.boxShadow = '0 6px 20px rgba(230, 126, 74, 0.4)';
+                };
+                
+                // 添加点击动画
+                backBtn.onmousedown = function() {
+                    this.style.transform = 'translateX(8px) scale(0.95)';
+                };
+                backBtn.onmouseup = function() {
+                    this.style.transform = 'translateX(8px) scale(1.05)';
+                };
+                
+                // 点击返回
+                backBtn.onclick = function() {
+                    if (from === 'about') {
+                        window.location.href = 'about.html#public-welfare';
+                    } else if (from === 'main') {
+                        window.location.href = 'main.html#page-bottom';
+                    } else if (from === 'save_stations') {
+                        window.location.href = 'save_stations.html#join-us';
+                    } else {
+                        window.location.href = '../index.html#support-section';
+                    }
+                };
+                
+                document.body.appendChild(backBtn);
+            }
+        })();
+    </script>
+
+<!-- AI宠物助手 -->
+<link rel="stylesheet" href="../css/ai-chat.css">
+<script src="../js/ai-chat.js"></script>
+
+    <!-- 极简页脚 -->
+    <footer class="simple-footer" style="background: #faf8f5; text-align: center; padding: 20px 0; margin-top: 0; font-size: 0.9rem; color: #666; border-top: 1px solid #f2c29b;">
+        <p>© 2026 希望 paws · 专注流浪动物保护</p>
+        <p>
+            <a href="./about.html" style="color: #8B5A2B; text-decoration: none; margin: 0 6px;">关于我们</a> |
+            <a href="javascript:void(0)" onclick="showContactModal()" style="color: #8B5A2B; text-decoration: none; margin: 0 6px;">联系我们</a> |
+            <a href="javascript:void(0)" onclick="showFinanceModalFooter()" style="color: #8B5A2B; text-decoration: none; margin: 0 6px;">财务公开</a>
+        </p>
+    </footer>
+
+    <!-- 联系我们弹窗 -->
+    <div id="contactModal" style="display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.5); z-index: 10000; justify-content: center; align-items: center;">
+        <div style="background: white; padding: 30px; border-radius: 20px; max-width: 500px; width: 90%; max-height: 80vh; overflow-y: auto; position: relative; box-shadow: 0 10px 40px rgba(0,0,0,0.3);">
+            <button onclick="closeContactModal()" style="position: absolute; top: 15px; right: 15px; background: none; border: none; font-size: 1.5rem; cursor: pointer; z-index: 10;">✕</button>
+            <h2 style="color: #2f5d62; margin-bottom: 20px; text-align: center;">📞 联系我们</h2>
+            <div style="background: #f9f6f2; padding: 20px; border-radius: 15px; margin-bottom: 20px;">
+                <h3 style="color: #8B5A2B; margin-bottom: 15px;">📍 联系方式</h3>
+                <div style="margin-bottom: 15px;">
+                    <p style="margin-bottom: 8px;"><strong>地址：</strong>江苏省淮安市清江浦区希望 paws 流浪动物救助基地</p>
+                    <p style="margin-bottom: 8px;"><strong>电话：</strong>15161779596（工作日 9:00-18:00）</p>
+                    <p style="margin-bottom: 8px;"><strong>邮箱：</strong>contact@hopepaws.org</p>
+                </div>
+            </div>
+            <div style="background: #fff8f0; padding: 20px; border-radius: 15px; margin-bottom: 20px;">
+                <h3 style="color: #8B5A2B; margin-bottom: 15px;">💬 留言咨询</h3>
+                <p style="color: #666; font-size: 0.9rem;">如果您发现流浪动物需要救助，或者想加入我们的公益行动，请通过以下方式联系我们，让我们一起为流浪动物创造更美好的未来。</p>
+            </div>
+            <div style="text-align: center;">
+                <button onclick="closeContactModal()" style="display: inline-block; background: #8B5A2B; color: white; padding: 10px 25px; border-radius: 25px; border: none; cursor: pointer; font-size: 1rem;">OK</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 财务公开弹窗 -->
+    <div id="financeModal" style="display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.5); z-index: 10000; justify-content: center; align-items: center;">
+        <div style="background: white; padding: 30px; border-radius: 20px; max-width: 700px; width: 90%; max-height: 80vh; overflow-y: auto; position: relative; box-shadow: 0 10px 40px rgba(0,0,0,0.3);">
+            <button onclick="closeFinanceModal()" style="position: absolute; top: 15px; right: 15px; background: none; border: none; font-size: 1.5rem; cursor: pointer; z-index: 10;">✕</button>
+            <h2 style="color: #2f5d62; margin-bottom: 20px; text-align: center;">💰 财务公开</h2>
+            <div style="background: #f9f6f2; padding: 20px; border-radius: 15px; margin-bottom: 20px;">
+                <h3 style="color: #8B5A2B; margin-bottom: 15px;">📊 2026年4月收支公示</h3>
+                <table style="width: 100%; border-collapse: collapse; font-size: 0.9rem;">
+                    <thead>
+                        <tr style="background: #8B5A2B; color: white;">
+                            <th style="padding: 10px; text-align: left;">项目</th>
+                            <th style="padding: 10px; text-align: right;">金额（元）</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr style="background: #f0f0f0;">
+                            <td style="padding: 10px; border-bottom: 1px solid #ddd;">爱心捐款</td>
+                            <td style="padding: 10px; border-bottom: 1px solid #ddd; text-align: right; color: #27ae60;">+12,580</td>
+                        </tr>
+                        <tr>
+                            <td style="padding: 10px; border-bottom: 1px solid #ddd;">物资捐赠折价</td>
+                            <td style="padding: 10px; border-bottom: 1px solid #ddd; text-align: right; color: #27ae60;">+3,200</td>
+                        </tr>
+                        <tr style="background: #f0f0f0;">
+                            <td style="padding: 10px; border-bottom: 1px solid #ddd;">医疗费用</td>
+                            <td style="padding: 10px; border-bottom: 1px solid #ddd; text-align: right; color: #e74c3c;">-8,650</td>
+                        </tr>
+                        <tr>
+                            <td style="padding: 10px; border-bottom: 1px solid #ddd;">猫粮狗粮</td>
+                            <td style="padding: 10px; border-bottom: 1px solid #ddd; text-align: right; color: #e74c3c;">-4,320</td>
+                        </tr>
+                        <tr style="background: #f0f0f0;">
+                            <td style="padding: 10px; border-bottom: 1px solid #ddd;">疫苗接种</td>
+                            <td style="padding: 10px; border-bottom: 1px solid #ddd; text-align: right; color: #e74c3c;">-2,100</td>
+                        </tr>
+                        <tr style="background: #e8f5e9; font-weight: bold;">
+                            <td style="padding: 10px;">本月结余</td>
+                            <td style="padding: 10px; text-align: right; color: #27ae60;">+710</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+            <div style="text-align: center;">
+                <button onclick="closeFinanceModal()" style="display: inline-block; background: #8B5A2B; color: white; padding: 10px 25px; border-radius: 25px; border: none; cursor: pointer; font-size: 1rem;">OK</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // 联系我们弹窗
+        function showContactModal() {
+            const modal = document.getElementById('contactModal');
+            modal.style.display = 'flex';
+        }
+
+        function closeContactModal() {
+            const modal = document.getElementById('contactModal');
+            modal.style.display = 'none';
+        }
+
+        // 财务公开弹窗（页脚调用）
+        function showFinanceModalFooter() {
+            const modal = document.getElementById('financeModal');
+            modal.style.display = 'flex';
+        }
+
+        function closeFinanceModal() {
+            const modal = document.getElementById('financeModal');
+            modal.style.display = 'none';
+        }
+
+        // 点击弹窗外部关闭
+        document.addEventListener('click', function(e) {
+            const contactModal = document.getElementById('contactModal');
+            const financeModal = document.getElementById('financeModal');
+            if (e.target === contactModal) {
+                closeContactModal();
+            }
+            if (e.target === financeModal) {
+                closeFinanceModal();
+            }
+        });
+    </script>
+</body>
+
+</html>

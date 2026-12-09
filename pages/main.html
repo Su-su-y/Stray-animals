@@ -1,0 +1,2782 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>暖心宠物领养中心 - 一站式宠物服务平台</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://cdn.jsdelivr.net/npm/font-awesome@4.7.0/css/font-awesome.min.css" rel="stylesheet">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/axios@1.6.7/dist/axios.min.js"></script>
+    
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        primary: '#8B5A2B',
+                        secondary: '#F9F3EB',
+                        accent: '#F2D096',
+                        text: '#7A5C49',
+                        footerDark: '#4A2F17',
+                        petPrimary: '#8b5a2b',
+                        petSecondary: '#d2b48c',
+                        petAccent: '#f5deb3',
+                        petLight: '#fff8e1',
+                        petDark: '#3e2723',
+                        healthy: '#4CAF50',
+                        treating: '#FF9800',
+                        findPrimary: '#D4A373',
+                        findSecondary: '#B98B57',
+                        findAccent: '#8C5E24',
+                        findNeutral: '#FEFAE0',
+                        findDark: '#333333',
+                    },
+                    fontFamily: {
+                        sans: ['PingFang SC', 'Microsoft YaHei', 'sans-serif'],
+                    },
+                    zIndex: {
+                        '60': '60',
+                        '70': '70',
+                    }
+                }
+            }
+        }
+    </script>
+    
+    <style type="text/tailwindcss">
+        @layer utilities {
+            .content-auto {
+                content-visibility: auto;
+            }
+            .shadow-custom {
+                box-shadow: 0 4px 20px rgba(185, 139, 87, 0.15);
+            }
+            .transition-custom {
+                transition: all 0.3s ease-in-out;
+            }
+            .animate-fadeIn {
+                animation: fadeIn 0.5s ease-in-out;
+            }
+            @keyframes fadeIn {
+                from { opacity: 0; transform: translateY(10px); }
+                to { opacity: 1; transform: translateY(0); }
+            }
+            .animate-zoomIn {
+                animation: zoomIn 0.3s ease-in-out;
+            }
+            @keyframes zoomIn {
+                from { opacity: 0; transform: scale(0.95); }
+                to { opacity: 1; transform: scale(1); }
+            }
+            .modal-backdrop {
+                backdrop-filter: blur(2px);
+            }
+            .donation-amount-btn {
+                @apply bg-secondary text-primary py-6 px-4 rounded-xl transition-all hover:shadow-md hover:bg-[#F3E9D8];
+            }
+            .donation-amount-btn.active {
+                @apply bg-primary text-white;
+            }
+            .purpose-tag {
+                @apply px-5 py-2 rounded-full transition-all;
+            }
+            .purpose-tag.active {
+                @apply bg-primary text-white;
+            }
+            .purpose-tag:not(.active) {
+                @apply bg-secondary text-primary;
+            }
+            .pay-method-btn {
+                @apply px-6 py-3 rounded-xl transition-all flex items-center gap-2;
+            }
+            .pay-method-btn.active {
+                @apply bg-primary text-white;
+            }
+            .pay-method-btn:not(.active) {
+                @apply bg-secondary text-primary;
+            }
+            .icon-circle {
+                @apply w-16 h-16 rounded-full flex items-center justify-center mx-auto;
+                background-color: #F9E0A2;
+            }
+            .icon-circle i {
+                font-size: 28px;
+                color: #8B5A2B;
+            }
+        }
+    </style>
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Microsoft Yahei', sans-serif;
+        }
+        body {
+            background-color: #f8f4e9;
+            color: #5d4037;
+            line-height: 1.6;
+        }
+        .container-fluid {
+            width: 100%;
+            padding-right: 15px;
+            padding-left: 15px;
+            margin-right: auto;
+            margin-left: auto;
+        }
+        :root {
+            --primary-color: #8b5a2b;
+            --secondary-color: #d2b48c;
+            --accent-color: #f5deb3;
+            --light-color: #fff8e1;
+            --dark-color: #3e2723;
+            --healthy-color: #4CAF50;
+            --treating-color: #FF9800;
+        }
+        .section-container {
+            padding: 60px 0;
+        }
+        .section-header {
+            text-align: center;
+            margin-bottom: 40px;
+        }
+        .section-title h2 {
+            color: var(--primary-color);
+            font-size: 2.5rem;
+            margin-bottom: 15px;
+            font-weight: 700;
+        }
+        .section-title p {
+            color: var(--dark-color);
+            font-size: 1.1rem;
+            max-width: 800px;
+            margin: 0 auto;
+        }
+        .filter-panel {
+            background-color: white;
+            border-radius: 10px;
+            padding: 25px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.05);
+            margin-bottom: 40px;
+            max-width: 1200px;
+            margin-left: auto;
+            margin-right: auto;
+        }
+        .filter-title {
+            font-size: 1.4rem;
+            color: var(--primary-color);
+            font-weight: 600;
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            border-bottom: 2px solid var(--secondary-color);
+            padding-bottom: 10px;
+        }
+        .filter-title i {
+            margin-right: 10px;
+        }
+        .filter-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+            gap: 20px;
+            margin-bottom: 25px;
+        }
+        .form-group {
+            width: 100%;
+        }
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: var(--primary-color);
+        }
+        .form-group label i {
+            margin-right: 5px;
+        }
+        .form-control {
+            width: 100%;
+            padding: 10px 15px;
+            border: 1px solid var(--secondary-color);
+            border-radius: 6px;
+            font-size: 1rem;
+            color: var(--dark-color);
+            background-color: white;
+            transition: border-color 0.3s;
+        }
+        .form-control:focus {
+            outline: none;
+            border-color: var(--primary-color);
+            box-shadow: 0 0 0 2px rgba(139,90,43,0.1);
+        }
+        .filter-actions {
+            display: flex;
+            gap: 15px;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+        .filter-btn {
+            padding: 10px 25px;
+            border: none;
+            border-radius: 6px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            display: flex;
+            align-items: center;
+        }
+        .filter-btn i {
+            margin-right: 8px;
+        }
+        .btn-primary-custom {
+            background-color: var(--primary-color);
+            color: white;
+        }
+        .btn-primary-custom:hover {
+            background-color: var(--dark-color);
+            transform: translateY(-2px);
+        }
+        .btn-secondary-custom {
+            background-color: var(--secondary-color);
+            color: var(--dark-color);
+        }
+        .btn-secondary-custom:hover {
+            background-color: var(--accent-color);
+            transform: translateY(-2px);
+        }
+        #petContainer {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+        .pet-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 30px;
+            margin-bottom: 40px;
+        }
+        .pet-card {
+            background-color: white;
+            border-radius: 10px;
+            overflow: hidden;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.08);
+            transition: transform 0.3s, box-shadow 0.3s;
+            display: flex;
+            flex-direction: column;
+            height: 100%;
+        }
+        .pet-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 25px rgba(0,0,0,0.12);
+        }
+        .pet-img-container {
+            position: relative;
+            height: 250px;
+            overflow: hidden;
+        }
+        .pet-tag {
+            position: absolute;
+            top: 15px;
+            left: 15px;
+            padding: 5px 12px;
+            border-radius: 20px;
+            font-size: 0.85rem;
+            font-weight: 600;
+            color: white;
+            z-index: 10;
+        }
+        .tag-healthy {
+            background-color: var(--healthy-color);
+        }
+        .tag-treating {
+            background-color: var(--treating-color);
+        }
+        .pet-img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            object-position: center top;
+            transition: transform 0.5s;
+        }
+        .pet-card:hover .pet-img {
+            transform: scale(1.05);
+        }
+        .pet-info {
+            padding: 20px;
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+        }
+        .pet-name {
+            font-size: 1.4rem;
+            color: var(--primary-color);
+            margin-bottom: 15px;
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+        }
+        .pet-name i {
+            margin-right: 8px;
+        }
+        .pet-attributes {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-bottom: 15px;
+        }
+        .pet-attr {
+            background-color: var(--accent-color);
+            padding: 5px 10px;
+            border-radius: 4px;
+            font-size: 0.85rem;
+            color: var(--dark-color);
+            display: flex;
+            align-items: center;
+        }
+        .pet-attr i {
+            margin-right: 5px;
+            font-size: 0.8rem;
+        }
+        .pet-desc {
+            color: var(--dark-color);
+            font-size: 0.95rem;
+            margin-bottom: 20px;
+            flex: 1;
+            max-height: 120px;
+            overflow-y: auto;
+        }
+        .pet-action {
+            display: flex;
+            gap: 10px;
+            margin-top: auto;
+        }
+        .pet-btn {
+            flex: 1;
+            padding: 10px;
+            border: none;
+            border-radius: 6px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+        .btn-detail {
+            background-color: var(--secondary-color);
+            color: var(--dark-color);
+        }
+        .btn-detail:hover {
+            background-color: var(--accent-color);
+        }
+        .btn-adopt {
+            background-color: var(--primary-color);
+            color: white;
+        }
+        .btn-adopt:hover {
+            background-color: var(--dark-color);
+        }
+        .no-result {
+            text-align: center;
+            padding: 60px 20px;
+            color: var(--primary-color);
+            grid-column: 1 / -1;
+        }
+        .no-result i {
+            font-size: 4rem;
+            margin-bottom: 20px;
+            color: var(--secondary-color);
+        }
+        .no-result h4 {
+            font-size: 1.5rem;
+            margin-bottom: 10px;
+        }
+        .no-result p {
+            font-size: 1.1rem;
+            color: var(--dark-color);
+        }
+        .pagination {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 10px;
+            margin-top: 20px;
+            flex-wrap: wrap;
+        }
+        .page-btn {
+            padding: 8px 15px;
+            border: 1px solid var(--secondary-color);
+            border-radius: 6px;
+            background-color: white;
+            color: var(--primary-color);
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        .page-btn:hover {
+            background-color: var(--accent-color);
+            border-color: var(--primary-color);
+        }
+        .page-btn.active {
+            background-color: var(--primary-color);
+            color: white;
+            border-color: var(--primary-color);
+        }
+        .page-btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+            background-color: var(--light-color);
+        }
+        .ai-modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0,0,0,0.7);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+        }
+        .ai-modal {
+            background-color: white;
+            border-radius: 10px;
+            padding: 30px;
+            width: 90%;
+            max-width: 600px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+            position: relative;
+        }
+        .ai-modal h3 {
+            color: var(--primary-color);
+            font-size: 1.6rem;
+            margin-bottom: 25px;
+            display: flex;
+            align-items: center;
+        }
+        .ai-modal h3 i {
+            margin-right: 10px;
+        }
+        .ai-textarea {
+            width: 100%;
+            min-height: 180px;
+            padding: 15px;
+            border: 1px solid var(--secondary-color);
+            border-radius: 8px;
+            font-size: 1rem;
+            color: var(--dark-color);
+            resize: vertical;
+            font-family: inherit;
+            line-height: 1.6;
+            margin-bottom: 20px;
+        }
+        .ai-textarea:focus {
+            outline: none;
+            border-color: var(--primary-color);
+            box-shadow: 0 0 0 2px rgba(139,90,43,0.1);
+        }
+        .ai-input-tips {
+            color: #999;
+            font-size: 0.9rem;
+            margin-bottom: 25px;
+            padding: 10px;
+            background-color: var(--light-color);
+            border-radius: 6px;
+        }
+        .ai-modal-buttons {
+            display: flex;
+            justify-content: flex-end;
+            gap: 15px;
+            margin-top: 10px;
+        }
+        .ai-cancel {
+            padding: 10px 20px;
+            border: 1px solid var(--secondary-color);
+            border-radius: 6px;
+            background-color: white;
+            color: var(--primary-color);
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        .ai-cancel:hover {
+            background-color: var(--light-color);
+        }
+        .ai-submit {
+            padding: 10px 20px;
+            border: none;
+            border-radius: 6px;
+            background-color: var(--primary-color);
+            color: white;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        .ai-submit:hover {
+            background-color: var(--dark-color);
+        }
+        .ai-result-toast {
+            position: fixed;
+            bottom: 30px;
+            left: 50%;
+            transform: translateX(-50%);
+            background-color: var(--primary-color);
+            color: white;
+            padding: 15px 30px;
+            border-radius: 50px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+            z-index: 9999;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            animation: fadeInUp 0.3s ease;
+        }
+        @keyframes fadeInUp {
+            from { opacity: 0; transform: translate(-50%, 20px); }
+            to { opacity: 1; transform: translate(-50%, 0); }
+        }
+        .detail-modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0,0,0,0.7);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 1001;
+            padding: 20px;
+        }
+        .detail-modal {
+            background-color: white;
+            border-radius: 10px;
+            width: 90%;
+            max-width: 800px;
+            max-height: 90vh;
+            overflow-y: auto;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+        }
+        .detail-header {
+            position: relative;
+            height: 300px;
+        }
+        .detail-close {
+            position: absolute;
+            top: 15px;
+            right: 15px;
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background-color: rgba(0,0,0,0.5);
+            color: white;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            cursor: pointer;
+            border: none;
+            font-size: 1.2rem;
+            z-index: 10;
+        }
+        .detail-close:hover {
+            background-color: var(--primary-color);
+        }
+        .detail-img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+        .detail-body {
+            padding: 30px;
+        }
+        .detail-title {
+            font-size: 2rem;
+            color: var(--primary-color);
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+        }
+        .detail-title i {
+            margin-right: 10px;
+        }
+        .detail-info-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+            gap: 15px;
+            margin-bottom: 25px;
+            padding-bottom: 25px;
+            border-bottom: 1px solid var(--accent-color);
+        }
+        .detail-info-item {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        .detail-info-item i {
+            color: var(--primary-color);
+            font-size: 1.2rem;
+            width: 24px;
+            text-align: center;
+        }
+        .detail-info-item span {
+            font-size: 1.1rem;
+            color: var(--dark-color);
+        }
+        .detail-desc-title {
+            font-size: 1.4rem;
+            color: var(--primary-color);
+            margin-bottom: 15px;
+            font-weight: 600;
+        }
+        .detail-desc {
+            font-size: 1.1rem;
+            line-height: 1.8;
+            color: var(--dark-color);
+            margin-bottom: 30px;
+        }
+        .detail-actions {
+            display: flex;
+            gap: 15px;
+            justify-content: center;
+        }
+        .detail-btn {
+            padding: 12px 30px;
+            border: none;
+            border-radius: 6px;
+            font-size: 1.1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        .adopt-modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0,0,0,0.7);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 1002;
+            padding: 20px;
+        }
+        .adopt-modal {
+            background-color: white;
+            border-radius: 10px;
+            width: 90%;
+            max-width: 600px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+            padding: 30px;
+        }
+        .adopt-title {
+            font-size: 1.8rem;
+            color: var(--primary-color);
+            margin-bottom: 20px;
+            text-align: center;
+        }
+        .adopt-form {
+            display: grid;
+            gap: 15px;
+        }
+        .adopt-form-group {
+            display: flex;
+            flex-direction: column;
+        }
+        .adopt-form-group label {
+            font-weight: 600;
+            color: var(--primary-color);
+            margin-bottom: 5px;
+        }
+        .adopt-form-control {
+            padding: 10px;
+            border: 1px solid var(--secondary-color);
+            border-radius: 6px;
+            font-size: 1rem;
+        }
+        .adopt-form-control:focus {
+            outline: none;
+            border-color: var(--primary-color);
+        }
+        .adopt-actions {
+            display: flex;
+            gap: 15px;
+            justify-content: center;
+            margin-top: 20px;
+        }
+        .adopt-btn {
+            padding: 10px 30px;
+            border: none;
+            border-radius: 6px;
+            font-size: 1.1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        .adopt-btn-cancel {
+            background-color: var(--secondary-color);
+            color: var(--dark-color);
+        }
+        .adopt-btn-submit {
+            background-color: var(--primary-color);
+            color: white;
+        }
+        .adopt-btn-submit:hover {
+            background-color: var(--dark-color);
+        }
+        .success-toast {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            background-color: var(--healthy-color);
+            color: white;
+            padding: 15px 20px;
+            border-radius: 8px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+            z-index: 9999;
+            animation: slideIn 0.3s ease;
+        }
+        @keyframes slideIn {
+            from { transform: translateX(100%); }
+            to { transform: translateX(0); }
+        }
+        @media (max-width: 1200px) {
+            .pet-grid { grid-template-columns: repeat(3, 1fr); }
+        }
+        @media (max-width: 768px) {
+            .filter-grid { grid-template-columns: 1fr 1fr; }
+            .pet-grid { grid-template-columns: repeat(2, 1fr); }
+            .section-title h2 { font-size: 2rem; }
+            .detail-header { height: 200px; }
+            .detail-title { font-size: 1.6rem; }
+        }
+        @media (max-width: 576px) {
+            .filter-grid { grid-template-columns: 1fr; }
+            .pet-grid { grid-template-columns: 1fr; }
+            .filter-actions { flex-direction: column; }
+            .filter-btn { width: 100%; justify-content: center; }
+            .ai-modal { padding: 20px; }
+            .detail-body { padding: 20px; }
+            .detail-info-grid { grid-template-columns: 1fr; }
+            .adopt-modal { padding: 20px; }
+        }
+    </style>
+</head>
+<body>
+
+<!-- 引入 index 页面的样式 -->
+<link rel="stylesheet" href="../css/sy.css">
+
+<!-- 固定头部 -->
+<header class="site-header snap-section" style="position: fixed; top: 0; left: 0; right: 0; z-index: 1000;">
+    <div class="container header-inner">
+        <div class="logo-area">
+            <span class="logo-icon">🐾</span>
+            <div class="logo-text">
+                <h1>希望 paws</h1>
+                <span>流浪猫狗救助站 </span>
+            </div>
+        </div>
+        <nav class="main-nav">
+            <ul>
+                <li><a href="../index.html">首页</a></li>
+                <li><a href="about.html">关于我们</a></li>
+                <li><a href="main.html">归宠驿站</a></li>
+                <li><a href="yunyang.html">云养爱宠</a></li>
+                <li><a href="save_stations.html">救助站</a></li>
+                <li><a href="volunteer.html">志愿信息</a></li>
+                <li><a href="forum.html">爱心论坛</a></li>
+            </ul>
+        </nav>
+
+        <!-- 用户菜单 -->
+        <div class="user-menu" id="userMenu">
+            <!-- 登录/注册按钮（未登录状态） -->
+            <div id="loginRegisterBtn">
+                <button class="user-icon-btn" onclick="showLoginModal()">
+                    <span class="animal-icon">🐕</span>
+                    <span>登录/注册</span>
+                    <span class="arrow">▼</span>
+                </button>
+            </div>
+
+            <!-- 用户信息按钮（登录后状态，默认隐藏） -->
+            <div id="userProfileBtn" style="display: none;">
+                <button class="user-profile-btn" onclick="toggleUserDropdown()">
+                    <span class="avatar" id="headerAvatar">🐕</span>
+                    <span class="user-name" id="headerUserName">用户</span>
+                    <span class="arrow">▼</span>
+                </button>
+            </div>
+
+            <!-- 下拉菜单 -->
+            <div class="dropdown-menu" id="userDropdown">
+                <a href="profile.html" onclick="showProfilePage(); return false;">
+                    <span>👤</span> 个人资料
+                </a>
+                <a href="#" onclick="showMyPets(); return false;">
+                    <span>🐾</span> 我的关注
+                </a>
+                <a href="my_pets.html" onclick="return false;">
+                    <span>📝</span> 登记走失动物
+                </a>
+                <a href="#" onclick="showDonations(); return false;">
+                    <span>❤️</span> 捐赠记录
+                </a>
+                <a href="../admin/login.php">
+                    <span>⚙️</span> 管理员后台
+                </a>
+                <a href="#" class="logout" onclick="logout(); return false;">
+                    <span>🚪</span> 退出登录
+                </a>
+            </div>
+        </div>
+    </div>
+</header>
+
+<!-- 页面内容顶部间距 -->
+<div style="height: 80px;"></div>
+
+<script>
+    // 从 localStorage 获取用户信息
+    const user = JSON.parse(localStorage.getItem('user'));
+    
+    if (user) {
+        // 已登录状态
+        document.getElementById('loginRegisterBtn').style.display = 'none';
+        document.getElementById('userProfileBtn').style.display = 'block';
+        document.getElementById('headerUserName').textContent = user.username || '用户';
+        if (user.avatar) {
+            document.getElementById('headerAvatar').textContent = user.avatar;
+        }
+    }
+
+    function toggleUserDropdown() {
+        document.getElementById('userDropdown').classList.toggle('show');
+    }
+
+    // 点击外部关闭下拉菜单
+    document.addEventListener('click', function(e) {
+        const userMenu = document.getElementById('userMenu');
+        if (!userMenu.contains(e.target)) {
+            document.getElementById('userDropdown').classList.remove('show');
+        }
+    });
+
+    function logout() {
+        localStorage.removeItem('user');
+        alert('已退出登录');
+        location.reload();
+    }
+
+    function showLoginModal() {
+        // 跳转到登录页面或显示登录弹窗
+        window.location.href = '../index.html#login';
+    }
+
+    function showProfilePage() {
+        window.location.href = 'profile.html';
+    }
+
+    function showMyPets() {
+        window.location.href = 'my_pets.html';
+    }
+
+    function showDonations() {
+        alert('捐赠记录功能开发中...');
+    }
+</script>
+
+    <!-- 1. 宠物领养模块 -->
+    <section id="adopt" class="section-container pt-10">
+        <div class="container-fluid">
+            <div class="section-header section-title" data-aos="fade-up">
+                <h2>待领养宠物</h2>
+                <p>目前有56只可爱的毛孩子等待新家，AI智能匹配帮您找到最合适的伙伴</p>
+            </div>
+
+            <!-- 筛选面板 -->
+            <div class="filter-panel" data-aos="zoom-in">
+                <div class="filter-title" style="display: flex; justify-content: space-between; align-items: center;">
+                    <span><i class="fas fa-magic"></i> AI智能筛选</span>
+                    <button class="filter-btn btn-primary-custom" onclick="showAddPetModal()" style="margin: 0;">
+                        <i class="fas fa-plus"></i> 添加宠物
+                    </button>
+                </div>
+                <div class="filter-grid">
+                    <div class="form-group">
+                        <label><i class="fas fa-paw"></i> 宠物类型</label>
+                        <select class="form-control" id="petType">
+                            <option value="">全部类型</option>
+                            <option value="猫">猫咪</option>
+                            <option value="狗">狗狗</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label><i class="fas fa-dog"></i> 品种</label>
+                        <select class="form-control" id="petBreed">
+                            <option value="">全部品种</option>
+                            <option value="橘猫">橘猫</option>
+                            <option value="泰迪">泰迪</option>
+                            <option value="蓝猫">蓝猫</option>
+                            <option value="金毛">金毛</option>
+                            <option value="美短">美短</option>
+                            <option value="哈士奇">哈士奇</option>
+                            <option value="布偶">布偶</option>
+                            <option value="萨摩耶">萨摩耶</option>
+                            <option value="柯基">柯基</option>
+                            <option value="柴犬">柴犬</option>
+                            <option value="英短">英短</option>
+                            <option value="加菲猫">加菲猫</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label><i class="fas fa-calendar-alt"></i> 年龄</label>
+                        <select class="form-control" id="petAge">
+                            <option value="">全部年龄</option>
+                            <option value="幼年">幼年(&lt;1岁)</option>
+                            <option value="青年">青年(1-3岁)</option>
+                            <option value="成年">成年(3-8岁)</option>
+                            <option value="老年">老年(&gt;8岁)</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label><i class="fas fa-venus-mars"></i> 性别</label>
+                        <select class="form-control" id="petGender">
+                            <option value="">全部性别</option>
+                            <option value="公">公</option>
+                            <option value="母">母</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label><i class="fas fa-weight-hanging"></i> 体型</label>
+                        <select class="form-control" id="petSize">
+                            <option value="">全部体型</option>
+                            <option value="小型">小型</option>
+                            <option value="中型">中型</option>
+                            <option value="大型">大型</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label><i class="fas fa-heartbeat"></i> 健康状况</label>
+                        <select class="form-control" id="petHealth">
+                            <option value="">全部状况</option>
+                            <option value="健康">健康</option>
+                            <option value="治疗中">治疗中</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label><i class="fas fa-smile"></i> 性格</label>
+                        <select class="form-control" id="petCharacter">
+                            <option value="">全部性格</option>
+                            <option value="温顺">温顺</option>
+                            <option value="活泼">活泼</option>
+                            <option value="粘人">粘人</option>
+                            <option value="独立">独立</option>
+                            <option value="安静">安静</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label><i class="fas fa-star"></i> 特殊技能</label>
+                        <select class="form-control" id="petSkill">
+                            <option value="">全部技能</option>
+                            <option value="会握手">会握手</option>
+                            <option value="会用猫砂">会用猫砂</option>
+                            <option value="不拆家">不拆家</option>
+                            <option value="护主">护主</option>
+                            <option value="会坐下">会坐下</option>
+                            <option value="会捡球">会捡球</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="filter-actions">
+                    <button class="filter-btn btn-primary-custom" id="applyFilter">
+                        <i class="fas fa-search"></i> 开始筛选
+                    </button>
+                    <button class="filter-btn btn-secondary-custom" id="aiRecommend">
+                        <i class="fas fa-robot"></i> AI智能推荐
+                    </button>
+                    <button class="filter-btn btn-secondary-custom" id="resetFilter">
+                        <i class="fas fa-undo-alt"></i> 重置筛选
+                    </button>
+                </div>
+            </div>
+
+            <!-- 宠物列表容器 -->
+            <div id="petContainer">
+                <div class="pet-grid" id="petGrid"></div>
+                <div class="pagination" id="pagination"></div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 新增：走失流浪动物登记入口 -->
+   <section id="lost-register" class="py-10 bg-secondary/50">
+        <div class="max-w-4xl mx-auto px-4 text-center">
+            <div class="bg-white rounded-2xl shadow-md p-8">
+                <h2 class="text-2xl font-bold text-primary mb-4 flex items-center justify-center gap-2">
+                    <i class="fa fa-search text-primary"></i>
+                    走失流浪动物登记
+                </h2>
+                <p class="text-text mb-6 leading-relaxed">
+                    如果您发现了走失或流浪的小动物，或者您的宠物不慎走失，请点击下方按钮登记信息。
+                    我们会帮助扩散信息，让毛孩子早日回家 / 得到救助。
+                </p>
+                <a href="lost.html" class="inline-block bg-primary text-white text-lg font-bold px-8 py-3 rounded-xl hover:bg-[#704A22] transition-all duration-300 shadow-md hover:shadow-lg">
+                    <i class="fa fa-pencil-square-o mr-2"></i>
+                    立即登记走失/流浪动物
+                </a>
+            </div>
+        </div>
+    </section>
+
+
+    <!-- 宠物详情弹窗 -->
+    <div id="pet-detail-modal" class="fixed inset-0 z-50 flex items-center justify-center bg-black/70 hidden">
+        <div class="bg-white rounded-xl w-full max-w-2xl max-h-[90vh] overflow-y-auto p-6 relative">
+            <button id="close-detail-modal" class="absolute top-4 right-4 w-8 h-8 rounded-full bg-gray-200 flex items-center justify-center text-gray-700 hover:bg-primary hover:text-white transition">
+                <i class="fa fa-times"></i>
+            </button>
+            <div class="text-center mb-4">
+                <h3 class="text-2xl font-bold text-primary">宠物详情</h3>
+            </div>
+            <div class="text-center">
+                <img src="" alt="宠物照片" class="rounded-lg max-h-64 object-cover mx-auto mb-4">
+                <p class="text-lg font-semibold text-primary mb-2">名字：<span id="detail-name"></span></p>
+                <p class="mb-1">走失地点：<span id="detail-location"></span></p>
+                <p class="mb-1">走失时间：<span id="detail-time"></span></p>
+                <p class="mb-1">特征描述：<span id="detail-feature"></span></p>
+                <p class="mb-4">走失情况：<span id="detail-info"></span></p>
+                <button id="contact-owner-detail-btn" class="bg-primary text-white px-6 py-2 rounded-lg font-medium hover:bg-primary/90 transition">
+                    <i class="fa fa-phone mr-1"></i> 联系主人
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 3. 爱心捐赠模块 -->
+    <section id="donate" class="py-20 bg-white">
+        <div class="max-w-6xl mx-auto px-4">
+            <div class="text-center mb-10">
+                <h1 class="text-3xl font-bold text-primary relative inline-block">
+                    爱心捐赠
+                    <span class="absolute bottom-0 left-1/2 -translate-x-1/2 w-1/2 h-1 bg-accent"></span>
+                </h1>
+                <p class="mt-3 text-text">您的每一份爱心，都能为流浪动物带来温暖和希望</p>
+            </div>
+
+            <div class="bg-white rounded-2xl shadow-sm border border-[#F5F0EB] p-8 mb-12">
+                <h2 class="text-2xl font-bold text-primary text-center mb-6">我要捐款</h2>
+                <p class="text-text text-center mb-8">所有捐款将用于流浪动物的食物、医疗、救助等费用，收支明细定期公示</p>
+
+                <!-- 金额选择 -->
+                <div class="flex flex-wrap gap-4 justify-center mb-8">
+                    <button class="donation-amount-btn active" data-amount="50">
+                        <div class="text-xl font-bold">¥50</div>
+                        <div class="text-sm text-primary">一顿饱饭</div>
+                    </button>
+                    <button class="donation-amount-btn" data-amount="100">
+                        <div class="text-xl font-bold">¥100</div>
+                        <div class="text-sm text-primary">一周口粮</div>
+                    </button>
+                    <button class="donation-amount-btn" data-amount="200">
+                        <div class="text-xl font-bold">¥200</div>
+                        <div class="text-sm text-primary">疫苗接种</div>
+                    </button>
+                    <button class="donation-amount-btn" data-amount="500">
+                        <div class="text-xl font-bold">¥500</div>
+                        <div class="text-sm text-primary">医疗救助</div>
+                    </button>
+                    <button class="donation-amount-btn" data-amount="1000">
+                        <div class="text-xl font-bold">¥1000</div>
+                        <div class="text-sm text-primary">绝育手术</div>
+                    </button>
+                    <button class="donation-amount-btn" data-amount="custom" id="customAmountBtn">
+                        <div class="text-xl font-bold">自定义</div>
+                        <div class="text-sm text-primary">爱心无大小</div>
+                    </button>
+                </div>
+
+                <!-- 自定义金额输入框 -->
+            <div id="customInputWrapper" class="hidden mb-8 flex justify-center">
+                <input 
+                    type="number" 
+                    id="customAmountInput" 
+                    placeholder="请输入您要捐赠的金额（元）" 
+                    class="w-full max-w-md border border-gray-300 rounded-lg px-4 py-3 text-center text-lg focus:outline-none focus:ring-2 focus:ring-primary"
+                >
+            </div>
+
+            <!-- 用途选择 -->
+            <div class="flex flex-wrap gap-3 mb-8 justify-center">
+                <button class="purpose-tag active">全部用途</button>
+                <button class="purpose-tag">食物采购</button>
+                <button class="purpose-tag">医疗救助</button>
+                <button class="purpose-tag">绝育手术</button>
+                <button class="purpose-tag">场地建设</button>
+            </div>
+
+            <!-- 支付方式 -->
+            <div class="flex flex-wrap gap-4 mb-8 justify-center">
+                <button class="pay-method-btn active" data-pay="wechat">
+                    <i class="fa fa-weixin text-xl"></i>
+                    微信支付
+                </button>
+                <button class="pay-method-btn" data-pay="alipay">
+                    <i class="fa fa-credit-card text-xl"></i>
+                    支付宝
+                </button>
+                <button class="pay-method-btn" data-pay="bank">
+                    <i class="fa fa-university text-xl"></i>
+                    银行卡转账
+                </button>
+            </div>
+
+            <!-- 支付内容展示 -->
+            <div class="mt-8 min-h-[250px] flex items-center justify-center">
+                <div id="wechatContent" class="pay-content text-center">
+                    <p class="text-text mb-4">请使用微信扫描下方二维码完成支付</p>
+                    <img src="../img/wechat.JPG" alt="微信收款码" class="rounded-xl shadow-sm mx-auto max-w-[220px]">
+                    <p class="text-sm text-text mt-3">当前捐赠金额：¥<span id="displayAmount">50</span></p>
+                </div>
+                <div id="alipayContent" class="pay-content text-center hidden">
+                    <p class="text-text mb-4">请使用支付宝扫描下方二维码完成支付</p>
+                    <img src="../img/zhifubao.JPG" alt="支付宝收款码" class="rounded-xl shadow-sm mx-auto max-w-[220px]">
+                    <p class="text-sm text-text mt-3">当前捐赠金额：¥<span id="displayAmountAlipay">50</span></p>
+                </div>
+                <div id="bankContent" class="pay-content w-full max-w-lg hidden">
+                    <div class="bg-secondary p-5 rounded-xl border border-[#F3E9D8]">
+                        <h3 class="text-primary font-bold text-lg mb-4 text-center">银行卡转账信息</h3>
+                        <p class="text-text mb-2"><span class="font-semibold">开户名：</span>希望Paws流浪动物救助中心</p>
+                        <p class="text-text mb-2"><span class="font-semibold">开户行：</span>中国工商银行XX支行</p>
+                        <p class="text-text mb-2"><span class="font-semibold">账  号：</span>6222 0212 3456 7890 123</p>
+                        <p class="text-text"><span class="font-semibold">备  注：</span>流浪动物救助</p>
+                    </div>
+                    <p class="text-sm text-text mt-4 text-center">转账后请联系客服确认到账</p>
+                </div>
+            </div>
+
+            <!-- 确认按钮（修改为：只展示支付信息，不提示成功） -->
+            <div class="flex flex-col sm:flex-row gap-3 justify-center mt-8">
+                <button id="confirmDonateBtn" class="bg-primary text-white px-8 py-3 rounded-xl font-bold hover:bg-[#704A22] transition-all duration-300 flex items-center gap-2">
+                    <i class="fa fa-qrcode"></i>
+                    确认捐款信息
+                </button>
+                <button id="successDonateBtn" class="bg-green-600 text-white px-8 py-3 rounded-xl font-bold hover:bg-green-700 transition-all duration-300 flex items-center gap-2">
+                    <i class="fa fa-check"></i>
+                    已完成支付
+                </button>
+            </div>
+        </div>
+
+            <!-- 其他爱心助力方式 -->
+            <div class="text-center mb-12" id="love-support">
+                <h2 class="text-3xl font-bold text-primary mb-8 relative inline-block">
+                    其他爱心助力方式
+                    <span class="absolute bottom-0 left-1/2 -translate-x-1/2 w-1/2 h-1 bg-accent"></span>
+                </h2>
+                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+                    <!-- 寄养家庭 -->
+                    <div class="bg-white rounded-xl shadow-md p-6">
+                        <div class="icon-circle mb-4">
+                            <i class="fa fa-home"></i>
+                        </div>
+                        <h3 class="text-xl font-bold text-primary mb-3">寄养家庭</h3>
+                        <p class="text-text text-sm mb-5">成为临时寄养家庭，为等待领养的动物提供温暖的临时住所</p>
+                        <button onclick="openModal('fosterModal')" class="bg-primary text-white px-6 py-2 rounded-lg font-medium hover:bg-[#704A22] transition-all">
+                            申请成为寄养家庭
+                        </button>
+                    </div>
+                    <!-- 志愿者招募 -->
+                    <div class="bg-white rounded-xl shadow-md p-6">
+                        <div class="icon-circle mb-4">
+                            <i class="fa fa-hand-paper-o"></i>
+                        </div>
+                        <h3 class="text-xl font-bold text-primary mb-3">志愿者招募</h3>
+                        <p class="text-text text-sm mb-5">加入我们的志愿者团队，参与救助、喂养、领养推广等工作</p>
+                        <a href="volunteer.html?from=main#love-support" class="bg-primary text-white px-6 py-2 rounded-lg font-medium hover:bg-[#704A22] transition-all inline-block">
+                            我要报名志愿者
+                        </a>
+                    </div>
+                    <!-- 物资捐赠 -->
+                    <div class="bg-white rounded-xl shadow-md p-6">
+                        <div class="icon-circle mb-4">
+                            <i class="fa fa-shopping-cart"></i>
+                        </div>
+                        <h3 class="text-xl font-bold text-primary mb-3">物资捐赠</h3>
+                        <p class="text-text text-sm mb-5">捐赠猫粮、狗粮、生活用品等物资，直接帮助流浪动物</p>
+                        <button onclick="openModal('materialModal')" class="bg-primary text-white px-6 py-2 rounded-lg font-medium hover:bg-[#704A22] transition-all">
+                            查看物资需求
+                        </button>
+                    </div>
+                    <!-- 公益宣传 -->
+                    <div class="bg-white rounded-xl shadow-md p-6">
+                        <div class="icon-circle mb-4">
+                            <i class="fa fa-share-alt"></i>
+                        </div>
+                        <h3 class="text-xl font-bold text-primary mb-3">公益宣传</h3>
+                        <p class="text-text text-sm mb-5">分享领养信息，让更多人了解流浪动物救助，帮助它们找到新家</p>
+                        <button onclick="openModal('shareModal')" class="bg-primary text-white px-6 py-2 rounded-lg font-medium hover:bg-[#704A22] transition-all">
+                            分享到朋友圈
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 寄养家庭申请弹窗 -->
+    <div id="fosterModal" class="fixed inset-0 bg-black/50 z-50 hidden flex items-center justify-center p-4">
+        <div class="bg-white rounded-2xl max-w-lg w-full max-h-[90vh] overflow-y-auto">
+            <div class="p-6">
+                <div class="flex justify-between items-center mb-6">
+                    <h3 class="text-2xl font-bold text-primary">申请成为寄养家庭</h3>
+                    <button onclick="closeModal('fosterModal')" class="text-gray-400 hover:text-gray-600 text-2xl">&times;</button>
+                </div>
+                <div class="space-y-4">
+                    <div class="bg-yellow-50 p-4 rounded-lg">
+                        <h4 class="font-bold text-primary mb-2">🐾 寄养家庭要求</h4>
+                        <ul class="text-sm text-gray-600 space-y-1">
+                            <li>• 有稳定的居住环境，允许养宠物</li>
+                            <li>• 有足够的时间和精力照顾动物</li>
+                            <li>• 家庭成员同意并支持寄养</li>
+                            <li>• 有养宠经验者优先</li>
+                        </ul>
+                    </div>
+                    <form id="fosterForm" class="space-y-4">
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-1">姓名 *</label>
+                            <input type="text" name="name" required class="w-full border border-gray-300 rounded-lg px-4 py-2 focus:outline-none focus:border-primary">
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-1">联系电话 *</label>
+                            <input type="tel" name="phone" required class="w-full border border-gray-300 rounded-lg px-4 py-2 focus:outline-none focus:border-primary">
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-1">居住地址 *</label>
+                            <input type="text" name="address" required class="w-full border border-gray-300 rounded-lg px-4 py-2 focus:outline-none focus:border-primary">
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-1">可寄养动物类型</label>
+                            <div class="flex gap-4">
+                                <label class="flex items-center"><input type="checkbox" name="animal_type" value="cat" class="mr-2"> 猫咪</label>
+                                <label class="flex items-center"><input type="checkbox" name="animal_type" value="dog" class="mr-2"> 狗狗</label>
+                                <label class="flex items-center"><input type="checkbox" name="animal_type" value="other" class="mr-2"> 其他</label>
+                            </div>
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-1">养宠经验</label>
+                            <textarea name="experience" rows="3" class="w-full border border-gray-300 rounded-lg px-4 py-2 focus:outline-none focus:border-primary" placeholder="请简述您的养宠经验..."></textarea>
+                        </div>
+                        <button type="submit" class="w-full bg-primary text-white py-3 rounded-lg font-medium hover:bg-[#704A22] transition-all">提交申请</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 志愿者报名弹窗 -->
+    <div id="volunteerModal" class="fixed inset-0 bg-black/50 z-50 hidden flex items-center justify-center p-4">
+        <div class="bg-white rounded-2xl max-w-lg w-full max-h-[90vh] overflow-y-auto">
+            <div class="p-6">
+                <div class="flex justify-between items-center mb-6">
+                    <h3 class="text-2xl font-bold text-primary">志愿者报名</h3>
+                    <button onclick="closeModal('volunteerModal')" class="text-gray-400 hover:text-gray-600 text-2xl">&times;</button>
+                </div>
+                <div class="space-y-4">
+                    <div class="bg-blue-50 p-4 rounded-lg">
+                        <h4 class="font-bold text-primary mb-2">🤝 志愿者服务内容</h4>
+                        <ul class="text-sm text-gray-600 space-y-1">
+                            <li>• 救助站日常清洁、喂食、陪护</li>
+                            <li>• 线下领养活动的组织与执行</li>
+                            <li>• 物资整理与捐赠接收</li>
+                            <li>• TNR（抓捕-绝育-放归）工作协助</li>
+                        </ul>
+                    </div>
+                    <form id="volunteerForm" class="space-y-4">
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-1">姓名 *</label>
+                            <input type="text" name="name" required class="w-full border border-gray-300 rounded-lg px-4 py-2 focus:outline-none focus:border-primary">
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-1">联系电话 *</label>
+                            <input type="tel" name="phone" required class="w-full border border-gray-300 rounded-lg px-4 py-2 focus:outline-none focus:border-primary">
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-1">年龄</label>
+                            <select name="age" class="w-full border border-gray-300 rounded-lg px-4 py-2 focus:outline-none focus:border-primary">
+                                <option value="18-25">18-25岁</option>
+                                <option value="26-35">26-35岁</option>
+                                <option value="36-50">36-50岁</option>
+                                <option value="50+">50岁以上</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-1">可服务时间</label>
+                            <div class="flex flex-wrap gap-2">
+                                <label class="flex items-center"><input type="checkbox" name="time" value="weekday" class="mr-1"> 工作日</label>
+                                <label class="flex items-center"><input type="checkbox" name="time" value="weekend" class="mr-1"> 周末</label>
+                                <label class="flex items-center"><input type="checkbox" name="time" value="holiday" class="mr-1"> 节假日</label>
+                            </div>
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-1">个人特长/经验</label>
+                            <textarea name="skills" rows="3" class="w-full border border-gray-300 rounded-lg px-4 py-2 focus:outline-none focus:border-primary" placeholder="如：摄影、文案、兽医经验等..."></textarea>
+                        </div>
+                        <button type="submit" class="w-full bg-primary text-white py-3 rounded-lg font-medium hover:bg-[#704A22] transition-all">提交报名</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 物资需求弹窗 -->
+    <div id="materialModal" class="fixed inset-0 bg-black/50 z-50 hidden flex items-center justify-center p-4">
+        <div class="bg-white rounded-2xl max-w-2xl w-full max-h-[90vh] overflow-y-auto">
+            <div class="p-6">
+                <div class="flex justify-between items-center mb-6">
+                    <h3 class="text-2xl font-bold text-primary">物资捐赠需求</h3>
+                    <button onclick="closeModal('materialModal')" class="text-gray-400 hover:text-gray-600 text-2xl">&times;</button>
+                </div>
+                <div class="space-y-6">
+                    <div class="bg-green-50 p-4 rounded-lg">
+                        <p class="text-sm text-gray-600">您的物资捐赠将直接用于救助站的日常运营，帮助流浪动物获得更好的生活条件。</p>
+                    </div>
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        <div class="border border-gray-200 rounded-lg p-4">
+                            <h4 class="font-bold text-primary mb-3">🐱 猫咪用品</h4>
+                            <ul class="text-sm text-gray-600 space-y-1">
+                                <li>• 猫粮（幼猫/成猫）</li>
+                                <li>• 猫砂、猫砂盆</li>
+                                <li>• 猫窝、猫爬架</li>
+                                <li>• 猫玩具、猫抓板</li>
+                                <li>• 猫用药品（驱虫药等）</li>
+                            </ul>
+                        </div>
+                        <div class="border border-gray-200 rounded-lg p-4">
+                            <h4 class="font-bold text-primary mb-3">🐕 狗狗用品</h4>
+                            <ul class="text-sm text-gray-600 space-y-1">
+                                <li>• 狗粮（幼犬/成犬）</li>
+                                <li>• 狗窝、垫子</li>
+                                <li>• 牵引绳、项圈</li>
+                                <li>• 狗玩具、磨牙棒</li>
+                                <li>• 狗用药品（驱虫药等）</li>
+                            </ul>
+                        </div>
+                        <div class="border border-gray-200 rounded-lg p-4">
+                            <h4 class="font-bold text-primary mb-3">🏥 医疗用品</h4>
+                            <ul class="text-sm text-gray-600 space-y-1">
+                                <li>• 消毒液、酒精</li>
+                                <li>• 纱布、绷带</li>
+                                <li>• 宠物专用药品</li>
+                                <li>• 注射器、体温计</li>
+                            </ul>
+                        </div>
+                        <div class="border border-gray-200 rounded-lg p-4">
+                            <h4 class="font-bold text-primary mb-3">🧹 清洁用品</h4>
+                            <ul class="text-sm text-gray-600 space-y-1">
+                                <li>• 消毒液、清洁剂</li>
+                                <li>• 拖把、扫帚</li>
+                                <li>• 垃圾袋</li>
+                                <li>• 纸巾、湿巾</li>
+                            </ul>
+                        </div>
+                    </div>
+                    <div class="bg-gray-50 p-4 rounded-lg">
+                        <h4 class="font-bold text-primary mb-2">📦 捐赠方式</h4>
+                        <p class="text-sm text-gray-600">请将物资邮寄或送至我们的救助站：</p>
+                        <p class="text-sm text-gray-800 mt-2"><strong>地址：</strong>江苏省淮安市清江浦区希望 paws 流浪动物救助基地</p>
+                        <p class="text-sm text-gray-800"><strong>联系电话：</strong>15161779596</p>
+                        <p class="text-sm text-gray-800"><strong>收件人：</strong>物资捐赠部</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 分享弹窗 -->
+    <div id="shareModal" class="fixed inset-0 bg-black/50 z-50 hidden flex items-center justify-center p-4">
+        <div class="bg-white rounded-2xl max-w-md w-full">
+            <div class="p-6">
+                <div class="flex justify-between items-center mb-6">
+                    <h3 class="text-2xl font-bold text-primary">分享公益</h3>
+                    <button onclick="closeModal('shareModal')" class="text-gray-400 hover:text-gray-600 text-2xl">&times;</button>
+                </div>
+                <div class="text-center space-y-6">
+                    <div class="bg-pink-50 p-4 rounded-lg">
+                        <p class="text-sm text-gray-600">您的每一次分享，都可能帮助一只流浪动物找到温暖的家！</p>
+                    </div>
+                    <div class="flex justify-center gap-6">
+                        <button onclick="copyLink()" class="flex flex-col items-center gap-2 group">
+                            <div class="w-14 h-14 bg-gray-500 rounded-full flex items-center justify-center text-white text-2xl group-hover:scale-110 transition-transform">
+                                <i class="fa fa-link"></i>
+                            </div>
+                            <span class="text-sm text-gray-600">复制链接</span>
+                        </button>
+                    </div>
+                    <div class="border-t pt-4">
+                        <p class="text-xs text-gray-400">分享语：我在暖心宠物领养中心发现了很多可爱的毛孩子，它们都在等待一个温暖的家，快来看看吧！</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <style>
+        /* 极简页脚样式 */
+        .simple-footer {
+            background: #faf8f5;
+            text-align: center;
+            padding: 20px 0;
+            margin-top: 0;
+            font-size: 0.9rem;
+            color: #666;
+            border-top: 1px solid #f2c29b;
+        }
+
+        .simple-footer a {
+            color: #8B5A2B;
+            text-decoration: none;
+            margin: 0 6px;
+        }
+    </style>
+
+    <!-- 极简页脚 -->
+    <footer class="simple-footer">
+        <p>© 2026 希望 paws · 专注流浪动物保护</p>
+        <p>
+            <a href="./about.html">关于我们</a> |
+            <a href="javascript:void(0)" onclick="showContactModal()">联系我们</a> |
+            <a href="javascript:void(0)" onclick="showFinanceModalFooter()">财务公开</a>
+        </p>
+    </footer>
+
+    <!-- 联系我们弹窗 -->
+    <div id="contactModal" style="display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.5); z-index: 10000; justify-content: center; align-items: center;">
+        <div style="background: white; padding: 30px; border-radius: 20px; max-width: 500px; width: 90%; max-height: 80vh; overflow-y: auto; position: relative; box-shadow: 0 10px 40px rgba(0,0,0,0.3);">
+            <button onclick="closeContactModal()" style="position: absolute; top: 15px; right: 15px; background: none; border: none; font-size: 1.5rem; cursor: pointer; z-index: 10;">✕</button>
+            <h2 style="color: #2f5d62; margin-bottom: 20px; text-align: center;">📞 联系我们</h2>
+            <div style="background: #f9f6f2; padding: 20px; border-radius: 15px; margin-bottom: 20px;">
+                <h3 style="color: #8B5A2B; margin-bottom: 15px;">📍 联系方式</h3>
+                <div style="margin-bottom: 15px;">
+                    <p style="margin-bottom: 8px;"><strong>地址：</strong>江苏省淮安市清江浦区希望 paws 流浪动物救助基地</p>
+                    <p style="margin-bottom: 8px;"><strong>电话：</strong>15161779596（工作日 9:00-18:00）</p>
+                    <p style="margin-bottom: 8px;"><strong>邮箱：</strong>contact@hopepaws.org</p>
+                </div>
+            </div>
+            <div style="background: #fff8f0; padding: 20px; border-radius: 15px; margin-bottom: 20px;">
+                <h3 style="color: #8B5A2B; margin-bottom: 15px;">💬 留言咨询</h3>
+                <p style="color: #666; font-size: 0.9rem;">如果您发现流浪动物需要救助，或者想加入我们的公益行动，请通过以下方式联系我们，让我们一起为流浪动物创造更美好的未来。</p>
+            </div>
+            <div style="text-align: center;">
+                <button onclick="closeContactModal()" style="display: inline-block; background: #8B5A2B; color: white; padding: 10px 25px; border-radius: 25px; border: none; cursor: pointer; font-size: 1rem;">OK</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 财务公示弹窗 -->
+    <div id="financeModal" style="display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.5); z-index: 10000; justify-content: center; align-items: center;">
+        <div style="background: white; padding: 30px; border-radius: 20px; max-width: 500px; width: 90%; max-height: 80vh; overflow-y: auto; position: relative; box-shadow: 0 10px 40px rgba(0,0,0,0.3);">
+            <button onclick="closeFinanceModal()" style="position: absolute; top: 15px; right: 15px; background: none; border: none; font-size: 1.5rem; cursor: pointer; z-index: 10;">✕</button>
+            <h2 style="color: #2f5d62; margin-bottom: 20px; text-align: center;">📊 财务公示</h2>
+            <div style="background: #f9f6f2; padding: 20px; border-radius: 15px; margin-bottom: 20px;">
+                <h3 style="color: #8B5A2B; margin-bottom: 15px;">2025年12月收支</h3>
+                <div style="display: flex; justify-content: space-between; margin-bottom: 10px; padding: 8px 0; border-bottom: 1px dashed #ddd;">
+                    <span>💰 捐款收入</span>
+                    <span style="color: #28a745; font-weight: bold;">+38,260元</span>
+                </div>
+                <div style="display: flex; justify-content: space-between; margin-bottom: 10px; padding: 8px 0; border-bottom: 1px dashed #ddd;">
+                    <span>🏥 医疗支出</span>
+                    <span style="color: #dc3545;">-18,200元</span>
+                </div>
+                <div style="display: flex; justify-content: space-between; margin-bottom: 10px; padding: 8px 0; border-bottom: 1px dashed #ddd;">
+                    <span>🍖 粮食支出</span>
+                    <span style="color: #dc3545;">-12,500元</span>
+                </div>
+                <div style="display: flex; justify-content: space-between; margin-bottom: 10px; padding: 8px 0; border-bottom: 1px dashed #ddd;">
+                    <span>📦 其他支出</span>
+                    <span style="color: #dc3545;">-5,270元</span>
+                </div>
+                <div style="display: flex; justify-content: space-between; padding: 12px 0; margin-top: 10px; border-top: 2px solid #8B5A2B; font-weight: bold;">
+                    <span>💵 本月结余</span>
+                    <span style="color: #28a745;">2,290元</span>
+                </div>
+            </div>
+            <p style="color: #666; font-size: 0.9rem; text-align: center; margin-bottom: 20px;">结余将滚入下月，用于救助站日常运营</p>
+            <div style="text-align: center;">
+                <button onclick="closeFinanceModal()" style="display: inline-block; background: #8B5A2B; color: white; padding: 10px 25px; border-radius: 25px; border: none; cursor: pointer; font-size: 1rem;">OK</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // ==================== 宠物领养模块脚本 ====================
+        // 固定的宠物数据（56只）
+        function generatePetData() {
+            const pets = [
+                // 第1页
+                { id: 1, type: '猫', breed: '橘猫', age: '幼年', gender: '公', size: '小型', health: '健康', character: '温顺', skill: '会用猫砂', name: '大黄', description: '性格温顺粘人，喜欢蹭人要吃的，不挑食，会用猫砂盆，适合新手饲养。已驱虫疫苗，健康状况良好。', imageId: 1069, detailedInfo: '<strong>救助经历：</strong>2024年3月在小区楼下被发现，当时只有2个月大，瘦弱不堪，现已健康成长。<br><br><strong>饲养建议：</strong>建议准备猫爬架、猫抓板，定期梳毛，喂食优质猫粮，保持猫砂盆清洁。<br><br><strong>适应情况：</strong>完全适应家庭生活，能与其他宠物和平相处，适合有小孩的家庭。' },
+                { id: 2, type: '狗', breed: '金毛', age: '青年', gender: '公', size: '大型', health: '健康', character: '温顺', skill: '会握手', name: '旺财', description: '性格温顺，对人友好，适合有孩子的家庭。需要每天遛弯，已完成基础训练。', imageId: 1026, detailedInfo: '<strong>救助经历：</strong>2024年2月救助的流浪犬，性格温顺，已训练定点如厕，会简单指令。<br><br><strong>饲养建议：</strong>每天需要遛弯至少1小时，定期洗澡梳毛，喂食狗粮，需要足够的陪伴时间。<br><br><strong>适应情况：</strong>完全适应家庭生活，能与其他宠物和平相处，适合有小孩的家庭。' },
+                { id: 3, type: '猫', breed: '蓝猫', age: '成年', gender: '母', size: '中型', health: '健康', character: '独立', skill: '不拆家', name: '蓝宝', description: '英短蓝猫，性格安静独立，不吵闹，适合上班族饲养。会自己玩耍，不需要太多陪伴，已驱虫疫苗。', imageId: 1080, detailedInfo: '<strong>救助经历：</strong>原主人因搬家无法继续饲养，2024年5月送至领养中心，已适应新环境。<br><br><strong>饲养建议：</strong>建议准备猫爬架、猫抓板，定期梳毛，喂食优质猫粮，保持猫砂盆清洁。<br><br><strong>适应情况：</strong>完全适应家庭生活，能与其他宠物和平相处，适合有小孩的家庭。' },
+                { id: 4, type: '狗', breed: '泰迪', age: '幼年', gender: '母', size: '小型', health: '治疗中', character: '活泼', skill: '会坐下', name: '豆豆', description: '棕色泰迪，性格活泼，不掉毛，适合公寓饲养。聪明伶俐，可训练性强，已驱虫疫苗。', imageId: 1024, detailedInfo: '<strong>救助经历：</strong>2024年1月被遗弃在宠物店门口，性格亲人，已完成所有疫苗和驱虫。<br><br><strong>饲养建议：</strong>每天需要遛弯至少1小时，定期洗澡梳毛，喂食狗粮，需要足够的陪伴时间。<br><br><strong>适应情况：</strong>正在接受轻微皮肤病治疗，恢复良好，需要主人有耐心照顾。' },
+                { id: 5, type: '猫', breed: '美短', age: '青年', gender: '公', size: '中型', health: '健康', character: '活泼', skill: '会用猫砂', name: '虎子', description: '美短虎斑，性格活泼好动，喜欢玩逗猫棒，好奇心强。会用猫砂盆，已驱虫，适合有耐心的主人。', imageId: 1081, detailedInfo: '<strong>救助经历：</strong>这只美短性格活泼，是我们在2024年救助的流浪宠物，现已完全康复，等待有爱主人。<br><br><strong>饲养建议：</strong>建议准备猫爬架、猫抓板，定期梳毛，喂食优质猫粮，保持猫砂盆清洁。<br><br><strong>适应情况：</strong>完全适应家庭生活，能与其他宠物和平相处，适合有小孩的家庭。' },
+                { id: 6, type: '狗', breed: '哈士奇', age: '成年', gender: '公', size: '大型', health: '健康', character: '活泼', skill: '会捡球', name: '哈哈', description: '性格活泼，精力充沛，需要有经验的主人和足够的活动空间。已完成基础训练。', imageId: 1035, detailedInfo: '<strong>救助经历：</strong>这只哈士奇性格活泼，是我们在2024年救助的流浪宠物，现已完全康复，等待有爱主人。<br><br><strong>饲养建议：</strong>每天需要遛弯至少1小时，定期洗澡梳毛，喂食狗粮，需要足够的陪伴时间。<br><br><strong>适应情况：</strong>完全适应家庭生活，能与其他宠物和平相处，适合有小孩的家庭。' },
+                { id: 7, type: '猫', breed: '布偶', age: '幼年', gender: '母', size: '中型', health: '健康', character: '粘人', skill: '不拆家', name: '小雪', description: '布偶猫，性格温顺粘人，叫声轻柔。毛发柔顺，需要定期梳理，已完成疫苗接种。', imageId: 1082, detailedInfo: '<strong>救助经历：</strong>这只布偶性格粘人，是我们在2024年救助的流浪宠物，现已完全康复，等待有爱主人。<br><br><strong>饲养建议：</strong>建议准备猫爬架、猫抓板，定期梳毛，喂食优质猫粮，保持猫砂盆清洁。<br><br><strong>适应情况：</strong>完全适应家庭生活，能与其他宠物和平相处，适合有小孩的家庭。' },
+                { id: 8, type: '狗', breed: '萨摩耶', age: '青年', gender: '母', size: '大型', health: '健康', character: '温顺', skill: '护主', name: '雪儿', description: '白色萨摩耶，性格活泼开朗，笑容治愈。需要有足够活动空间的家庭，已驱虫疫苗。', imageId: 1072, detailedInfo: '<strong>救助经历：</strong>这只萨摩耶性格温顺，是我们在2024年救助的流浪宠物，现已完全康复，等待有爱主人。<br><br><strong>饲养建议：</strong>每天需要遛弯至少1小时，定期洗澡梳毛，喂食狗粮，需要足够的陪伴时间。<br><br><strong>适应情况：</strong>完全适应家庭生活，能与其他宠物和平相处，适合有小孩的家庭。' },
+                
+                // 第2页
+                { id: 9, type: '猫', breed: '英短', age: '成年', gender: '公', size: '中型', health: '健康', character: '安静', skill: '会用猫砂', name: '圆圆', description: '英短银渐层，性格安静稳重，不喜欢吵闹，适合喜欢安静环境的主人。', imageId: 1074, detailedInfo: '<strong>救助经历：</strong>2024年4月在公园被发现，当时身上有轻微外伤，现已完全康复。<br><br><strong>饲养建议：</strong>建议准备猫爬架、猫抓板，定期梳毛，喂食优质猫粮，保持猫砂盆清洁。<br><br><strong>适应情况：</strong>完全适应家庭生活，能与其他宠物和平相处，适合有小孩的家庭。' },
+                { id: 10, type: '狗', breed: '柯基', age: '幼年', gender: '母', size: '小型', health: '健康', character: '活泼', skill: '会坐下', name: '基仔', description: '短腿柯基，性格活泼可爱，走路一扭一扭非常萌，适合公寓饲养。', imageId: 1025, detailedInfo: '<strong>救助经历：</strong>2024年6月被主人遗弃在小区门口，性格亲人，已完成疫苗接种。<br><br><strong>饲养建议：</strong>每天需要遛弯至少1小时，定期洗澡梳毛，喂食狗粮，需要足够的陪伴时间。<br><br><strong>适应情况：</strong>完全适应家庭生活，能与其他宠物和平相处，适合有小孩的家庭。' },
+                { id: 11, type: '猫', breed: '加菲猫', age: '青年', gender: '公', size: '中型', health: '治疗中', character: '温顺', skill: '不拆家', name: '肥肥', description: '加菲猫，脸型圆润可爱，性格温顺懒散，喜欢被人抱着，需要定期清洁面部。', imageId: 1079, detailedInfo: '<strong>救助经历：</strong>原主人因工作调动无法继续饲养，2024年3月送至领养中心。<br><br><strong>饲养建议：</strong>建议准备猫爬架、猫抓板，定期梳毛，喂食优质猫粮，保持猫砂盆清洁。<br><br><strong>适应情况：</strong>正在接受轻微皮肤病治疗，恢复良好，需要主人有耐心照顾。' },
+                { id: 12, type: '狗', breed: '柴犬', age: '成年', gender: '公', size: '中型', health: '健康', character: '独立', skill: '护主', name: '柴总', description: '柴犬，性格独立倔强，有自己的想法，对主人忠诚，适合有经验的主人。', imageId: 1052, detailedInfo: '<strong>救助经历：</strong>2024年1月走失后被救助，性格独立，已适应新环境。<br><br><strong>饲养建议：</strong>每天需要遛弯至少1小时，定期洗澡梳毛，喂食狗粮，需要足够的陪伴时间。<br><br><strong>适应情况：</strong>完全适应家庭生活，能与其他宠物和平相处，适合有小孩的家庭。' },
+                { id: 13, type: '猫', breed: '狸花猫', age: '幼年', gender: '母', size: '小型', health: '健康', character: '活泼', skill: '会用猫砂', name: '花花', description: '狸花猫，中华田园猫，身体强壮好养活，性格活泼好动，捕鼠能力强。', imageId: 1068, detailedInfo: '<strong>救助经历：</strong>2024年5月在菜市场被发现，当时还是小猫，现已健康成长。<br><br><strong>饲养建议：</strong>建议准备猫爬架、猫抓板，定期梳毛，喂食优质猫粮，保持猫砂盆清洁。<br><br><strong>适应情况：</strong>完全适应家庭生活，能与其他宠物和平相处，适合有小孩的家庭。' },
+                { id: 14, type: '狗', breed: '拉布拉多', age: '青年', gender: '母', size: '大型', health: '健康', character: '温顺', skill: '会捡球', name: '拉拉', description: '拉布拉多，性格温顺友善，智商高易训练，适合作为家庭伴侣犬。', imageId: 1065, detailedInfo: '<strong>救助经历：</strong>2024年4月从非法繁殖场救出，性格温顺，已完成基础训练。<br><br><strong>饲养建议：</strong>每天需要遛弯至少1小时，定期洗澡梳毛，喂食狗粮，需要足够的陪伴时间。<br><br><strong>适应情况：</strong>完全适应家庭生活，能与其他宠物和平相处，适合有小孩的家庭。' },
+                { id: 15, type: '猫', breed: '暹罗猫', age: '成年', gender: '公', size: '小型', health: '健康', character: '粘人', skill: '不拆家', name: '小暹', description: '暹罗猫，性格粘人话痨，喜欢和人互动，对主人忠诚，被称为"猫中之狗"。', imageId: 1059, detailedInfo: '<strong>救助经历：</strong>原主人因过敏无法继续饲养，2024年2月送至领养中心。<br><br><strong>饲养建议：</strong>建议准备猫爬架、猫抓板，定期梳毛，喂食优质猫粮，保持猫砂盆清洁。<br><br><strong>适应情况：</strong>完全适应家庭生活，能与其他宠物和平相处，适合有小孩的家庭。' },
+                { id: 16, type: '狗', breed: '比熊', age: '幼年', gender: '母', size: '小型', health: '治疗中', character: '温顺', skill: '会握手', name: '白白', description: '比熊犬，毛发雪白蓬松像棉花糖，性格温顺可爱，需要定期美容。', imageId: 1058, detailedInfo: '<strong>救助经历：</strong>2024年6月被遗弃在宠物医院门口，性格亲人，正在接受治疗。<br><br><strong>饲养建议：</strong>每天需要遛弯至少1小时，定期洗澡梳毛，喂食狗粮，需要足够的陪伴时间。<br><br><strong>适应情况：</strong>正在接受轻微皮肤病治疗，恢复良好，需要主人有耐心照顾。' },
+
+                // 第3页
+                { id: 17, type: '猫', breed: '橘猫', age: '青年', gender: '母', size: '中型', health: '健康', character: '温顺', skill: '会用猫砂', name: '橘子', description: '橘猫妹妹，性格温顺乖巧，不像公橘猫那么贪吃，身材保持得很好。', imageId: 1069, detailedInfo: '<strong>救助经历：</strong>2024年4月在小区被发现，当时怀孕，现已绝育并恢复健康。<br><br><strong>饲养建议：</strong>建议准备猫爬架、猫抓板，定期梳毛，喂食优质猫粮，保持猫砂盆清洁。<br><br><strong>适应情况：</strong>完全适应家庭生活，能与其他宠物和平相处，适合有小孩的家庭。' },
+                { id: 18, type: '狗', breed: '金毛', age: '成年', gender: '母', size: '大型', health: '健康', character: '温顺', skill: '护主', name: '金金', description: '金毛妈妈，性格温柔体贴，对人特别友善，适合有老人和小孩的家庭。', imageId: 1026, detailedInfo: '<strong>救助经历：</strong>2024年3月从繁殖场救出，性格温顺，已完成绝育手术。<br><br><strong>饲养建议：</strong>每天需要遛弯至少1小时，定期洗澡梳毛，喂食狗粮，需要足够的陪伴时间。<br><br><strong>适应情况：</strong>完全适应家庭生活，能与其他宠物和平相处，适合有小孩的家庭。' },
+                { id: 19, type: '猫', breed: '蓝猫', age: '幼年', gender: '公', size: '小型', health: '健康', character: '活泼', skill: '不拆家', name: '蓝精灵', description: '蓝猫弟弟，活泼好动，喜欢追逐玩具，但也很粘人，会主动蹭人求抚摸。', imageId: 1080, detailedInfo: '<strong>救助经历：</strong>2024年5月被主人遗弃在楼道，当时只有3个月大，现已健康成长。<br><br><strong>饲养建议：</strong>建议准备猫爬架、猫抓板，定期梳毛，喂食优质猫粮，保持猫砂盆清洁。<br><br><strong>适应情况：</strong>完全适应家庭生活，能与其他宠物和平相处，适合有小孩的家庭。' },
+                { id: 20, type: '狗', breed: '泰迪', age: '成年', gender: '公', size: '小型', health: '健康', character: '粘人', skill: '会坐下', name: '迪迪', description: '灰色泰迪，性格特别粘人，喜欢被抱着，不喜欢独处，需要主人多陪伴。', imageId: 1024, detailedInfo: '<strong>救助经历：</strong>原主人因工作繁忙无法照顾，2024年4月送至领养中心。<br><br><strong>饲养建议：</strong>每天需要遛弯至少1小时，定期洗澡梳毛，喂食狗粮，需要足够的陪伴时间。<br><br><strong>适应情况：</strong>完全适应家庭生活，能与其他宠物和平相处，适合有小孩的家庭。' },
+                { id: 21, type: '猫', breed: '美短', age: '成年', gender: '母', size: '中型', health: '治疗中', character: '独立', skill: '会用猫砂', name: '小美', description: '美短妹妹，性格独立，不需要太多陪伴，但也会主动找人玩耍，很懂事。', imageId: 1081, detailedInfo: '<strong>救助经历：</strong>2024年2月在商场停车场被发现，当时身上有伤，现已基本康复。<br><br><strong>饲养建议：</strong>建议准备猫爬架、猫抓板，定期梳毛，喂食优质猫粮，保持猫砂盆清洁。<br><br><strong>适应情况：</strong>正在接受轻微皮肤病治疗，恢复良好，需要主人有耐心照顾。' },
+                { id: 22, type: '狗', breed: '哈士奇', age: '幼年', gender: '母', size: '中型', health: '健康', character: '活泼', skill: '会捡球', name: '奇奇', description: '哈士奇妹妹，虽然活泼但比公犬温顺一些，喜欢和人玩耍，颜值很高。', imageId: 1035, detailedInfo: '<strong>救助经历：</strong>2024年6月从狗贩子手中救出，性格活泼，已完成疫苗接种。<br><br><strong>饲养建议：</strong>每天需要遛弯至少1小时，定期洗澡梳毛，喂食狗粮，需要足够的陪伴时间。<br><br><strong>适应情况：</strong>完全适应家庭生活，能与其他宠物和平相处，适合有小孩的家庭。' },
+                { id: 23, type: '猫', breed: '布偶', age: '青年', gender: '公', size: '大型', health: '健康', character: '温顺', skill: '不拆家', name: '布布', description: '布偶弟弟，体型较大，毛发蓬松柔软，性格温顺得像布偶一样任人抱。', imageId: 1082, detailedInfo: '<strong>救助经历：</strong>原主人因出国留学无法带走，2024年1月送至领养中心。<br><br><strong>饲养建议：</strong>建议准备猫爬架、猫抓板，定期梳毛，喂食优质猫粮，保持猫砂盆清洁。<br><br><strong>适应情况：</strong>完全适应家庭生活，能与其他宠物和平相处，适合有小孩的家庭。' },
+                { id: 24, type: '狗', breed: '萨摩耶', age: '成年', gender: '公', size: '大型', health: '健康', character: '活泼', skill: '护主', name: '耶耶', description: '萨摩耶弟弟，笑容超级治愈，性格开朗，对人友善，是快乐源泉。', imageId: 1072, detailedInfo: '<strong>救助经历：</strong>2024年5月走失后被救助，性格活泼，已适应新环境。<br><br><strong>饲养建议：</strong>每天需要遛弯至少1小时，定期洗澡梳毛，喂食狗粮，需要足够的陪伴时间。<br><br><strong>适应情况：</strong>完全适应家庭生活，能与其他宠物和平相处，适合有小孩的家庭。' },
+
+                // 第4页
+                { id: 25, type: '猫', breed: '英短', age: '青年', gender: '母', size: '中型', health: '健康', character: '安静', skill: '会用猫砂', name: '银银', description: '英短银渐层妹妹，毛色漂亮，性格安静优雅，喜欢趴在窗边看风景。', imageId: 1074, detailedInfo: '<strong>救助经历：</strong>2024年3月从宠物店救出，当时营养不良，现已恢复健康。<br><br><strong>饲养建议：</strong>建议准备猫爬架、猫抓板，定期梳毛，喂食优质猫粮，保持猫砂盆清洁。<br><br><strong>适应情况：</strong>完全适应家庭生活，能与其他宠物和平相处，适合有小孩的家庭。' },
+                { id: 26, type: '狗', breed: '柯基', age: '成年', gender: '公', size: '小型', health: '治疗中', character: '活泼', skill: '会握手', name: '柯柯', description: '柯基弟弟，腿短但精力充沛，走路一扭一扭特别可爱，性格友好。', imageId: 1025, detailedInfo: '<strong>救助经历：</strong>2024年4月被主人遗弃在公园，当时患有皮肤病，正在治疗中。<br><br><strong>饲养建议：</strong>每天需要遛弯至少1小时，定期洗澡梳毛，喂食狗粮，需要足够的陪伴时间。<br><br><strong>适应情况：</strong>正在接受轻微皮肤病治疗，恢复良好，需要主人有耐心照顾。' },
+                { id: 27, type: '猫', breed: '加菲猫', age: '幼年', gender: '母', size: '小型', health: '健康', character: '粘人', skill: '不拆家', name: '菲菲', description: '加菲猫妹妹，脸圆圆的特别萌，性格粘人，喜欢被人抱着睡觉。', imageId: 1079, detailedInfo: '<strong>救助经历：</strong>2024年6月在宠物市场被发现，当时还是小猫，现已健康成长。<br><br><strong>饲养建议：</strong>建议准备猫爬架、猫抓板，定期梳毛，喂食优质猫粮，保持猫砂盆清洁。<br><br><strong>适应情况：</strong>完全适应家庭生活，能与其他宠物和平相处，适合有小孩的家庭。' },
+                { id: 28, type: '狗', breed: '柴犬', age: '青年', gender: '母', size: '中型', health: '健康', character: '独立', skill: '会坐下', name: '犬犬', description: '柴犬妹妹，性格比公犬温顺，但也有自己的主见，对主人很忠诚。', imageId: 1052, detailedInfo: '<strong>救助经历：</strong>原主人因搬家无法带走，2024年2月送至领养中心。<br><br><strong>饲养建议：</strong>每天需要遛弯至少1小时，定期洗澡梳毛，喂食狗粮，需要足够的陪伴时间。<br><br><strong>适应情况：</strong>完全适应家庭生活，能与其他宠物和平相处，适合有小孩的家庭。' },
+                { id: 29, type: '猫', breed: '狸花猫', age: '成年', gender: '公', size: '中型', health: '健康', character: '活泼', skill: '会用猫砂', name: '狸狸', description: '狸花猫弟弟，中华田园猫中的帅哥，身体强壮，性格活泼亲人。', imageId: 1068, detailedInfo: '<strong>救助经历：</strong>2024年1月在工地被发现，当时身上有轻微外伤，现已完全康复。<br><br><strong>饲养建议：</strong>建议准备猫爬架、猫抓板，定期梳毛，喂食优质猫粮，保持猫砂盆清洁。<br><br><strong>适应情况：</strong>完全适应家庭生活，能与其他宠物和平相处，适合有小孩的家庭。' },
+                { id: 30, type: '狗', breed: '拉布拉多', age: '幼年', gender: '公', size: '中型', health: '健康', character: '温顺', skill: '会捡球', name: '多多', description: '拉布拉多弟弟，从小就很懂事，性格温顺，学习能力强，易训练。', imageId: 1065, detailedInfo: '<strong>救助经历：</strong>2024年5月从非法狗场救出，当时只有2个月大，现已健康成长。<br><br><strong>饲养建议：</strong>每天需要遛弯至少1小时，定期洗澡梳毛，喂食狗粮，需要足够的陪伴时间。<br><br><strong>适应情况：</strong>完全适应家庭生活，能与其他宠物和平相处，适合有小孩的家庭。' },
+                { id: 31, type: '猫', breed: '暹罗猫', age: '青年', gender: '母', size: '小型', health: '健康', character: '粘人', skill: '不拆家', name: '罗罗', description: '暹罗猫妹妹，性格温柔粘人，叫声轻柔，喜欢跟着主人走来走去。', imageId: 1059, detailedInfo: '<strong>救助经历：</strong>2024年4月走失后被救助，性格粘人，已适应新环境。<br><br><strong>饲养建议：</strong>建议准备猫爬架、猫抓板，定期梳毛，喂食优质猫粮，保持猫砂盆清洁。<br><br><strong>适应情况：</strong>完全适应家庭生活，能与其他宠物和平相处，适合有小孩的家庭。' },
+                { id: 32, type: '狗', breed: '比熊', age: '成年', gender: '公', size: '小型', health: '健康', character: '温顺', skill: '护主', name: '熊熊', description: '比熊弟弟，毛发蓬松像小熊一样可爱，性格温顺，适合公寓饲养。', imageId: 1058, detailedInfo: '<strong>救助经历：</strong>原主人因出国无法带走，2024年3月送至领养中心。<br><br><strong>饲养建议：</strong>每天需要遛弯至少1小时，定期洗澡梳毛，喂食狗粮，需要足够的陪伴时间。<br><br><strong>适应情况：</strong>完全适应家庭生活，能与其他宠物和平相处，适合有小孩的家庭。' },
+
+                // 第5页
+                { id: 33, type: '猫', breed: '橘猫', age: '成年', gender: '公', size: '大型', health: '健康', character: '温顺', skill: '会用猫砂', name: '胖胖', description: '大橘为重，体型圆润，性格超级好，任人撸，是治愈系猫咪。', imageId: 1069, detailedInfo: '<strong>救助经历：</strong>2024年2月在餐馆附近被发现，当时很胖，估计是吃百家饭长大的。<br><br><strong>饲养建议：</strong>建议准备猫爬架、猫抓板，定期梳毛，喂食优质猫粮，保持猫砂盆清洁。<br><br><strong>适应情况：</strong>完全适应家庭生活，能与其他宠物和平相处，适合有小孩的家庭。' },
+                { id: 34, type: '狗', breed: '金毛', age: '幼年', gender: '母', size: '中型', health: '治疗中', character: '活泼', skill: '会握手', name: '毛毛', description: '小金毛妹妹，毛茸茸的特别可爱，性格活泼好动，正在接受治疗。', imageId: 1026, detailedInfo: '<strong>救助经历：</strong>2024年6月从繁殖场救出，当时营养不良，正在恢复中。<br><br><strong>饲养建议：</strong>每天需要遛弯至少1小时，定期洗澡梳毛，喂食狗粮，需要足够的陪伴时间。<br><br><strong>适应情况：</strong>正在接受轻微皮肤病治疗，恢复良好，需要主人有耐心照顾。' },
+                { id: 35, type: '猫', breed: '蓝猫', age: '青年', gender: '母', size: '中型', health: '健康', character: '独立', skill: '不拆家', name: '妞妞', description: '蓝猫妹妹，性格独立但也会撒娇，喜欢安静的环境，适合上班族。', imageId: 1080, detailedInfo: '<strong>救助经历：</strong>2024年5月被主人遗弃在楼道，性格独立，已适应新环境。<br><br><strong>饲养建议：</strong>建议准备猫爬架、猫抓板，定期梳毛，喂食优质猫粮，保持猫砂盆清洁。<br><br><strong>适应情况：</strong>完全适应家庭生活，能与其他宠物和平相处，适合有小孩的家庭。' },
+                { id: 36, type: '狗', breed: '泰迪', age: '青年', gender: '母', size: '小型', health: '健康', character: '粘人', skill: '会坐下', name: '琪琪', description: '香槟色泰迪妹妹，颜色特别漂亮，性格粘人，喜欢被抱着。', imageId: 1024, detailedInfo: '<strong>救助经历：</strong>2024年4月走失后被救助，性格粘人，已完成疫苗接种。<br><br><strong>饲养建议：</strong>每天需要遛弯至少1小时，定期洗澡梳毛，喂食狗粮，需要足够的陪伴时间。<br><br><strong>适应情况：</strong>完全适应家庭生活，能与其他宠物和平相处，适合有小孩的家庭。' },
+                { id: 37, type: '猫', breed: '美短', age: '幼年', gender: '公', size: '小型', health: '健康', character: '活泼', skill: '会用猫砂', name: '斑斑', description: '美短虎斑弟弟，花纹漂亮，性格活泼，喜欢玩耍，精力旺盛。', imageId: 1081, detailedInfo: '<strong>救助经历：</strong>2024年6月在小区被发现，当时只有2个月大，现已健康成长。<br><br><strong>饲养建议：</strong>建议准备猫爬架、猫抓板，定期梳毛，喂食优质猫粮，保持猫砂盆清洁。<br><br><strong>适应情况：</strong>完全适应家庭生活，能与其他宠物和平相处，适合有小孩的家庭。' },
+                { id: 38, type: '狗', breed: '哈士奇', age: '成年', gender: '公', size: '大型', health: '健康', character: '活泼', skill: '会捡球', name: '斯斯', description: '哈士奇弟弟，虽然精力旺盛但很听话，已完成训练，不会拆家。', imageId: 1035, detailedInfo: '<strong>救助经历：</strong>原主人因工作调动无法带走，2024年1月送至领养中心。<br><br><strong>饲养建议：</strong>每天需要遛弯至少1小时，定期洗澡梳毛，喂食狗粮，需要足够的陪伴时间。<br><br><strong>适应情况：</strong>完全适应家庭生活，能与其他宠物和平相处，适合有小孩的家庭。' },
+                { id: 39, type: '猫', breed: '布偶', age: '成年', gender: '母', size: '中型', health: '健康', character: '温顺', skill: '不拆家', name: '偶偶', description: '布偶猫妹妹，性格温柔得像水一样，抱起来软绵绵的，超级治愈。', imageId: 1082, detailedInfo: '<strong>救助经历：</strong>2024年3月从宠物店救出，性格温顺，已适应新环境。<br><br><strong>饲养建议：</strong>建议准备猫爬架、猫抓板，定期梳毛，喂食优质猫粮，保持猫砂盆清洁。<br><br><strong>适应情况：</strong>完全适应家庭生活，能与其他宠物和平相处，适合有小孩的家庭。' },
+                { id: 40, type: '狗', breed: '萨摩耶', age: '青年', gender: '母', size: '大型', health: '健康', character: '温顺', skill: '护主', name: '摩摩', description: '萨摩耶妹妹，性格比公犬更温顺，笑容甜美，是理想的家庭伴侣。', imageId: 1072, detailedInfo: '<strong>救助经历：</strong>2024年4月走失后被救助，性格温顺，已完成绝育手术。<br><br><strong>饲养建议：</strong>每天需要遛弯至少1小时，定期洗澡梳毛，喂食狗粮，需要足够的陪伴时间。<br><br><strong>适应情况：</strong>完全适应家庭生活，能与其他宠物和平相处，适合有小孩的家庭。' },
+
+                // 第6页
+                { id: 41, type: '猫', breed: '英短', age: '幼年', gender: '公', size: '小型', health: '健康', character: '活泼', skill: '会用猫砂', name: '短短', description: '英短银渐层弟弟，从小就很可爱，性格活泼但不调皮，很懂事。', imageId: 1074, detailedInfo: '<strong>救助经历：</strong>2024年5月在宠物市场被发现，当时还是小猫，现已健康成长。<br><br><strong>饲养建议：</strong>建议准备猫爬架、猫抓板，定期梳毛，喂食优质猫粮，保持猫砂盆清洁。<br><br><strong>适应情况：</strong>完全适应家庭生活，能与其他宠物和平相处，适合有小孩的家庭。' },
+                { id: 42, type: '狗', breed: '柯基', age: '青年', gender: '母', size: '小型', health: '健康', character: '活泼', skill: '会坐下', name: '基妹', description: '柯基妹妹，腿短但跑得快，性格友好，对人热情，是开心果。', imageId: 1025, detailedInfo: '<strong>救助经历：</strong>原主人因怀孕无法继续饲养，2024年2月送至领养中心。<br><br><strong>饲养建议：</strong>每天需要遛弯至少1小时，定期洗澡梳毛，喂食狗粮，需要足够的陪伴时间。<br><br><strong>适应情况：</strong>完全适应家庭生活，能与其他宠物和平相处，适合有小孩的家庭。' },
+                { id: 43, type: '猫', breed: '加菲猫', age: '成年', gender: '公', size: '中型', health: '治疗中', character: '温顺', skill: '不拆家', name: '加加', description: '加菲猫弟弟，脸型特别圆，性格温顺懒散，需要定期清洁面部。', imageId: 1079, detailedInfo: '<strong>救助经历：</strong>2024年4月被主人遗弃在医院门口，当时患有眼部疾病，正在治疗中。<br><br><strong>饲养建议：</strong>建议准备猫爬架、猫抓板，定期梳毛，喂食优质猫粮，保持猫砂盆清洁。<br><br><strong>适应情况：</strong>正在接受轻微皮肤病治疗，恢复良好，需要主人有耐心照顾。' },
+                { id: 44, type: '狗', breed: '柴犬', age: '幼年', gender: '公', size: '小型', health: '健康', character: '独立', skill: '会握手', name: '小柴', description: '小柴犬弟弟，从小就有主见，性格独立但也很可爱，适合有经验的主人。', imageId: 1052, detailedInfo: '<strong>救助经历：</strong>2024年6月从狗贩子手中救出，当时只有2个月大，现已健康成长。<br><br><strong>饲养建议：</strong>每天需要遛弯至少1小时，定期洗澡梳毛，喂食狗粮，需要足够的陪伴时间。<br><br><strong>适应情况：</strong>完全适应家庭生活，能与其他宠物和平相处，适合有小孩的家庭。' },
+                { id: 45, type: '猫', breed: '狸花猫', age: '青年', gender: '母', size: '中型', health: '健康', character: '活泼', skill: '会用猫砂', name: '花妹', description: '狸花猫妹妹，身手敏捷，性格活泼亲人，是捕鼠小能手。', imageId: 1068, detailedInfo: '<strong>救助经历：</strong>2024年3月在菜市场被发现，当时怀孕，现已绝育并恢复健康。<br><br><strong>饲养建议：</strong>建议准备猫爬架、猫抓板，定期梳毛，喂食优质猫粮，保持猫砂盆清洁。<br><br><strong>适应情况：</strong>完全适应家庭生活，能与其他宠物和平相处，适合有小孩的家庭。' },
+                { id: 46, type: '狗', breed: '拉布拉多', age: '成年', gender: '母', size: '大型', health: '健康', character: '温顺', skill: '会捡球', name: '拉妹', description: '拉布拉多妹妹，性格温柔体贴，对人友善，是理想的家庭犬。', imageId: 1065, detailedInfo: '<strong>救助经历：</strong>2024年1月从繁殖场救出，性格温顺，已完成绝育手术。<br><br><strong>饲养建议：</strong>每天需要遛弯至少1小时，定期洗澡梳毛，喂食狗粮，需要足够的陪伴时间。<br><br><strong>适应情况：</strong>完全适应家庭生活，能与其他宠物和平相处，适合有小孩的家庭。' },
+                { id: 47, type: '猫', breed: '暹罗猫', age: '幼年', gender: '公', size: '小型', health: '健康', character: '粘人', skill: '不拆家', name: '小罗', description: '暹罗猫弟弟，从小就很粘人，喜欢跟着人走来走去，话痨属性。', imageId: 1059, detailedInfo: '<strong>救助经历：</strong>2024年5月走失后被救助，当时还是小猫，现已健康成长。<br><br><strong>饲养建议：</strong>建议准备猫爬架、猫抓板，定期梳毛，喂食优质猫粮，保持猫砂盆清洁。<br><br><strong>适应情况：</strong>完全适应家庭生活，能与其他宠物和平相处，适合有小孩的家庭。' },
+                { id: 48, type: '狗', breed: '比熊', age: '青年', gender: '母', size: '小型', health: '健康', character: '温顺', skill: '护主', name: '比比', description: '比熊妹妹，性格比公犬更温顺，毛发雪白，需要定期美容护理。', imageId: 1058, detailedInfo: '<strong>救助经历：</strong>2024年4月被主人遗弃在宠物店，性格温顺，已适应新环境。<br><br><strong>饲养建议：</strong>每天需要遛弯至少1小时，定期洗澡梳毛，喂食狗粮，需要足够的陪伴时间。<br><br><strong>适应情况：</strong>完全适应家庭生活，能与其他宠物和平相处，适合有小孩的家庭。' },
+
+                // 第7页
+                { id: 49, type: '猫', breed: '橘猫', age: '青年', gender: '母', size: '中型', health: '健康', character: '温顺', skill: '会用猫砂', name: '小橘', description: '橘猫妹妹，身材匀称，性格温顺乖巧，不像公橘猫那么贪吃。', imageId: 1069, detailedInfo: '<strong>救助经历：</strong>2024年6月在小区被发现，性格温顺，已完成疫苗接种。<br><br><strong>饲养建议：</strong>建议准备猫爬架、猫抓板，定期梳毛，喂食优质猫粮，保持猫砂盆清洁。<br><br><strong>适应情况：</strong>完全适应家庭生活，能与其他宠物和平相处，适合有小孩的家庭。' },
+                { id: 50, type: '狗', breed: '金毛', age: '成年', gender: '公', size: '大型', health: '健康', character: '温顺', skill: '会握手', name: '小金', description: '金毛弟弟，性格稳定，对人友善，已完成所有训练，是完美的家庭犬。', imageId: 1026, detailedInfo: '<strong>救助经历：</strong>原主人因出国无法带走，2024年3月送至领养中心。<br><br><strong>饲养建议：</strong>每天需要遛弯至少1小时，定期洗澡梳毛，喂食狗粮，需要足够的陪伴时间。<br><br><strong>适应情况：</strong>完全适应家庭生活，能与其他宠物和平相处，适合有小孩的家庭。' },
+                { id: 51, type: '猫', breed: '蓝猫', age: '成年', gender: '公', size: '中型', health: '治疗中', character: '独立', skill: '不拆家', name: '大蓝', description: '蓝猫弟弟，体型较大，性格独立，正在接受治疗，恢复良好。', imageId: 1080, detailedInfo: '<strong>救助经历：</strong>2024年2月在工地被发现，当时患有皮肤病，正在治疗中。<br><br><strong>饲养建议：</strong>建议准备猫爬架、猫抓板，定期梳毛，喂食优质猫粮，保持猫砂盆清洁。<br><br><strong>适应情况：</strong>正在接受轻微皮肤病治疗，恢复良好，需要主人有耐心照顾。' },
+                { id: 52, type: '狗', breed: '泰迪', age: '幼年', gender: '公', size: '小型', health: '健康', character: '活泼', skill: '会坐下', name: '小迪', description: '小泰迪弟弟，毛茸茸的特别可爱，性格活泼，喜欢和人玩耍。', imageId: 1024, detailedInfo: '<strong>救助经历：</strong>2024年5月从繁殖场救出，当时只有2个月大，现已健康成长。<br><br><strong>饲养建议：</strong>每天需要遛弯至少1小时，定期洗澡梳毛，喂食狗粮，需要足够的陪伴时间。<br><br><strong>适应情况：</strong>完全适应家庭生活，能与其他宠物和平相处，适合有小孩的家庭。' },
+                { id: 53, type: '猫', breed: '美短', age: '成年', gender: '母', size: '中型', health: '健康', character: '活泼', skill: '会用猫砂', name: '美美', description: '美短妹妹，花纹漂亮，性格活泼但不调皮，很懂事，适合家庭饲养。', imageId: 1081, detailedInfo: '<strong>救助经历：</strong>2024年4月走失后被救助，性格活泼，已适应新环境。<br><br><strong>饲养建议：</strong>建议准备猫爬架、猫抓板，定期梳毛，喂食优质猫粮，保持猫砂盆清洁。<br><br><strong>适应情况：</strong>完全适应家庭生活，能与其他宠物和平相处，适合有小孩的家庭。' },
+                { id: 54, type: '狗', breed: '哈士奇', age: '青年', gender: '母', size: '中型', health: '健康', character: '活泼', skill: '会捡球', name: '小哈', description: '哈士奇妹妹，性格比公犬温顺，颜值高，喜欢和人互动。', imageId: 1035, detailedInfo: '<strong>救助经历：</strong>2024年1月走失后被救助，性格活泼，已完成绝育手术。<br><br><strong>饲养建议：</strong>每天需要遛弯至少1小时，定期洗澡梳毛，喂食狗粮，需要足够的陪伴时间。<br><br><strong>适应情况：</strong>完全适应家庭生活，能与其他宠物和平相处，适合有小孩的家庭。' },
+                { id: 55, type: '猫', breed: '布偶', age: '幼年', gender: '公', size: '小型', health: '健康', character: '粘人', skill: '不拆家', name: '小布', description: '小布偶弟弟，从小就很粘人，毛色漂亮，是颜值担当。', imageId: 1082, detailedInfo: '<strong>救助经历：</strong>2024年6月在宠物市场被发现，当时还是小猫，现已健康成长。<br><br><strong>饲养建议：</strong>建议准备猫爬架、猫抓板，定期梳毛，喂食优质猫粮，保持猫砂盆清洁。<br><br><strong>适应情况：</strong>完全适应家庭生活，能与其他宠物和平相处，适合有小孩的家庭。' },
+                { id: 56, type: '狗', breed: '萨摩耶', age: '成年', gender: '公', size: '大型', health: '健康', character: '活泼', skill: '护主', name: '大萨', description: '萨摩耶弟弟，体型较大，笑容治愈，性格开朗，对人友善。', imageId: 1072, detailedInfo: '<strong>救助经历：</strong>2024年5月被主人遗弃在公园，性格活泼，已适应新环境。<br><br><strong>饲养建议：</strong>每天需要遛弯至少1小时，定期洗澡梳毛，喂食狗粮，需要足够的陪伴时间。<br><br><strong>适应情况：</strong>完全适应家庭生活，能与其他宠物和平相处，适合有小孩的家庭。' }
+            ];
+            
+            return pets;
+        }
+
+        // 从数据库加载宠物数据
+        let allPets = [];
+        let currentPage = 1;
+        let filteredPets = [];
+        const petsPerPage = 8;
+
+        // 从localStorage加载用户上传的宠物
+        function loadUserPetsFromStorage() {
+            try {
+                const stored = localStorage.getItem('hopePaws_userPets');
+                if (stored) {
+                    return JSON.parse(stored);
+                }
+            } catch (e) {
+                console.error('读取本地存储失败:', e);
+            }
+            return [];
+        }
+
+        // 保存用户上传的宠物到localStorage
+        function saveUserPetToStorage(pet) {
+            try {
+                const userPets = loadUserPetsFromStorage();
+                pet.id = Date.now(); // 使用时间戳作为唯一ID
+                pet.isUserUploaded = true;
+                userPets.push(pet);
+                localStorage.setItem('hopePaws_userPets', JSON.stringify(userPets));
+                return pet;
+            } catch (e) {
+                console.error('保存到本地存储失败:', e);
+                return null;
+            }
+        }
+
+        // 加载宠物数据
+        async function loadPets() {
+            try {
+                console.log('开始加载宠物数据...');
+                const response = await fetch('../api/pets.php?action=list');
+                console.log('API 响应状态:', response.status);
+                const result = await response.json();
+                console.log('API 返回数据:', result);
+                if (result.success && result.data && result.data.length > 0) {
+                    console.log('从数据库加载了', result.data.length, '只宠物');
+                    // 转换数据库字段为前端格式
+                    allPets = result.data.map(pet => {
+                        console.log('处理宠物:', pet.name, 'img_url:', pet.img_url);
+                        return {
+                            id: pet.id,
+                            type: pet.type === 'cat' ? '猫' : pet.type === 'dog' ? '狗' : pet.type,
+                            breed: pet.breed,
+                            age: pet.age === 'baby' ? '幼年' : pet.age === 'young' ? '青年' : pet.age === 'adult' ? '成年' : pet.age === 'senior' ? '老年' : pet.age,
+                            gender: pet.gender === 'male' ? '公' : pet.gender === 'female' ? '母' : pet.gender,
+                            size: pet.size === 'small' ? '小型' : pet.size === 'medium' ? '中型' : pet.size === 'large' ? '大型' : pet.size,
+                            health: pet.health === 'healthy' ? '健康' : pet.health === 'treating' ? '治疗中' : pet.health,
+                            character: pet.personality === 'gentle' ? '温顺' : pet.personality === 'lively' ? '活泼' : pet.personality === 'independent' ? '独立' : pet.personality,
+                            skill: pet.skill,
+                            name: pet.name,
+                            description: pet.description,
+                            img_url: pet.img_url,
+                            imageId: pet.img_url && pet.img_url.match(/\d+/) ? parseInt(pet.img_url.match(/\d+/)[0]) : null,
+                            detailedInfo: pet.description
+                        };
+                    });
+                } else {
+                    console.error('加载宠物数据失败:', result.message || '没有数据');
+                    // 加载失败时使用本地数据作为备用
+                    allPets = generatePetData();
+                }
+            } catch (error) {
+                console.error('请求失败:', error);
+                // 加载失败时使用本地数据作为备用
+                allPets = generatePetData();
+            }
+            
+            // 合并用户上传的宠物数据
+            const userPets = loadUserPetsFromStorage();
+            if (userPets.length > 0) {
+                allPets = [...allPets, ...userPets];
+            }
+            
+            filteredPets = [...allPets];
+            renderPetList(currentPage);
+            renderPagination();
+        }
+
+        document.addEventListener('DOMContentLoaded', () => {
+            loadPets();
+            bindEvents();
+            initFindPet();
+            initDonate();
+            initLogin();
+        });
+
+        function renderPetList(page) {
+            const petGrid = document.getElementById('petGrid');
+            petGrid.innerHTML = '';
+            const startIndex = (page - 1) * petsPerPage;
+            const endIndex = startIndex + petsPerPage;
+            const pagePets = filteredPets.slice(startIndex, endIndex);
+            
+            if (pagePets.length === 0) {
+                petGrid.innerHTML = `
+                    <div class="no-result">
+                        <i class="fas fa-paw"></i>
+                        <h4>暂时没有合适的宠物</h4>
+                        <p>试试调整筛选条件，或许能找到命中注定的它~ 🐾</p>
+                    </div>
+                `;
+                return;
+            }
+            
+            pagePets.forEach(pet => {
+                const petCard = document.createElement('div');
+                petCard.className = 'pet-card';
+                const genderIcon = pet.gender === '公' ? 'fa-mars' : 'fa-venus';
+                const healthTagClass = pet.health === '健康' ? 'tag-healthy' : 'tag-treating';
+                const ageText = pet.age === '幼年' ? '幼年(&lt;1岁)' : pet.age === '青年' ? '青年(1-3岁)' : pet.age === '成年' ? '成年(3-8岁)' : '老年(&gt;8岁)';
+                const typeIcon = pet.type === '猫' ? 'fa-cat' : 'fa-dog';
+
+                // 处理图片URL - 支持本地上传和外部图片
+                let imgSrc;
+                console.log('处理图片:', pet.name, 'img_url:', pet.img_url);
+                if (pet.img_url) {
+                    // 如果有上传的图片URL
+                    if (pet.img_url.startsWith('http')) {
+                        imgSrc = pet.img_url;
+                    } else {
+                        // 本地图片路径，添加 ../ 因为 main.html 在 pages/ 目录下
+                        imgSrc = '../' + pet.img_url;
+                    }
+                    console.log('图片路径:', imgSrc);
+                } else if (pet.imageId) {
+                    // 使用 picsum 随机图片
+                    imgSrc = `https://picsum.photos/id/${pet.imageId}/400/400`;
+                } else {
+                    // 默认图片
+                    imgSrc = 'https://via.placeholder.com/400x400?text=No+Image';
+                }
+
+                petCard.innerHTML = `
+                    <div class="pet-img-container">
+                        <span class="pet-tag ${healthTagClass}">${pet.health}可领养</span>
+                        <img src="${imgSrc}" alt="${pet.name}" class="pet-img" onerror="this.src='https://via.placeholder.com/400x400?text=No+Image'">
+                    </div>
+                    <div class="pet-info">
+                        <h3 class="pet-name"><i class="fas fa-paw"></i> ${pet.name}</h3>
+                        <div class="pet-attributes">
+                            <div class="pet-attr"><i class="fas ${typeIcon}"></i> ${pet.breed}</div>
+                            <div class="pet-attr"><i class="fas fa-birthday-cake"></i> ${ageText}</div>
+                            <div class="pet-attr"><i class="fas ${genderIcon}"></i> ${pet.gender}${pet.gender === '公' ? '(已绝育)' : ''}</div>
+                            <div class="pet-attr"><i class="fas fa-heart"></i> ${pet.health}</div>
+                        </div>
+                        <p class="pet-desc">${pet.description}</p>
+                        <div class="pet-action">
+                            <button class="pet-btn btn-detail" data-id="${pet.id}">查看详情</button>
+                            <button class="pet-btn btn-adopt" data-id="${pet.id}">申请领养</button>
+                        </div>
+                    </div>
+                `;
+                petGrid.appendChild(petCard);
+            });
+            bindPetButtonEvents();
+        }
+
+        function bindPetButtonEvents() {
+            document.querySelectorAll('.btn-detail').forEach(btn => {
+                btn.addEventListener('click', () => showPetDetail(parseInt(btn.dataset.id)));
+            });
+            document.querySelectorAll('.btn-adopt').forEach(btn => {
+                btn.addEventListener('click', () => showAdoptForm(parseInt(btn.dataset.id)));
+            });
+        }
+
+        function showPetDetail(petId) {
+            const pet = allPets.find(p => p.id === petId);
+            if (!pet) return;
+            const modalOverlay = document.createElement('div');
+            modalOverlay.className = 'detail-modal-overlay';
+            const genderIcon = pet.gender === '公' ? 'fa-mars' : 'fa-venus';
+            const typeIcon = pet.type === '猫' ? 'fa-cat' : 'fa-dog';
+            const ageText = pet.age === '幼年' ? '幼年(&lt;1岁)' : pet.age === '青年' ? '青年(1-3岁)' : pet.age === '成年' ? '成年(3-8岁)' : '老年(&gt;8岁)';
+
+            // 处理图片URL - 支持本地上传和外部图片
+            let imgSrc;
+            if (pet.img_url) {
+                // 如果有上传的图片URL
+                imgSrc = pet.img_url.startsWith('http') ? pet.img_url : '../' + pet.img_url;
+            } else if (pet.imageId) {
+                // 使用 picsum 随机图片
+                imgSrc = `https://picsum.photos/id/${pet.imageId}/800/600`;
+            } else {
+                // 默认图片
+                imgSrc = 'https://via.placeholder.com/800x600?text=No+Image';
+            }
+
+            modalOverlay.innerHTML = `
+                <div class="detail-modal">
+                    <div class="detail-header">
+                        <button class="detail-close"><i class="fas fa-times"></i></button>
+                        <img src="${imgSrc}" alt="${pet.name}" class="detail-img" onerror="this.src='https://via.placeholder.com/800x600?text=No+Image'">
+                    </div>
+                    <div class="detail-body">
+                        <h2 class="detail-title"><i class="fas fa-paw"></i> ${pet.name} 的详细档案</h2>
+                        <div class="detail-info-grid">
+                            <div class="detail-info-item"><i class="fas ${typeIcon}"></i><span><strong>品种：</strong>${pet.breed} (${pet.type})</span></div>
+                            <div class="detail-info-item"><i class="fas fa-birthday-cake"></i><span><strong>年龄：</strong>${ageText}</span></div>
+                            <div class="detail-info-item"><i class="fas ${genderIcon}"></i><span><strong>性别：</strong>${pet.gender}${pet.gender === '公' ? '(已绝育)' : ''}</span></div>
+                            <div class="detail-info-item"><i class="fas fa-weight-hanging"></i><span><strong>体型：</strong>${pet.size}</span></div>
+                            <div class="detail-info-item"><i class="fas fa-heartbeat"></i><span><strong>健康状况：</strong>${pet.health}</span></div>
+                            <div class="detail-info-item"><i class="fas fa-smile"></i><span><strong>性格：</strong>${pet.character}</span></div>
+                            <div class="detail-info-item"><i class="fas fa-star"></i><span><strong>特殊技能：</strong>${pet.skill}</span></div>
+                        </div>
+                        <h3 class="detail-desc-title">关于 ${pet.name}</h3>
+                        <div class="detail-desc">${pet.detailedInfo || pet.description}</div>
+                        <div class="detail-actions">
+                            <button class="detail-btn btn-adopt" data-id="${pet.id}">申请领养 ${pet.name}</button>
+                        </div>
+                    </div>
+                </div>
+            `;
+            document.body.appendChild(modalOverlay);
+            modalOverlay.querySelector('.detail-close').addEventListener('click', () => modalOverlay.remove());
+            modalOverlay.addEventListener('click', (e) => e.target === modalOverlay && modalOverlay.remove());
+            modalOverlay.querySelector('.btn-adopt').addEventListener('click', () => { modalOverlay.remove(); showAdoptForm(petId); });
+        }
+
+        function showAdoptForm(petId) {
+            const pet = allPets.find(p => p.id === petId);
+            if (!pet) return;
+            const modalOverlay = document.createElement('div');
+            modalOverlay.className = 'adopt-modal-overlay';
+            modalOverlay.innerHTML = `
+                <div class="adopt-modal" id="adoptModal">
+                    <h3 class="adopt-title"><i class="fas fa-heart"></i> 申请领养 ${pet.name}</h3>
+                    <form class="adopt-form" id="adoptForm">
+                        <div class="adopt-form-group">
+                            <label><i class="fas fa-user"></i> 您的姓名</label>
+                            <input type="text" class="adopt-form-control" id="userName" placeholder="请输入您的姓名" required>
+                        </div>
+                        <div class="adopt-form-group">
+                            <label><i class="fas fa-phone"></i> 联系电话</label>
+                            <input type="tel" class="adopt-form-control" id="userPhone" placeholder="请输入您的手机号码" required>
+                        </div>
+                        <div class="adopt-form-group">
+                            <label><i class="fas fa-home"></i> 居住地址</label>
+                            <input type="text" class="adopt-form-control" id="userAddress" placeholder="请输入详细居住地址" required>
+                        </div>
+                        <div class="adopt-form-group">
+                            <label><i class="fas fa-building"></i> 住房类型</label>
+                            <select class="adopt-form-control" id="housingType" required>
+                                <option value="">请选择住房类型</option>
+                                <option value="自有住房">自有住房</option>
+                                <option value="租房">租房</option>
+                                <option value="公寓">公寓</option>
+                                <option value="别墅">别墅</option>
+                            </select>
+                        </div>
+                        <div class="adopt-form-group">
+                            <label><i class="fas fa-users"></i> 家庭情况</label>
+                            <input type="text" class="adopt-form-control" id="familyStatus" placeholder="例如：独居/和家人同住/有小孩/有其他宠物等" required>
+                        </div>
+                        <div class="adopt-form-group" style="grid-column: 1 / -1;">
+                            <label><i class="fas fa-comment"></i> 领养理由</label>
+                            <textarea class="adopt-form-control" id="adoptReason" placeholder="请简要说明您想领养${pet.name}的原因" required></textarea>
+                        </div>
+                    </form>
+                    <div class="adopt-actions">
+                        <button class="ai-cancel" id="cancelAdopt">取消</button>
+                        <button class="ai-submit" id="submitAdopt">提交申请</button>
+                    </div>
+                </div>
+            `;
+            document.body.appendChild(modalOverlay);
+            modalOverlay.querySelector('#cancelAdopt').addEventListener('click', () => modalOverlay.remove());
+            modalOverlay.querySelector('#submitAdopt').addEventListener('click', async () => {
+                // 获取表单数据
+                const formData = {
+                    pet_id: pet.id,
+                    applicant_name: modalOverlay.querySelector('#userName').value.trim(),
+                    applicant_phone: modalOverlay.querySelector('#userPhone').value.trim(),
+                    applicant_address: modalOverlay.querySelector('#userAddress').value.trim(),
+                    housing_type: modalOverlay.querySelector('#housingType').value,
+                    family_status: modalOverlay.querySelector('#familyStatus').value.trim(),
+                    adoption_reason: modalOverlay.querySelector('#adoptReason').value.trim()
+                };
+
+                // 验证必填字段
+                if (!formData.applicant_name || !formData.applicant_phone || !formData.applicant_address || !formData.adoption_reason) {
+                    alert('请填写完整信息！');
+                    return;
+                }
+
+                try {
+                    // 提交到后台API
+                    const response = await fetch('../api/adopt.php?action=submit', {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json'
+                        },
+                        body: JSON.stringify(formData)
+                    });
+
+                    // 先获取原始响应文本
+                    const responseText = await response.text();
+                    console.log('API响应:', responseText);
+
+                    // 尝试解析JSON
+                    let result;
+                    try {
+                        result = JSON.parse(responseText);
+                    } catch (e) {
+                        console.error('JSON解析失败:', e);
+                        alert('服务器返回错误：' + responseText.substring(0, 200));
+                        return;
+                    }
+
+                    if (result.success) {
+                        // 显示成功消息
+                        modalOverlay.querySelector('#adoptModal').innerHTML = `
+                            <div class="success-message">
+                                <i class="fas fa-check-circle"></i>
+                                <h3>申请提交成功！</h3>
+                                <p>感谢您申请领养${pet.name}，工作人员将在1-3个工作日内联系您。</p>
+                                <button class="ai-submit" id="closeSuccess">我知道了</button>
+                            </div>
+                        `;
+                        modalOverlay.querySelector('#closeSuccess').addEventListener('click', () => modalOverlay.remove());
+                    } else {
+                        alert('提交失败：' + result.message);
+                    }
+                } catch (error) {
+                    console.error('提交失败:', error);
+                    alert('提交失败，请稍后重试');
+                }
+            });
+            modalOverlay.addEventListener('click', (e) => e.target === modalOverlay && modalOverlay.remove());
+        }
+
+        function renderPagination() {
+            const pagination = document.getElementById('pagination');
+            pagination.innerHTML = '';
+            const totalPages = Math.ceil(filteredPets.length / petsPerPage);
+            const prevBtn = document.createElement('button');
+            prevBtn.className = 'page-btn';
+            prevBtn.innerHTML = '<i class="fas fa-chevron-left"></i> 上一页';
+            prevBtn.disabled = currentPage === 1;
+            prevBtn.addEventListener('click', () => { currentPage--; renderPetList(currentPage); renderPagination(); });
+            pagination.appendChild(prevBtn);
+
+            for(let i=1; i<=totalPages; i++) {
+                const btn = document.createElement('button');
+                btn.className = `page-btn ${i === currentPage ? 'active' : ''}`;
+                btn.textContent = i;
+                btn.addEventListener('click', () => { currentPage = i; renderPetList(currentPage); renderPagination(); });
+                pagination.appendChild(btn);
+            }
+
+            const nextBtn = document.createElement('button');
+            nextBtn.className = 'page-btn';
+            nextBtn.innerHTML = '下一页 <i class="fas fa-chevron-right"></i>';
+            nextBtn.disabled = currentPage === totalPages || totalPages === 0;
+            nextBtn.addEventListener('click', () => { currentPage++; renderPetList(currentPage); renderPagination(); });
+            pagination.appendChild(nextBtn);
+        }
+
+        function filterPets() {
+            const filters = {
+                type: document.getElementById('petType').value,
+                breed: document.getElementById('petBreed').value,
+                age: document.getElementById('petAge').value,
+                gender: document.getElementById('petGender').value,
+                size: document.getElementById('petSize').value,
+                health: document.getElementById('petHealth').value,
+                character: document.getElementById('petCharacter').value,
+                skill: document.getElementById('petSkill').value
+            };
+            filteredPets = allPets.filter(pet => {
+                if (filters.type && pet.type !== filters.type) return false;
+                if (filters.breed && pet.breed !== filters.breed) return false;
+                if (filters.age && pet.age !== filters.age) return false;
+                if (filters.gender && pet.gender !== filters.gender) return false;
+                if (filters.size && pet.size !== filters.size) return false;
+                if (filters.health && pet.health !== filters.health) return false;
+                if (filters.character && pet.character !== filters.character) return false;
+                if (filters.skill && pet.skill !== filters.skill) return false;
+                return true;
+            });
+            currentPage = 1;
+            renderPetList(currentPage);
+            renderPagination();
+        }
+
+        function resetFilter() {
+            document.getElementById('petType').value = '';
+            document.getElementById('petBreed').value = '';
+            document.getElementById('petAge').value = '';
+            document.getElementById('petGender').value = '';
+            document.getElementById('petSize').value = '';
+            document.getElementById('petHealth').value = '';
+            document.getElementById('petCharacter').value = '';
+            document.getElementById('petSkill').value = '';
+            filteredPets = [...allPets];
+            currentPage = 1;
+            renderPetList(currentPage);
+            renderPagination();
+        }
+
+        function showAIRecommendModal() {
+            const modalOverlay = document.createElement('div');
+            modalOverlay.className = 'ai-modal-overlay';
+            modalOverlay.innerHTML = `
+                <div class="ai-modal">
+                    <h3><i class="fas fa-robot"></i> AI智能宠物推荐</h3>
+                    <div class="ai-input-tips">请描述您的养宠需求</div>
+                    <textarea id="aiInput" class="ai-textarea" placeholder="例如：我想要一只温顺的小型猫咪，适合公寓饲养"></textarea>
+                    <div class="ai-modal-buttons">
+                        <button class="ai-cancel" id="cancelAI">取消</button>
+                        <button class="ai-submit" id="submitAI">生成推荐</button>
+                    </div>
+                </div>
+            `;
+            document.body.appendChild(modalOverlay);
+            modalOverlay.querySelector('#cancelAI').addEventListener('click', () => modalOverlay.remove());
+            modalOverlay.querySelector('#submitAI').addEventListener('click', () => {
+                const input = modalOverlay.querySelector('#aiInput').value.trim();
+                if (!input) { alert('请输入需求'); return; }
+                modalOverlay.remove();
+                aiFilterPets(input);
+            });
+            modalOverlay.addEventListener('click', (e) => e.target === modalOverlay && modalOverlay.remove());
+        }
+
+        // AI智能筛选宠物
+        function aiFilterPets(input) {
+            const keywords = input.toLowerCase().trim();
+            
+            // 关键词映射
+            const keywordMap = {
+                // 类型
+                '猫': '猫', '猫咪': '猫', '小猫': '猫', '喵': '猫', '喵星人': '猫',
+                '狗': '狗', '狗狗': '狗', '犬': '狗', '汪': '狗', '汪星人': '狗',
+                // 体型
+                '小型': '小型', '小': '小型', '迷你': '小型', ' tiny': '小型', ' little': '小型',
+                '中型': '中型', '中等': '中型', ' medium': '中型',
+                '大型': '大型', '大': '大型', ' big': '大型', ' large': '大型',
+                // 性格
+                '温顺': '温顺', '乖': '温顺', '听话': '温顺', '乖巧': '温顺', '温柔': '温顺', '老实': '温顺', 'gentle': '温顺', 'calm': '温顺',
+                '活泼': '活泼', '好动': '活泼', '调皮': '活泼', '活跃': '活泼', '精力旺盛': '活泼', 'lively': '活泼', 'active': '活泼', 'energetic': '活泼',
+                '安静': '安静', '文静': '安静', '沉稳': '安静', ' calm': '安静', ' quiet': '安静', 'peaceful': '安静', 'tranquil': '安静',
+                '独立': '独立', '不粘人': '独立', '自主': '独立', '独立性强': '独立', 'independent': '独立',
+                '粘人': '粘人', '亲人': '粘人', '黏人': '粘人', '依赖': '粘人', '需要陪伴': '粘人', 'affectionate': '粘人', 'clingy': '粘人',
+                '友好': '温顺', '友善': '温顺', '和善': '温顺', 'friendly': '温顺', 'nice': '温顺',
+                // 年龄
+                '幼年': '幼年', '幼': '幼年', '宝宝': '幼年', ' baby': '幼年', '幼猫': '幼年', '幼犬': '幼年', '幼宠': '幼年', '小奶猫': '幼年', '小奶狗': '幼年',
+                '青年': '青年', '年轻': '青年', ' young': '青年', '青少年': '青年',
+                '成年': '成年', '大猫': '成年', '大狗': '成年', ' adult': '成年', '成猫': '成年', '成犬': '成年',
+                '老年': '老年', '老': '老年', ' senior': '老年', '老猫': '老年', '老狗': '老年',
+                // 健康
+                '健康': '健康', '强壮': '健康', '健壮': '健康',
+                // 品种 - 猫
+                '橘猫': '橘猫', '橘': '橘猫', '橘子': '橘猫', 'orange cat': '橘猫',
+                '三花': '三花', '三花猫': '三花',
+                '狸花': '狸花', '狸花猫': '狸花', '中华田园猫': '狸花',
+                '黑猫': '黑猫', '黑色的猫': '黑猫',
+                '白猫': '白猫', '白色的猫': '白猫',
+                '蓝猫': '蓝猫', '英短蓝猫': '蓝猫', '英国短毛猫': '蓝猫',
+                '美短': '美短', '美国短毛猫': '美短', '虎斑': '美短',
+                '布偶': '布偶', '布偶猫': '布偶',
+                '英短': '英短', '英国短毛猫': '英短', '银渐层': '英短',
+                '加菲': '加菲猫', '加菲猫': '加菲猫', '异国短毛猫': '加菲猫',
+                '暹罗': '暹罗猫', '暹罗猫': '暹罗猫',
+                // 品种 - 狗
+                '金毛': '金毛', '金毛犬': '金毛', '金毛寻回犬': '金毛',
+                '拉布拉多': '拉布拉多', '拉布拉多犬': '拉布拉多', '拉拉': '拉布拉多',
+                '泰迪': '泰迪', '泰迪犬': '泰迪', '贵宾': '泰迪', '贵宾犬': '泰迪',
+                '柯基': '柯基', '柯基犬': '柯基', '威尔士柯基': '柯基',
+                '哈士奇': '哈士奇', '二哈': '哈士奇', '西伯利亚哈士奇': '哈士奇',
+                '萨摩耶': '萨摩耶', '萨摩': '萨摩耶', '萨摩耶犬': '萨摩耶',
+                '柴犬': '柴犬', '日本柴犬': '柴犬',
+                '比熊': '比熊', '比熊犬': '比熊',
+                // 场景
+                '公寓': '小型', '楼房': '小型', '租房': '小型', '小空间': '小型',
+                '上班族': '独立', '工作': '独立', '忙': '独立', '没时间': '独立', '加班': '独立',
+                '新手': '温顺', '第一次': '温顺', '没经验': '温顺', '初学者': '温顺',
+                '有孩子': '温顺', '小孩': '温顺', '儿童': '温顺', '家庭': '温顺', '有宝宝': '温顺',
+                '老人': '温顺', '陪伴': '粘人', '独居': '粘人', '单身': '粘人',
+                // 颜色
+                '白色': '白色', '白': '白色', '纯白': '白色',
+                '黑色': '黑色', '黑': '黑色', '纯黑': '黑色',
+                '黄色': '黄色', '橘色': '橘色', '橙色': '橘色', '金': '金色',
+                '灰色': '灰色', '灰': '灰色', '蓝灰': '灰色',
+                '花色': '花色', '三花': '花色', '杂色': '花色',
+                // 毛发
+                '长毛': '长毛', '短毛': '短毛', '无毛': '无毛', '卷毛': '卷毛',
+                // 性别
+                '公': '公', '母': '母', '男孩': '公', '女孩': '母', '弟弟': '公', '妹妹': '母'
+            };
+            
+            // 提取匹配的属性
+            let matchedType = '';
+            let matchedSize = '';
+            let matchedCharacter = '';
+            let matchedAge = '';
+            let matchedBreed = '';
+            let matchedColor = '';
+            let matchedGender = '';
+            
+            // 提取关键词
+            for (const [key, value] of Object.entries(keywordMap)) {
+                if (keywords.includes(key)) {
+                    if (value === '猫' || value === '狗') matchedType = value;
+                    else if (['小型', '中型', '大型'].includes(value)) matchedSize = value;
+                    else if (['温顺', '活泼', '安静', '独立', '粘人'].includes(value)) matchedCharacter = value;
+                    else if (['幼年', '青年', '成年', '老年'].includes(value)) matchedAge = value;
+                    else if (['橘猫', '三花', '狸花', '黑猫', '白猫', '蓝猫', '美短', '布偶', '英短', '加菲猫', '暹罗猫', '金毛', '拉布拉多', '泰迪', '柯基', '哈士奇', '萨摩耶', '柴犬', '比熊'].includes(value)) matchedBreed = value;
+                    else if (['白色', '黑色', '黄色', '橘色', '橙色', '灰色', '花色'].includes(value)) matchedColor = value;
+                    else if (['公', '母'].includes(value)) matchedGender = value;
+                }
+            }
+            
+            // 根据关键词筛选 - 严格匹配模式
+            filteredPets = allPets.filter(pet => {
+                let score = 0;
+                const petText = (pet.name + ' ' + pet.description + ' ' + pet.breed + ' ' + pet.type + ' ' + pet.character + ' ' + pet.age + ' ' + pet.size).toLowerCase();
+                
+                // 类型匹配（必须匹配）
+                if (matchedType) {
+                    if (pet.type === matchedType) score += 10;
+                    else return false; // 类型不匹配直接排除
+                }
+                
+                // 体型匹配
+                if (matchedSize) {
+                    if (pet.size === matchedSize) score += 8;
+                    else return false; // 体型不匹配直接排除
+                }
+                
+                // 性格匹配
+                if (matchedCharacter) {
+                    if (pet.character === matchedCharacter) score += 8;
+                    else return false; // 性格不匹配直接排除
+                }
+                
+                // 年龄匹配
+                if (matchedAge) {
+                    if (pet.age === matchedAge) score += 6;
+                    else return false; // 年龄不匹配直接排除
+                }
+                
+                // 品种匹配 - 直接匹配 breed 字段
+                if (matchedBreed) {
+                    if (pet.breed === matchedBreed || petText.includes(matchedBreed)) score += 10;
+                    else return false; // 品种不匹配直接排除
+                }
+                
+                // 颜色匹配
+                if (matchedColor) {
+                    if (petText.includes(matchedColor)) score += 6;
+                    else return false; // 颜色不匹配直接排除
+                }
+                
+                // 性别匹配
+                if (matchedGender) {
+                    if (pet.gender === matchedGender) score += 4;
+                    else return false; // 性别不匹配直接排除
+                }
+                
+                // 如果没有明确的关键词，则根据描述匹配
+                if (!matchedType && !matchedSize && !matchedCharacter && !matchedAge && !matchedBreed && !matchedColor && !matchedGender) {
+                    const inputWords = keywords.split(/[\s,，.。!！?？]+/).filter(w => w.length >= 2);
+                    if (inputWords.length > 0) {
+                        const hasMatch = inputWords.some(word => petText.includes(word));
+                        if (hasMatch) score += 5;
+                    }
+                }
+                
+                return score > 0;
+            });
+            
+            // 按匹配度排序
+            filteredPets.sort((a, b) => {
+                let scoreA = 0, scoreB = 0;
+                const petTextA = (a.name + ' ' + a.description + ' ' + a.breed + ' ' + a.type + ' ' + a.character + ' ' + a.age + ' ' + a.size).toLowerCase();
+                const petTextB = (b.name + ' ' + b.description + ' ' + b.breed + ' ' + b.type + ' ' + b.character + ' ' + b.age + ' ' + b.size).toLowerCase();
+                
+                if (matchedType) {
+                    if (a.type === matchedType) scoreA += 5;
+                    if (b.type === matchedType) scoreB += 5;
+                }
+                if (matchedSize) {
+                    if (a.size === matchedSize) scoreA += 4;
+                    if (b.size === matchedSize) scoreB += 4;
+                }
+                if (matchedCharacter) {
+                    if (a.character === matchedCharacter) scoreA += 4;
+                    if (b.character === matchedCharacter) scoreB += 4;
+                }
+                if (matchedAge) {
+                    if (a.age === matchedAge) scoreA += 3;
+                    if (b.age === matchedAge) scoreB += 3;
+                }
+                if (matchedBreed) {
+                    if (a.breed === matchedBreed || petTextA.includes(matchedBreed)) scoreA += 5;
+                    if (b.breed === matchedBreed || petTextB.includes(matchedBreed)) scoreB += 5;
+                }
+                if (matchedColor) {
+                    if (petTextA.includes(matchedColor)) scoreA += 3;
+                    if (petTextB.includes(matchedColor)) scoreB += 3;
+                }
+                if (matchedGender) {
+                    if (a.gender === matchedGender) scoreA += 2;
+                    if (b.gender === matchedGender) scoreB += 2;
+                }
+                
+                return scoreB - scoreA;
+            });
+            
+            currentPage = 1;
+            renderPetList(currentPage);
+            renderPagination();
+            
+            // 显示结果提示
+            const matchCount = filteredPets.length;
+            if (matchCount > 0) {
+                showResultToast(`为您找到 ${matchCount} 只符合条件的宠物！`);
+            } else {
+                showResultToast('未找到符合条件的宠物，请尝试其他关键词');
+                // 不显示任何宠物
+                filteredPets = [];
+                renderPetList(currentPage);
+                renderPagination();
+            }
+        }
+
+        // 显示添加宠物弹窗
+        function showAddPetModal() {
+            const modalOverlay = document.createElement('div');
+            modalOverlay.className = 'ai-modal-overlay';
+            modalOverlay.innerHTML = `
+                <div class="ai-modal" style="max-width: 500px; max-height: 90vh; overflow-y: auto;">
+                    <h3><i class="fas fa-plus-circle"></i> 添加新宠物</h3>
+                    <div style="margin-bottom: 15px;">
+                        <label style="display: block; margin-bottom: 5px; color: #666;">宠物名字</label>
+                        <input type="text" id="newPetName" class="ai-textarea" style="min-height: 40px; resize: none;" placeholder="例如：小花">
+                    </div>
+                    <div style="margin-bottom: 15px;">
+                        <label style="display: block; margin-bottom: 5px; color: #666;">类型</label>
+                        <select id="newPetType" class="ai-textarea" style="min-height: 40px; resize: none;">
+                            <option value="猫">猫</option>
+                            <option value="狗">狗</option>
+                        </select>
+                    </div>
+                    <div style="margin-bottom: 15px;">
+                        <label style="display: block; margin-bottom: 5px; color: #666;">品种</label>
+                        <input type="text" id="newPetBreed" class="ai-textarea" style="min-height: 40px; resize: none;" placeholder="例如：橘猫、金毛">
+                    </div>
+                    <div style="margin-bottom: 15px;">
+                        <label style="display: block; margin-bottom: 5px; color: #666;">年龄</label>
+                        <select id="newPetAge" class="ai-textarea" style="min-height: 40px; resize: none;">
+                            <option value="幼年">幼年(&lt;1岁)</option>
+                            <option value="青年">青年(1-3岁)</option>
+                            <option value="成年">成年(3-8岁)</option>
+                            <option value="老年">老年(&gt;8岁)</option>
+                        </select>
+                    </div>
+                    <div style="margin-bottom: 15px;">
+                        <label style="display: block; margin-bottom: 5px; color: #666;">性别</label>
+                        <select id="newPetGender" class="ai-textarea" style="min-height: 40px; resize: none;">
+                            <option value="公">公</option>
+                            <option value="母">母</option>
+                        </select>
+                    </div>
+                    <div style="margin-bottom: 15px;">
+                        <label style="display: block; margin-bottom: 5px; color: #666;">体型</label>
+                        <select id="newPetSize" class="ai-textarea" style="min-height: 40px; resize: none;">
+                            <option value="小型">小型</option>
+                            <option value="中型">中型</option>
+                            <option value="大型">大型</option>
+                        </select>
+                    </div>
+                    <div style="margin-bottom: 15px;">
+                        <label style="display: block; margin-bottom: 5px; color: #666;">图片URL</label>
+                        <input type="text" id="newPetImage" class="ai-textarea" style="min-height: 40px; resize: none;" placeholder="输入图片链接地址">
+                    </div>
+                    <div style="margin-bottom: 15px;">
+                        <label style="display: block; margin-bottom: 5px; color: #666;">描述</label>
+                        <textarea id="newPetDesc" class="ai-textarea" placeholder="描述一下这只宠物..."></textarea>
+                    </div>
+                    <div class="ai-modal-buttons">
+                        <button class="ai-cancel" id="cancelAddPet">取消</button>
+                        <button class="ai-submit" id="submitAddPet">添加</button>
+                    </div>
+                </div>
+            `;
+            document.body.appendChild(modalOverlay);
+            
+            modalOverlay.querySelector('#cancelAddPet').addEventListener('click', () => modalOverlay.remove());
+            modalOverlay.querySelector('#submitAddPet').addEventListener('click', () => {
+                const name = document.getElementById('newPetName').value.trim();
+                const type = document.getElementById('newPetType').value;
+                const breed = document.getElementById('newPetBreed').value.trim();
+                const age = document.getElementById('newPetAge').value;
+                const gender = document.getElementById('newPetGender').value;
+                const size = document.getElementById('newPetSize').value;
+                const imgUrl = document.getElementById('newPetImage').value.trim();
+                const desc = document.getElementById('newPetDesc').value.trim();
+                
+                if (!name || !breed) {
+                    alert('请填写宠物名字和品种');
+                    return;
+                }
+                
+                const newPet = {
+                    type: type,
+                    breed: breed,
+                    age: age,
+                    gender: gender,
+                    size: size,
+                    health: '健康',
+                    character: '温顺',
+                    skill: '无',
+                    name: name,
+                    description: desc || `${name}是一只可爱的${breed}，等待有缘人领养。`,
+                    img_url: imgUrl || null,
+                    imageId: 1069,
+                    detailedInfo: desc || `${name}是一只可爱的${breed}，性格温顺，适合家庭饲养。`
+                };
+                
+                // 保存到localStorage
+                const savedPet = saveUserPetToStorage(newPet);
+                if (savedPet) {
+                    // 添加到当前列表
+                    allPets.push(savedPet);
+                    filteredPets = [...allPets];
+                    currentPage = 1;
+                    renderPetList(currentPage);
+                    renderPagination();
+                    modalOverlay.remove();
+                    showResultToast(`成功添加 ${name}！`);
+                } else {
+                    alert('保存失败，请重试');
+                }
+            });
+            modalOverlay.addEventListener('click', (e) => e.target === modalOverlay && modalOverlay.remove());
+        }
+
+        function showResultToast(msg) {
+            const toast = document.createElement('div');
+            toast.className = 'ai-result-toast';
+            toast.innerHTML = `<i class="fas fa-paw"></i> ${msg}`;
+            document.body.appendChild(toast);
+            setTimeout(() => { toast.style.opacity=0; setTimeout(()=>toast.remove(),500); },3000);
+        }
+
+        function bindEvents() {
+            document.getElementById('applyFilter').addEventListener('click', filterPets);
+            document.getElementById('resetFilter').addEventListener('click', resetFilter);
+            document.getElementById('aiRecommend').addEventListener('click', showAIRecommendModal);
+        }
+
+        // ==================== 寻宠记模块脚本 ====================
+        function initFindPet() {
+            let isLoggedIn = false;
+            const petData = [
+                [
+                    {id:1,name:"旺财",type:"狗狗",typeValue:"dog",location:"北京市朝阳区望京SOHO附近",time:"2024-03-20 18:30",feature:"金毛犬，公，2岁，脖子上有红色项圈",image:"https://picsum.photos/seed/dog1/600/400",lostInfo:"走失当天傍晚在望京SOHO附近小公园走失",contact:"13800138000"},
+                    {id:2,name:"咪咪",type:"猫咪",typeValue:"cat",location:"上海市浦东新区张江高科技园区",time:"2024-03-19 09:15",feature:"橘猫，母，1岁，左耳有小缺口",image:"https://picsum.photos/seed/cat1/600/400",lostInfo:"从阳台跳出去走失",contact:"13900139000"}
+                ]
+            ];
+
+            let currentPage = 0;
+            const petList = document.getElementById('pet-list');
+            const loadMoreBtn = document.getElementById('load-more-btn');
+
+            function createPetCard(pet) {
+                return `
+                <div class="bg-white rounded-xl overflow-hidden shadow-custom hover:shadow-lg transition-custom animate-fadeIn" data-pet-id="${pet.id}">
+                    <div class="h-48 overflow-hidden cursor-pointer" onclick="showFindPetDetail(${pet.id})">
+                        <img src="${pet.image}" alt="${pet.name}" class="w-full h-full object-cover object-center-top hover:scale-105 transition-custom" style="object-position: center top;">
+                    </div>
+                    <div class="p-5">
+                        <div class="flex justify-between items-start mb-2">
+                            <h4 class="text-lg font-bold text-primary">${pet.name}</h4>
+                            <span class="bg-primary/20 text-primary text-xs px-2 py-1 rounded-full">${pet.type}</span>
+                        </div>
+                        <div class="space-y-2 text-sm text-gray-700 mb-4">
+                            <p><i class="fa fa-map-marker text-primary mr-2"></i> 走失地点：${pet.location}</p>
+                            <p><i class="fa fa-calendar text-primary mr-2"></i> 走失时间：${pet.time}</p>
+                        </div>
+                        <button class="text-primary hover:text-secondary transition-custom text-sm font-medium contact-owner-btn" data-contact="${pet.contact || ''}">
+                            <i class="fa fa-phone mr-1"></i> 联系主人
+                        </button>
+                    </div>
+                </div>
+                `;
+            }
+
+            function loadNextPage() {
+                if (currentPage >= petData.length) { alert("已加载全部"); return; }
+                petData[currentPage].forEach(pet => petList.insertAdjacentHTML('beforeend', createPetCard(pet)));
+                currentPage++;
+            }
+
+            loadMoreBtn.addEventListener('click', loadNextPage);
+            document.getElementById('lost-date').valueAsDate = new Date();
+            loadNextPage();
+        }
+
+        window.showFindPetDetail = function(id) {
+            const modal = document.getElementById('pet-detail-modal');
+            modal.classList.remove('hidden');
+        }
+
+         // ==================== 爱心捐赠模块脚本 ====================
+        // 金额选择交互
+        const amountBtns = document.querySelectorAll(".donation-amount-btn");
+        const customBtn = document.getElementById("customAmountBtn");
+        const customInputWrapper = document.getElementById("customInputWrapper");
+        const customInput = document.getElementById("customAmountInput");
+        const displayAmountEls = document.querySelectorAll("#displayAmount, #displayAmountAlipay");
+        let selectedAmount = "50";
+        let selectedPay = "wechat";
+
+        amountBtns.forEach(btn => {
+            btn.addEventListener("click", () => {
+                amountBtns.forEach(b => b.classList.remove("active"));
+                btn.classList.add("active");
+                
+                if (btn.dataset.amount === "custom") {
+                    customInputWrapper.classList.remove("hidden");
+                    selectedAmount = "custom";
+                } else {
+                    customInputWrapper.classList.add("hidden");
+                    selectedAmount = btn.dataset.amount;
+                    updateDisplayAmount(selectedAmount);
+                }
+            });
+        });
+
+        customInput.addEventListener("input", () => {
+            updateDisplayAmount(customInput.value || "自定义");
+        });
+
+        function updateDisplayAmount(amount) {
+            displayAmountEls.forEach(el => {
+                el.textContent = amount;
+            });
+        }
+       // 用途选择交互
+        document.querySelectorAll(".purpose-tag").forEach(tag => {
+            tag.addEventListener("click", () => {
+                document.querySelectorAll(".purpose-tag").forEach(t => {
+                    t.classList.remove("active");
+                    t.classList.add("inactive");
+                });
+                tag.classList.remove("inactive");
+                tag.classList.add("active");
+            });
+        });
+
+        // 支付方式切换交互
+        document.querySelectorAll(".pay-method-btn").forEach(btn => {
+            btn.addEventListener("click", () => {
+                document.querySelectorAll(".pay-method-btn").forEach(b => {
+                    b.classList.remove("active");
+                    b.classList.add("inactive");
+                });
+                btn.classList.remove("inactive");
+                btn.classList.add("active");
+                selectedPay = btn.dataset.pay;
+
+                document.querySelectorAll(".pay-content").forEach(content => {
+                    content.classList.add("hidden");
+                });
+                if (selectedPay === "wechat") {
+                    document.getElementById("wechatContent").classList.remove("hidden");
+                } else if (selectedPay === "alipay") {
+                    document.getElementById("alipayContent").classList.remove("hidden");
+                } else if (selectedPay === "bank") {
+                    document.getElementById("bankContent").classList.remove("hidden");
+                }
+            });
+        });
+
+        // 【修改后逻辑】
+        // 1. 确认捐款信息：只提示去支付，不提示成功
+        document.getElementById("confirmDonateBtn").addEventListener("click", () => {
+            let finalAmount = selectedAmount;
+            if (selectedAmount === "custom") {
+                finalAmount = customInput.value.trim() || "未输入金额";
+                if (!customInput.value.trim()) {
+                    alert("请输入自定义捐赠金额！");
+                    return;
+                }
+            }
+            alert(`请根据页面展示的方式完成支付：\n捐赠金额：¥${finalAmount}\n支付方式：${selectedPay === "wechat" ? "微信支付" : selectedPay === "alipay" ? "支付宝" : "银行卡转账"}\n\n支付完成后请点击【已完成支付】`);
+        });
+
+        // 2. 已完成支付：用户实际支付后点击，才提示捐款成功
+        document.getElementById("successDonateBtn").addEventListener("click", () => {
+            let finalAmount = selectedAmount;
+            if (selectedAmount === "custom") {
+                finalAmount = customInput.value.trim() || "未输入金额";
+                if (!customInput.value.trim()) {
+                    alert("请先输入自定义捐赠金额并完成支付！");
+                    return;
+                }
+            }
+            alert(`✅ 感谢您的爱心捐赠！\n捐赠金额：¥${finalAmount}\n我们将尽快核实到账信息，感恩您的善意 ❤️`);
+        });
+
+        // ==================== 用户登录注册功能 ====================
+    let currentUser = null;
+
+    // 检查登录状态
+    async function checkLoginStatus() {
+        try {
+            const response = await fetch('../api/user.php?action=profile');
+            const result = await response.json();
+            if (result.success) {
+                currentUser = result.data;
+                updateUserSection();
+            }
+        } catch (error) {
+            console.log('未登录');
+        }
+    }
+
+    // 更新用户区域显示
+    function updateUserSection() {
+        const userSection = document.getElementById('userSection');
+        if (currentUser) {
+            userSection.innerHTML = `
+                <span class="text-white">${currentUser.nickname || currentUser.username}</span>
+                <button id="logoutBtn" class="bg-red-500 text-white px-4 py-2 rounded-full font-bold hover:bg-red-600 transition-custom">
+                    <i class="fas fa-sign-out-alt mr-1"></i>退出
+                </button>
+            `;
+            document.getElementById('logoutBtn').addEventListener('click', logout);
+        } else {
+            userSection.innerHTML = `
+                <button id="loginBtn" class="bg-accent text-primary px-4 py-2 rounded-full font-bold hover:bg-white transition-custom">
+                    <i class="fas fa-user mr-1"></i>登录
+                </button>
+            `;
+            document.getElementById('loginBtn').addEventListener('click', showLoginModal);
+        }
+    }
+
+
+
+    // 退出登录
+    async function logout() {
+        try {
+            await fetch('../api/user.php?action=logout');
+            currentUser = null;
+            updateUserSection();
+            alert('已退出登录');
+        } catch (error) {
+            console.error('退出失败:', error);
+        }
+    }
+
+    // 页面加载时检查登录状态
+    document.addEventListener('DOMContentLoaded', () => {
+        checkLoginStatus();
+        document.getElementById('loginBtn')?.addEventListener('click', showLoginModal);
+    });
+
+    // ==================== 爱心助力弹窗功能 ====================
+    function openModal(modalId) {
+        const modal = document.getElementById(modalId);
+        if (modal) {
+            modal.classList.remove('hidden');
+            document.body.style.overflow = 'hidden';
+        }
+    }
+
+    function closeModal(modalId) {
+        const modal = document.getElementById(modalId);
+        if (modal) {
+            modal.classList.add('hidden');
+            document.body.style.overflow = '';
+        }
+    }
+
+    // 点击弹窗外部关闭
+    document.querySelectorAll('[id$="Modal"]').forEach(modal => {
+        modal.addEventListener('click', (e) => {
+            if (e.target === modal) {
+                closeModal(modal.id);
+            }
+        });
+    });
+
+    // 寄养家庭表单提交
+    document.getElementById('fosterForm')?.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const formData = new FormData(e.target);
+        const data = {
+            name: formData.get('name'),
+            phone: formData.get('phone'),
+            address: formData.get('address'),
+            animal_types: Array.from(formData.getAll('animal_type')),
+            experience: formData.get('experience'),
+            type: 'foster'
+        };
+        
+        try {
+            const response = await fetch('../api/submit_foster.php', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(data)
+            });
+            const result = await response.json();
+            
+            if (result.success) {
+                alert('申请提交成功！我们会尽快与您联系。');
+                closeModal('fosterModal');
+                e.target.reset();
+            } else {
+                alert('提交失败：' + result.message);
+            }
+        } catch (error) {
+            console.error('提交错误:', error);
+            alert('提交失败，请稍后重试');
+        }
+    });
+
+    // 志愿者报名表单提交
+    document.getElementById('volunteerForm')?.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const formData = new FormData(e.target);
+        const data = {
+            name: formData.get('name'),
+            phone: formData.get('phone'),
+            age: formData.get('age'),
+            available_times: Array.from(formData.getAll('time')),
+            skills: formData.get('skills'),
+            type: 'volunteer'
+        };
+        
+        try {
+            const response = await fetch('../api/submit_volunteer.php', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(data)
+            });
+            const result = await response.json();
+            
+            if (result.success) {
+                alert('报名成功！感谢您的爱心，我们会尽快与您联系。');
+                closeModal('volunteerModal');
+                e.target.reset();
+            } else {
+                alert('提交失败：' + result.message);
+            }
+        } catch (error) {
+            console.error('提交错误:', error);
+            alert('提交失败，请稍后重试');
+        }
+    });
+
+    // 分享功能
+    function shareToWechat() {
+        alert('请使用微信扫一扫功能分享此页面给朋友');
+    }
+
+    function shareToMoments() {
+        alert('请截图后分享到朋友圈，让更多人了解流浪动物救助');
+    }
+
+    function copyLink() {
+        const url = window.location.href;
+        navigator.clipboard.writeText(url).then(() => {
+            alert('链接已复制到剪贴板！');
+        }).catch(() => {
+            alert('复制失败，请手动复制页面链接');
+        });
+    };
+
+    // 联系我们弹窗
+    function showContactModal() {
+        const modal = document.getElementById('contactModal');
+        modal.style.display = 'flex';
+    }
+
+    function closeContactModal() {
+        const modal = document.getElementById('contactModal');
+        modal.style.display = 'none';
+    }
+
+    // 财务公开弹窗（页脚调用）
+    function showFinanceModalFooter() {
+        const modal = document.getElementById('financeModal');
+        modal.style.display = 'flex';
+    }
+
+    function closeFinanceModal() {
+        const modal = document.getElementById('financeModal');
+        modal.style.display = 'none';
+    }
+
+    // 点击弹窗外部关闭
+    document.addEventListener('click', function(e) {
+        const contactModal = document.getElementById('contactModal');
+        const financeModal = document.getElementById('financeModal');
+        if (e.target === contactModal) {
+            closeContactModal();
+        }
+        if (e.target === financeModal) {
+            closeFinanceModal();
+        }
+    });
+
+    // 检测是否从关于我们页面或救助站页面跳转过来，显示返回按钮
+    (function checkBackButton() {
+        console.log('main.html checkBackButton running');
+        console.log('Current URL:', window.location.href);
+        console.log('Search params:', window.location.search);
+        const urlParams = new URLSearchParams(window.location.search);
+        const from = urlParams.get('from');
+        console.log('from parameter:', from);
+        
+        if (from === 'about' || from === 'save_stations') {
+            console.log('Creating back button for:', from);
+            // 创建返回按钮
+            const backBtn = document.createElement('button');
+            backBtn.id = 'backToAboutBtn';
+            backBtn.innerHTML = '← 返回上一步';
+            backBtn.style.cssText = `
+                position: fixed;
+                left: 20px;
+                top: 100px;
+                background: linear-gradient(135deg, #8B5A2B 0%, #6d4c2a 100%);
+                color: white;
+                border: none;
+                border-radius: 30px;
+                padding: 12px 24px;
+                font-size: 14px;
+                font-weight: 600;
+                cursor: pointer;
+                box-shadow: 0 6px 20px rgba(139, 90, 43, 0.4);
+                z-index: 1000;
+                transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+                display: flex;
+                align-items: center;
+                gap: 6px;
+            `;
+            
+            // 添加悬停效果
+            backBtn.onmouseover = function() {
+                this.style.background = 'linear-gradient(135deg, #6d4c2a 0%, #8B5A2B 100%)';
+                this.style.transform = 'translateX(8px) scale(1.05)';
+                this.style.boxShadow = '0 8px 25px rgba(139, 90, 43, 0.5)';
+            };
+            backBtn.onmouseout = function() {
+                this.style.background = 'linear-gradient(135deg, #8B5A2B 0%, #6d4c2a 100%)';
+                this.style.transform = 'translateX(0) scale(1)';
+                this.style.boxShadow = '0 6px 20px rgba(139, 90, 43, 0.4)';
+            };
+            
+            // 添加点击动画
+            backBtn.onmousedown = function() {
+                this.style.transform = 'translateX(8px) scale(0.95)';
+            };
+            backBtn.onmouseup = function() {
+                this.style.transform = 'translateX(8px) scale(1.05)';
+            };
+            
+            // 点击返回
+            backBtn.onclick = function() {
+                if (from === 'save_stations') {
+                    window.location.href = 'save_stations.html#join-us';
+                } else {
+                    window.location.href = 'about.html#public-welfare';
+                }
+            };
+            
+            document.body.appendChild(backBtn);
+        }
+    })();
+</script>
+
+<!-- AI宠物助手 -->
+<link rel="stylesheet" href="../css/ai-chat.css">
+<script src="../js/ai-chat.js"></script>
+</body>
+</html>

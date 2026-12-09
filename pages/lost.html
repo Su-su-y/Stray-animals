@@ -1,0 +1,628 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>寻宠记 - 走失动物记录平台</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdn.jsdelivr.net/npm/font-awesome@4.7.0/css/font-awesome.min.css" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/axios@1.6.7/dist/axios.min.js"></script>
+    
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        primary: '#D4A373',
+                        secondary: '#B98B57',
+                        accent: '#8C5E24',
+                        neutral: '#FEFAE0',
+                        dark: '#333333',
+                    },
+                    fontFamily: {
+                        sans: ['Inter', 'system-ui', 'sans-serif'],
+                    },
+                    zIndex: {
+                        '60': '60',
+                        '70': '70',
+                    }
+                }
+            }
+        }
+    </script>
+    
+    <style type="text/tailwindcss">
+        @layer utilities {
+            .content-auto {
+                content-visibility: auto;
+            }
+            .shadow-custom {
+                box-shadow: 0 4px 20px rgba(185, 139, 87, 0.15);
+            }
+            .transition-custom {
+                transition: all 0.3s ease-in-out;
+            }
+            .animate-fadeIn {
+                animation: fadeIn 0.5s ease-in-out;
+            }
+            @keyframes fadeIn {
+                from { opacity: 0; transform: translateY(10px); }
+                to { opacity: 1; transform: translateY(0); }
+            }
+            .animate-zoomIn {
+                animation: zoomIn 0.3s ease-in-out;
+            }
+            @keyframes zoomIn {
+                from { opacity: 0; transform: scale(0.95); }
+                to { opacity: 1; transform: scale(1); }
+            }
+            .modal-backdrop {
+                backdrop-filter: blur(2px);
+            }
+        }
+    </style>
+</head>
+<body class="bg-neutral min-h-screen font-sans text-dark relative">
+
+<!-- 单独的返回首页按钮 -->
+<button onclick="location.href='main.html'" 
+style="
+position: fixed; 
+top: 20px; 
+left: 20px; 
+z-index: 9999; 
+background: #f0a868; 
+color: white; 
+border: none; 
+border-radius: 50px; 
+padding: 10px 20px; 
+font-size: 16px; 
+font-weight: bold; 
+cursor: pointer;
+box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+">🏠 返回</button>
+
+    <nav id="navbar" class="bg-primary/95 backdrop-blur-sm fixed top-0 left-0 w-full z-50 transition-custom">
+        <div class="container mx-auto px-4 py-3 flex justify-between items-center">
+            <div class="flex items-center space-x-2">
+                <i class="fa fa-paw text-accent text-2xl"></i>
+                <h1 class="text-xl md:text-2xl font-bold text-white">寻宠记</h1>
+            </div>
+
+        </div>
+    </nav>
+
+    <div id="pet-detail-modal" class="fixed inset-0 bg-black/60 flex items-center justify-center z-70 hidden animate-fadeIn modal-backdrop">
+        <div class="bg-white rounded-xl p-6 md:p-8 w-full max-w-4xl max-h-[90vh] overflow-y-auto animate-zoomIn relative">
+            <div class="flex justify-between items-center mb-6">
+                <h2 class="text-2xl font-bold text-accent" id="detail-title">宠物详情</h2>
+                <button id="close-detail" class="text-gray-50 hover:text-accent transition-custom">
+                    <i class="fa fa-times text-xl"></i>
+                </button>
+            </div>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+                <div class="rounded-xl overflow-hidden shadow-custom">
+                    <img id="detail-image" src="" alt="宠物详情图" class="w-full h-auto object-cover">
+                </div>
+                <div class="space-y-4">
+                    <div class="flex items-center space-x-3 flex-wrap">
+                        <span id="detail-type" class="bg-primary/20 text-accent text-sm px-3 py-1 rounded-full"></span>
+                        <span class="text-gray-500 text-sm" id="detail-time"></span>
+                    </div>
+                    <div class="space-y-3 text-gray-700">
+                        <div>
+                            <h4 class="font-semibold text-accent mb-1">走失地点</h4>
+                            <p id="detail-location" class="flex items-center"><i class="fa fa-map-marker text-primary mr-2"></i></p>
+                        </div>
+                        <div>
+                            <h4 class="font-semibold text-accent mb-1">宠物特征</h4>
+                            <p id="detail-feature" class="flex items-start"><i class="fa fa-info-circle text-primary mr-2 mt-1"></i></p>
+                        </div>
+                        <div>
+                            <h4 class="font-semibold text-accent mb-1">走失详情</h4>
+                            <p id="detail-lost-info" class="flex items-start"><i class="fa fa-book text-primary mr-2 mt-1"></i></p>
+                        </div>
+                        <div class="pt-2 border-t border-primary/20">
+                            <h4 class="font-semibold text-accent mb-1">联系主人</h4>
+                            <p class="flex items-center text-accent font-medium" id="contact-display">
+                                <i class="fa fa-phone mr-2"></i>
+                                <span>请登录后查看完整联系方式</span>
+                            </p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <main class="container mx-auto px-4 pt-24 pb-16 relative z-10">
+        <section class="mb-12 bg-gradient-to-r from-primary/20 to-secondary/20 rounded-2xl p-8 md:p-12 shadow-custom">
+            <div class="max-w-3xl mx-auto text-center">
+                <h2 class="text-[clamp(1.8rem,4vw,3rem)] font-bold text-accent mb-4">帮助走失的毛孩子回家</h2>
+                <p class="text-lg text-gray-700 mb-8">记录走失动物信息，让每一个生命都能被温柔以待</p>
+                <button id="publish-btn" class="bg-accent text-white px-6 py-3 rounded-lg font-medium hover:bg-accent/90 transition-custom shadow-lg">
+                    <i class="fa fa-plus-circle mr-2"></i>发布走失信息
+                </button>
+            </div>
+        </section>
+
+        <section id="publish-form-section" class="mb-12 bg-white rounded-xl p-6 md:p-8 shadow-custom hidden animate-fadeIn relative">
+            <h3 class="text-xl font-bold text-accent mb-6 border-b border-primary/30 pb-2">发布走失动物信息</h3>
+            <form id="pet-form" class="space-y-6">
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-1" for="pet-name">宠物名称</label>
+                        <input type="text" id="pet-name" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary focus:border-primary outline-none transition-custom" placeholder="例如：旺财、咪咪" required>
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-1" for="pet-type">宠物类型</label>
+                        <select id="pet-type" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary focus:border-primary outline-none transition-custom" required>
+                            <option value="">请选择宠物类型</option>
+                            <option value="dog">狗狗</option>
+                            <option value="cat">猫咪</option>
+                            <option value="bird">鸟类</option>
+                            <option value="rabbit">兔子</option>
+                            <option value="other">其他</option>
+                        </select>
+                    </div>
+                </div>
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-1" for="pet-breed">品种/特征</label>
+                    <input type="text" id="pet-breed" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary focus:border-primary outline-none transition-custom" placeholder="例如：金毛、橘猫、白色带黑斑点" required>
+                </div>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-1" for="lost-date">走失日期</label>
+                        <input type="date" id="lost-date" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary focus:border-primary outline-none transition-custom" required>
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-1" for="lost-time">走失时间</label>
+                        <input type="time" id="lost-time" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary focus:border-primary outline-none transition-custom" required>
+                    </div>
+                </div>
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-1" for="lost-location">走失地点</label>
+                    <div class="relative">
+                        <input type="text" id="lost-location" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary focus:border-primary outline-none transition-custom" placeholder="请输入详细走失地点" required>
+                        <i class="fa fa-map-marker absolute right-3 top-1/2 -translate-y-1/2 text-primary"></i>
+                        <div id="location-suggestions" class="absolute top-full left-0 right-0 bg-white border border-gray-200 rounded-lg mt-1 shadow-lg hidden z-20">
+                            <ul id="suggestions-list" class="max-h-60 overflow-y-auto"></ul>
+                        </div>
+                    </div>
+                </div>
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-1" for="pet-description">详细描述</label>
+                    <textarea id="pet-description" rows="4" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary focus:border-primary outline-none transition-custom" placeholder="请描述宠物的特征、走失时的情况、是否佩戴项圈等详细信息..." required></textarea>
+                </div>
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-1" for="pet-photo">上传宠物照片</label>
+                    <div class="flex items-center justify-center w-full">
+                        <label for="pet-photo" class="flex flex-col items-center justify-center w-full h-40 border-2 border-dashed border-gray-300 rounded-lg cursor-pointer bg-gray-50 hover:bg-primary/5 transition-custom">
+                            <div class="flex flex-col items-center justify-center pt-5 pb-6">
+                                <i class="fa fa-cloud-upload text-primary text-2xl mb-2"></i>
+                                <p class="mb-1 text-sm text-gray-600"><span class="font-semibold">点击上传</span> 或拖放文件</p>
+                                <p class="text-xs text-gray-500">支持 JPG, PNG, WEBP (最大 5MB)</p>
+                            </div>
+                            <input id="pet-photo" type="file" class="hidden" accept="image/*" />
+                        </label>
+                    </div>
+                    <div id="photo-preview" class="mt-3 hidden">
+                        <img id="preview-image" src="" alt="预览图" class="h-24 rounded-lg border border-gray-200">
+                    </div>
+                </div>
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-1" for="contact-info">联系方式</label>
+                    <input type="text" id="contact-info" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary focus:border-primary outline-none transition-custom" placeholder="电话/微信/QQ (方便好心人联系)" required>
+                </div>
+                <div class="flex justify-end space-x-4 pt-4">
+                    <button type="button" id="cancel-publish" class="px-6 py-2 border border-gray-300 rounded-lg font-medium hover:bg-gray-50 transition-custom">取消</button>
+                    <button type="submit" class="px-6 py-2 bg-accent text-white rounded-lg font-medium hover:bg-accent/90 transition-custom">
+                        <i class="fa fa-paper-plane mr-2"></i>发布信息
+                    </button>
+                </div>
+            </form>
+        </section>
+
+        <section class="mb-8">
+            <div class="flex justify-between items-center mb-6 flex-wrap gap-4">
+                <h3 class="text-xl font-bold text-accent">最新走失信息</h3>
+                <div class="flex space-x-2">
+                    <select id="filter-type" class="px-3 py-1 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary focus:border-primary outline-none transition-custom text-sm">
+                        <option value="all">所有类型</option>
+                        <option value="dog">狗狗</option>
+                        <option value="cat">猫咪</option>
+                        <option value="other">其他</option>
+                    </select>
+                    <input type="text" id="search-pet" placeholder="搜索宠物名称/地点" class="px-3 py-1 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary focus:border-primary outline-none transition-custom text-sm">
+                </div>
+            </div>
+            <div id="pet-list" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6"></div>
+            <div class="text-center mt-8">
+                <button id="load-more-btn" class="px-6 py-2 border border-primary text-accent rounded-lg font-medium hover:bg-primary/10 transition-custom">
+                    <i class="fa fa-refresh mr-2"></i>加载更多
+                </button>
+            </div>
+        </section>
+    </main>
+
+    <script>
+        let currentUser = { id: "temp-user" };
+        const petData = [
+            [
+                {id:1,name:"旺财",type:"狗狗",typeValue:"dog",location:"北京市朝阳区望京SOHO附近",time:"2024-03-20 18:30",feature:"金毛犬，公，2岁，体重约30公斤，脖子上有红色项圈，项圈上挂着刻有“旺财”名字的狗牌，右前腿有一块浅棕色斑点，性格温顺，不会咬人，会听“坐下”“握手”指令。",image:"https://picsum.photos/seed/dog1/600/400",lostInfo:"走失当天傍晚，主人带着旺财在望京SOHO附近的小公园散步，中途接电话时未看紧，旺财被一只流浪猫吸引，追着猫跑走，之后就再也没找到。走失时穿着蓝色牵引绳（已脱落），身上有刚洗过澡的沐浴露香味，大概率在望京SOHO周边小区、便利店附近活动。",contact:"13800138000"},
+                {id:2,name:"咪咪",type:"猫咪",typeValue:"cat",location:"上海市浦东新区张江高科技园区",time:"2024-03-19 09:15",feature:"橘猫，母，1岁，体重约4公斤，毛发柔软蓬松，左耳有一个小缺口（天生），眼睛是琥珀色，肚子上有一块白色毛发，平时喜欢蹭人，会发出轻微的呼噜声，不害怕陌生人，喜欢吃冻干和猫条。",image:"https://picsum.photos/seed/cat1/600/400",lostInfo:"走失当天早上，主人出门上班时，不小心忘记关阳台窗户，咪咪从阳台跳出去走失。咪咪平时经常在小区楼下的花坛、长椅附近活动，走失时未佩戴项圈，身上有轻微的猫薄荷香味，性格亲人，看到陌生人会主动靠近。",contact:"13900139000"},
+                {id:3,name:"小白",type:"兔子",typeValue:"rabbit",location:"广州市天河区天河城附近",time:"2024-03-18 14:20",feature:"白色垂耳兔，6个月大，体重约1.5公斤，耳朵下垂，眼睛是红色，毛发雪白，没有杂色，鼻子是粉色，平时喜欢吃提摩西草和胡萝卜，性格胆小，听到大声会蜷缩起来，不会咬人。",image:"https://picsum.photos/seed/rabbit1/600/400",lostInfo:"走失当天下午，主人带着小白在天河城旁边的广场晒太阳，放在便携兔笼里，中途去买水，回来后发现兔笼被风吹倒，小白不见了。小白跑得不快，大概率在天河城周边的绿化带、商铺门口附近，害怕噪音，可能会躲在草丛、墙角等隐蔽处。",contact:"13700137000"}
+            ],
+            [
+                {id:4,name:"豆豆",type:"狗狗",typeValue:"dog",location:"深圳市南山区科技园附近",time:"2024-03-17 20:10",feature:"泰迪犬，母，3岁，体重约8公斤，棕色卷毛，毛发修剪过，头顶有一撮白色毛发，戴蓝色背带式牵引绳（走失时佩戴），性格活泼，喜欢扑人，会听“过来”指令，身上有淡淡的香水味。",image:"https://picsum.photos/seed/dog2/600/400",lostInfo:"走失当天晚上，主人带着豆豆在科技园附近的人行道散步，遇到熟人闲聊，豆豆挣脱牵引绳跑走，往科技园写字楼方向跑去。豆豆平时很黏人，不会跑太远，大概率在科技园周边的写字楼大厅、便利店、公交站台附近活动，看到陌生人会摇尾巴。",contact:"13600136000"},
+                {id:5,name:"花花",type:"猫咪",typeValue:"cat",location:"杭州市西湖区湖滨路",time:"2024-03-16 11:25",feature:"三花猫，公，2岁，体重约5公斤，身上有黑、白、橘三种颜色，尾巴有黑色环纹，眼睛是绿色，左前爪有一块白色毛发，佩戴银色项圈，项圈上有联系电话（部分磨损），性格有点怕生，不主动靠近陌生人。",image:"https://picsum.photos/seed/cat2/600/400",lostInfo:"走失当天上午，主人带着花花在湖滨路散步，花花看到湖里的鱼，挣脱牵引绳跑向湖边，之后就不见了。花花平时喜欢在湖边的长椅、柳树下休息，走失时天气晴朗，大概率在湖滨路周边的公园、商铺门口，听到呼唤会有回应。",contact:"13500135000"},
+                {id:6,name:"咕咕",type:"鸟类",typeValue:"bird",location:"成都市锦江区春熙路",time:"2024-03-15 16:40",feature:"虎皮鹦鹉，黄绿相间羽毛，左脚有银色脚环（刻有编号0821），嘴巴是红色，眼睛是黑色，会模仿简单的声音（比如“你好”），飞行速度不快，喜欢停在树枝、广告牌上，不怕人。",image:"https://picsum.photos/seed/bird1/600/400",lostInfo:"走失当天下午，主人带着咕咕在春熙路逛街，放在鸟笼里，不小心撞到栏杆，鸟笼门打开，咕咕飞了出去。咕咕飞不高，大概率在春熙路周边的树枝、商铺招牌、路灯上，听到主人呼唤会飞过来，喜欢吃小米和黍子。",contact:"13400134000"}
+            ],
+            [
+                {id:7,name:"团团",type:"狗狗",typeValue:"dog",location:"南京市鼓楼区新街口",time:"2024-03-14 08:50",feature:"柯基犬，公，1岁，体重约12公斤，短腿黄白双色，背部是黄色，肚子和四肢是白色，耳朵直立，尾巴短小，性格调皮，喜欢追着小球跑，佩戴黑色项圈，项圈上有反光条，晚上会发光。",image:"https://picsum.photos/seed/dog3/600/400",lostInfo:"走失当天早上，主人带着团团在新街口附近的小区楼下遛弯，团团看到一只小狗，挣脱牵引绳追了过去，之后就没回来。团团平时喜欢在小区的健身器材区、儿童游乐区活动，走失时穿着黄色小衣服，大概率在新街口周边的小区、超市附近。",contact:"13300133000"},
+                {id:8,name:"煤球",type:"猫咪",typeValue:"cat",location:"武汉市武昌区楚河汉街",time:"2024-03-13 19:30",feature:"英短蓝猫，母，2岁，体重约6公斤，毛发是纯蓝色，短毛，眼睛是黄绿色，脸部圆润，佩戴黑色项圈，项圈上挂着一个小铃铛，性格温顺，喜欢趴在人身上，不会反抗陌生人抚摸。",image:"https://picsum.photos/seed/cat3/600/400",lostInfo:"走失当天晚上，主人带着煤球在楚河汉街散步，煤球被路边的小吃香味吸引，跑向小吃街，之后就不见了。煤球平时喜欢吃鸡肉罐头，大概率在楚河汉街的小吃街、商铺里面、长椅附近，听到铃铛声可能是它。",contact:"13200132000"},
+                {id:9,name:"跳跳",type:"兔子",typeValue:"rabbit",location:"西安市碑林区钟楼",time:"2024-03-12 15:15",feature:"灰色侏儒兔，4个月大，体重约1公斤，耳朵短小，毛发是浅灰色，眼睛是黑色，鼻子是黑色，平时喜欢蹦蹦跳跳，性格活泼，不害怕陌生人，喜欢吃青菜和苹果片，不会咬人。",image:"https://picsum.photos/seed/rabbit2/600/400",lostInfo:"走失当天下午，主人带着跳跳在钟楼附近的广场玩耍，放在草地上，中途去拍照，回来后发现跳跳不见了。跳跳体型小巧，跑得不算快，大概率在钟楼周边的绿化带、花坛、游客休息区附近，可能会躲在草丛里，看到人会探出头。",contact:"13100131000"}
+            ]
+        ];
+
+        // 从数据库加载已审核的走失动物信息
+        let dbPetData = [];
+        let currentPage = 0;
+        let totalPages = 0;
+        const petsPerPage = 6;
+        
+        // 异步加载数据库数据
+        async function loadDbPets() {
+            try {
+                const response = await fetch('../api/get_lost_pets.php');
+                const result = await response.json();
+                if (result.success && result.data) {
+                    dbPetData = result.data;
+                    totalPages = Math.ceil(dbPetData.length / petsPerPage);
+                    // 清空列表并重新加载
+                    petList.innerHTML = '';
+                    currentPage = 0;
+                    loadNextPage();
+                }
+            } catch (error) {
+                console.error('加载数据失败:', error);
+            }
+        }
+        
+        // 页面加载时从数据库获取数据
+        loadDbPets();
+        
+        const dynamicPetData = JSON.parse(localStorage.getItem("allPets")) || [];
+        const petList = document.getElementById('pet-list');
+        const loadMoreBtn = document.getElementById('load-more-btn');
+
+        function createPetCard(pet) {
+            // 审核状态样式
+            let statusBadge = '';
+            if (pet.isApproved === 0) {
+                statusBadge = '<span class="bg-yellow-100 text-yellow-800 text-xs px-2 py-1 rounded-full ml-2">待审核</span>';
+            } else if (pet.isApproved === 2) {
+                statusBadge = '<span class="bg-red-100 text-red-800 text-xs px-2 py-1 rounded-full ml-2">已拒绝</span>';
+            }
+            
+            return `
+            <div class="bg-white rounded-xl overflow-hidden shadow-custom hover:shadow-lg transition-custom animate-fadeIn" data-pet-id="${pet.id}">
+                <div class="aspect-[4/3] overflow-hidden cursor-pointer relative" onclick="showPetDetail(${pet.id})">
+                    <img src="${pet.image}" alt="${pet.name}" class="w-full h-full object-cover hover:scale-105 transition-custom" onerror="this.src='https://picsum.photos/seed/default/600/400'">
+                    ${pet.isApproved === 0 ? '<div class="absolute top-2 right-2 bg-yellow-500 text-white text-xs px-2 py-1 rounded">待审核</div>' : ''}
+                    ${pet.isApproved === 2 ? '<div class="absolute top-2 right-2 bg-red-500 text-white text-xs px-2 py-1 rounded">已拒绝</div>' : ''}
+                </div>
+                <div class="p-5">
+                    <div class="flex justify-between items-start mb-2">
+                        <h4 class="text-lg font-bold text-accent">${pet.name}</h4>
+                        <span class="bg-primary/20 text-accent text-xs px-2 py-1 rounded-full">${pet.type}</span>
+                    </div>
+                    <div class="space-y-2 text-sm text-gray-700 mb-4">
+                        <p><i class="fa fa-map-marker text-primary mr-2"></i> 走失地点：${pet.location}</p>
+                        <p><i class="fa fa-calendar text-primary mr-2"></i> 走失时间：${pet.time}</p>
+                        <p><i class="fa fa-info-circle text-primary mr-2"></i> 特征：${pet.feature.length > 30 ? pet.feature.substring(0, 30) + '...' : pet.feature}</p>
+                    </div>
+                    <div class="flex justify-start items-center">
+                        <button class="text-accent hover:text-secondary transition-custom text-sm font-medium contact-owner-btn" data-contact="${pet.contact || ''}">
+                            <i class="fa fa-phone mr-1"></i> 联系主人
+                        </button>
+                    </div>
+                </div>
+            </div>
+            `;
+        }
+
+        function loadNextPage() {
+            if (currentPage >= totalPages) {
+                alert("已经加载全部走失信息啦！");
+                return;
+            }
+            // 从数据库数据加载
+            const start = currentPage * petsPerPage;
+            const end = start + petsPerPage;
+            const nextPageData = dbPetData.slice(start, end);
+            nextPageData.forEach(pet => {
+                petList.insertAdjacentHTML('beforeend', createPetCard(pet));
+            });
+            currentPage++;
+            if (currentPage >= totalPages) {
+                loadMoreBtn.disabled = true;
+                loadMoreBtn.classList.add('opacity-50', 'cursor-not-allowed');
+                loadMoreBtn.innerHTML = '<i class="fa fa-check mr-2"></i>已加载全部';
+            }
+            bindContactOwnerEvents();
+            filterAndSearchPets();
+        }
+
+        function bindContactOwnerEvents() {
+            document.querySelectorAll('.contact-owner-btn').forEach(btn => {
+                btn.addEventListener('click', function(e) {
+                    e.stopPropagation();
+                    const contact = this.getAttribute('data-contact');
+                    if (contact) {
+                        alert(`主人联系方式：${contact}\n请尽快联系主人，帮助毛孩子回家！`);
+                    } else {
+                        alert('该宠物暂无公开联系方式，请查看详情页获取更多信息！');
+                    }
+                });
+            });
+        }
+
+        const petDetailModal = document.getElementById('pet-detail-modal');
+        const closeDetail = document.getElementById('close-detail');
+        const detailTitle = document.getElementById('detail-title');
+        const detailImage = document.getElementById('detail-image');
+        const detailType = document.getElementById('detail-type');
+        const detailTime = document.getElementById('detail-time');
+        const detailLocation = document.getElementById('detail-location');
+        const detailFeature = document.getElementById('detail-feature');
+        const detailLostInfo = document.getElementById('detail-lost-info');
+        const contactDisplay = document.getElementById('contact-display');
+
+        function showPetDetail(petId) {
+            let pet = null;
+            let contact = '';
+            // 先从数据库数据中查找
+            const foundDb = dbPetData.find(item => item.id === petId);
+            if (foundDb) {
+                pet = foundDb;
+                contact = foundDb.contact || '';
+            }
+            // 如果没找到，从静态数据中查找（兼容旧数据）
+            if (!pet) {
+                for (let page of petData) {
+                    const found = page.find(item => item.id === petId);
+                    if (found) {
+                        pet = found;
+                        contact = found.contact || '';
+                        break;
+                    }
+                }
+            }
+            if (!pet) {
+                const found = dynamicPetData.find(item => item.id === petId);
+                if (found) {
+                    pet = found;
+                    contact = found.contact || '';
+                }
+            }
+            if (!pet) return;
+            detailTitle.textContent = `${pet.name} - 走失详情`;
+            detailImage.src = pet.image;
+            detailImage.alt = `${pet.name}详情图`;
+            detailType.textContent = pet.type;
+            detailTime.textContent = `走失时间：${pet.time}`;
+            detailLocation.textContent = pet.location;
+            detailFeature.textContent = pet.feature;
+            detailLostInfo.textContent = pet.lostInfo || `该宠物于${pet.time}在${pet.location}走失，特征：${pet.feature}。主人非常着急，如有线索请联系主人。`;
+            contactDisplay.innerHTML = `<i class="fa fa-phone mr-2"></i><span>主人联系方式：<strong>${contact}</strong></span>`;
+            petDetailModal.classList.remove('hidden');
+            document.body.style.overflow = 'hidden';
+        }
+
+        function closeDetailModal() {
+            petDetailModal.classList.add('hidden');
+            document.body.style.overflow = '';
+        }
+        closeDetail.addEventListener('click', closeDetailModal);
+        petDetailModal.addEventListener('click', (e) => {
+            if (e.target === petDetailModal) closeDetailModal();
+        });
+
+        const filterType = document.getElementById('filter-type');
+        const searchPet = document.getElementById('search-pet');
+        function filterAndSearchPets() {
+            const type = filterType.value;
+            const keyword = searchPet.value.toLowerCase().trim();
+            const allCards = document.querySelectorAll('#pet-list > div');
+            allCards.forEach(card => {
+                const petTypeEl = card.querySelector('.rounded-full');
+                const petNameEl = card.querySelector('h4');
+                const petLocationEl = card.querySelector('.fa-map-marker').parentNode;
+                if (!petTypeEl || !petNameEl || !petLocationEl) return;
+                const petType = petTypeEl.textContent.trim();
+                const petName = petNameEl.textContent.trim();
+                const petLocation = petLocationEl.textContent.replace('走失地点：', '').trim();
+                const matchType = type === 'all' || (type === 'dog' && petType === '狗狗') || (type === 'cat' && petType === '猫咪') || (type === 'other' && !['狗狗','猫咪'].includes(petType));
+                const matchSearch = keyword === '' || petName.toLowerCase().includes(keyword) || petLocation.toLowerCase().includes(keyword);
+                card.classList.toggle('hidden', !(matchType && matchSearch));
+            });
+        }
+
+        const publishBtn = document.getElementById('publish-btn');
+        const publishFormSection = document.getElementById('publish-form-section');
+        const cancelPublish = document.getElementById('cancel-publish');
+        const petForm = document.getElementById('pet-form');
+        const locationInput = document.getElementById('lost-location');
+        const locationSuggestions = document.getElementById('location-suggestions');
+        const suggestionsList = document.getElementById('suggestions-list');
+        const navbar = document.getElementById('navbar');
+        const petPhotoInput = document.getElementById('pet-photo');
+        const photoPreview = document.getElementById('photo-preview');
+        const previewImage = document.getElementById('preview-image');
+
+        petPhotoInput.addEventListener('change', function(e) {
+            const file = e.target.files[0];
+            if (file) {
+                const allowed = ['image/jpeg','image/png','image/webp'];
+                if (!allowed.includes(file.type)) {
+                    alert('仅支持 JPG、PNG、WEBP');
+                    this.value = '';
+                    return;
+                }
+                if (file.size > 5*1024*1024) {
+                    alert('图片不能超过5MB');
+                    this.value = '';
+                    return;
+                }
+                const reader = new FileReader();
+                reader.onload = e => { previewImage.src = e.target.result; photoPreview.classList.remove('hidden'); }
+                reader.readAsDataURL(file);
+            } else {
+                photoPreview.classList.add('hidden');
+                previewImage.src = '';
+            }
+        });
+
+        const locationData = ["北京市朝阳区望京SOHO","北京市海淀区中关村","上海市浦东新区陆家嘴","广州市天河区天河城","深圳市南山区科技园","杭州市西湖区湖滨","成都市锦江区春熙路"];
+
+        window.addEventListener('scroll', () => {
+            navbar.classList.toggle('py-2 shadow-md', window.scrollY > 50);
+            navbar.classList.toggle('py-3', window.scrollY <= 50);
+        });
+
+        publishBtn.addEventListener('click', () => {
+            publishFormSection.classList.remove('hidden');
+            publishFormSection.scrollIntoView({behavior:'smooth'});
+        });
+        cancelPublish.addEventListener('click', () => {
+            publishFormSection.classList.add('hidden');
+            petForm.reset();
+            photoPreview.classList.add('hidden');
+            previewImage.src = '';
+        });
+
+        locationInput.addEventListener('input', () => {
+            const v = locationInput.value.trim();
+            if (v.length < 2) { locationSuggestions.classList.add('hidden'); return; }
+            const matches = locationData.filter(loc => loc.toLowerCase().includes(v.toLowerCase()));
+            if (matches.length) {
+                suggestionsList.innerHTML = matches.map(l => `<li class="px-4 py-2 hover:bg-primary/10 cursor-pointer">${l}</li>`).join('');
+                locationSuggestions.classList.remove('hidden');
+                document.querySelectorAll('#suggestions-list li').forEach(i => {
+                    i.addEventListener('click', () => { locationInput.value = i.textContent; locationSuggestions.classList.add('hidden'); });
+                });
+            } else {
+                locationSuggestions.classList.add('hidden');
+            }
+        });
+        document.addEventListener('click', e => {
+            if (!locationInput.contains(e.target) && !locationSuggestions.contains(e.target)) locationSuggestions.classList.add('hidden');
+        });
+
+        petForm.addEventListener('submit', async e => {
+            e.preventDefault();
+            const name = document.getElementById('pet-name').value;
+            const type = document.getElementById('pet-type').value;
+            const breed = document.getElementById('pet-breed').value;
+            const date = document.getElementById('lost-date').value;
+            const time = document.getElementById('lost-time').value;
+            const loc = document.getElementById('lost-location').value;
+            const desc = document.getElementById('pet-description').value;
+            const contact = document.getElementById('contact-info').value;
+            const photo = document.getElementById('pet-photo').files[0];
+            const typeMap = {dog:'狗狗',cat:'猫咪',bird:'鸟类',rabbit:'兔子',other:'其他'};
+            
+            // 使用 FormData 上传文件
+            const formData = new FormData();
+            formData.append('name', name);
+            formData.append('type', type);
+            formData.append('breed', breed);
+            formData.append('location', loc);
+            formData.append('time', `${date} ${time}`);
+            formData.append('description', desc);
+            formData.append('contact', contact);
+            formData.append('contactName', contact);
+            if (photo) {
+                formData.append('image', photo);
+            }
+
+            try {
+                // 提交到后端数据库
+                const response = await fetch('../api/submit_lost_pet.php', {
+                    method: 'POST',
+                    body: formData
+                });
+                
+                const responseText = await response.text();
+                console.log('服务器响应:', responseText);
+                
+                let result;
+                try {
+                    result = JSON.parse(responseText);
+                } catch (e) {
+                    // 显示完整的 HTML 错误信息
+                    document.body.innerHTML = '<div style="padding:20px;"><h2>服务器错误</h2><pre style="background:#f5f5f5;padding:10px;overflow:auto;">' + responseText.replace(/</g, '&lt;').replace(/>/g, '&gt;') + '</pre></div>';
+                    return;
+                }
+                
+                if (result.success) {
+                    // 使用服务器返回的图片路径
+                    const img = result.data.img_url || 'https://picsum.photos/seed/default/600/400';
+                    
+                    // 同时保存到本地
+                    const newPet = {
+                        id: result.data.id || Date.now(),
+                        userId: currentUser.id,
+                        name: name,
+                        type: typeMap[type] || '其他',
+                        typeValue: type,
+                        location: loc,
+                        time: `${date} ${time}`,
+                        feature: breed + '，' + desc,
+                        image: img,
+                        contact: contact,
+                        lostInfo: `走失当天${time}，在${loc}走失，特征：${breed}，${desc}，主人十分着急`
+                    };
+
+                    const allPets = JSON.parse(localStorage.getItem('allPets') || '[]');
+                    allPets.unshift(newPet);
+                    localStorage.setItem('allPets', JSON.stringify(allPets));
+
+                    petList.insertAdjacentHTML('afterbegin', createPetCard(newPet));
+                    alert('发布成功！信息已提交到后台审核，审核通过后将显示在首页');
+                    
+                    petForm.reset();
+                    photoPreview.classList.add('hidden');
+                    previewImage.src = '';
+                    publishFormSection.classList.add('hidden');
+                    filterAndSearchPets();
+                } else {
+                    alert('提交失败：' + result.message);
+                }
+            } catch (error) {
+                console.error('提交错误:', error);
+                alert('提交失败：' + error.message);
+            }
+        });
+
+        document.addEventListener('DOMContentLoaded', () => {
+            // 加载本地存储的数据（用户自己发布的）
+            dynamicPetData.forEach(pet => {
+                petList.insertAdjacentHTML('afterbegin', createPetCard(pet));
+            });
+            // 数据库数据通过loadDbPets()异步加载
+            loadMoreBtn.addEventListener('click', loadNextPage);
+            filterType.addEventListener('change', filterAndSearchPets);
+            searchPet.addEventListener('input', filterAndSearchPets);
+            document.getElementById('lost-date').valueAsDate = new Date();
+        });
+
+        window.showPetDetail = showPetDetail;
+    </script>
+
+<!-- AI宠物助手 -->
+<link rel="stylesheet" href="../css/ai-chat.css">
+<script src="../js/ai-chat.js"></script>
+</body>
+</html>

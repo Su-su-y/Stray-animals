@@ -1,0 +1,1270 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>暖心救助 - 宠物救助站公益平台</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdn.jsdelivr.net/npm/font-awesome@4.7.0/css/font-awesome.min.css" rel="stylesheet">
+    <script type="text/javascript"
+        src="https://webapi.amap.com/maps?v=2.0&key=4fec0c91f7d7a70cd74952d7593034f7"></script>
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        primary: '#D4A373',
+                        secondary: '#B98B57',
+                        accent: '#8C5E24',
+                        neutral: '#FEFAE0',
+                        dark: '#333333',
+                    },
+                    fontFamily: {
+                        sans: ['Inter', 'system-ui', 'sans-serif'],
+                    },
+                }
+            }
+        }
+    </script>
+
+    <style type="text/tailwindcss">
+        @layer utilities {
+            .content-auto {
+                content-visibility: auto;
+            }
+            .shadow-custom {
+                box-shadow: 0 4px 20px rgba(185, 139, 87, 0.15);
+            }
+            .transition-custom {
+                transition: all 0.3s ease-in-out;
+            }
+            .animate-fadeIn {
+                animation: fadeIn 0.5s ease-in-out;
+            }
+            @keyframes fadeIn {
+                from { opacity: 0; transform: translateY(10px); }
+                to { opacity: 1; transform: translateY(0); }
+            }
+            .bg-gradient-custom {
+                background: linear-gradient(135deg, #94714f 0%, #8C5E24 100%);
+            }
+        }
+    </style>
+</head>
+
+<body class="bg-neutral min-h-screen font-sans text-dark">
+
+    <!-- 引入 index 页面的样式 -->
+    <link rel="stylesheet" href="../css/sy.css">
+
+    <!-- 固定头部 -->
+    <header class="site-header snap-section" style="position: fixed; top: 0; left: 0; right: 0; z-index: 1000;">
+        <div class="container header-inner">
+            <div class="logo-area">
+                <span class="logo-icon">🐾</span>
+                <div class="logo-text">
+                    <h1>希望 paws</h1>
+                    <span>流浪猫狗救助站 </span>
+                </div>
+            </div>
+            <nav class="main-nav">
+                <ul>
+                    <li><a href="../index.html">首页</a></li>
+                    <li><a href="about.html">关于我们</a></li>
+                    <li><a href="main.html">归宠驿站</a></li>
+                    <li><a href="yunyang.html">云养爱宠</a></li>
+                    <li><a href="save_stations.html">救助站</a></li>
+                    <li><a href="volunteer.html">志愿信息</a></li>
+                    <li><a href="forum.html">爱心论坛</a></li>
+                </ul>
+            </nav>
+
+            <!-- 用户菜单 -->
+            <div class="user-menu" id="userMenu">
+                <!-- 登录/注册按钮（未登录状态） -->
+                <div id="loginRegisterBtn">
+                    <button class="user-icon-btn" onclick="showLoginModal()">
+                        <span class="animal-icon">🐕</span>
+                        <span>登录/注册</span>
+                        <span class="arrow">▼</span>
+                    </button>
+                </div>
+
+                <!-- 用户信息按钮（登录后状态，默认隐藏） -->
+                <div id="userProfileBtn" style="display: none;">
+                    <button class="user-profile-btn" onclick="toggleUserDropdown()">
+                        <span class="avatar" id="headerAvatar">🐕</span>
+                        <span class="user-name" id="headerUserName">用户</span>
+                        <span class="arrow">▼</span>
+                    </button>
+                </div>
+
+                <!-- 下拉菜单 -->
+                <div class="dropdown-menu" id="userDropdown">
+                    <a href="profile.html" onclick="showProfilePage(); return false;">
+                        <span>👤</span> 个人资料
+                    </a>
+                    <a href="#" onclick="showMyPets(); return false;">
+                        <span>🐾</span> 我的关注
+                    </a>
+                    <a href="my_pets.html" onclick="return false;">
+                        <span>📝</span> 登记走失动物
+                    </a>
+                    <a href="#" onclick="showDonations(); return false;">
+                        <span>❤️</span> 捐赠记录
+                    </a>
+                    <a href="../admin/login.php">
+                        <span>⚙️</span> 管理员后台
+                    </a>
+                    <a href="#" class="logout" onclick="logout(); return false;">
+                        <span>🚪</span> 退出登录
+                    </a>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- 页面内容顶部间距 -->
+    <div style="height: 80px;"></div>
+
+    <script>
+        // 从 localStorage 获取用户信息
+        const user = JSON.parse(localStorage.getItem('user'));
+        
+        if (user) {
+            // 已登录状态
+            document.getElementById('loginRegisterBtn').style.display = 'none';
+            document.getElementById('userProfileBtn').style.display = 'block';
+            document.getElementById('headerUserName').textContent = user.username || '用户';
+            if (user.avatar) {
+                document.getElementById('headerAvatar').textContent = user.avatar;
+            }
+        }
+
+        function toggleUserDropdown() {
+            document.getElementById('userDropdown').classList.toggle('show');
+        }
+
+        // 点击外部关闭下拉菜单
+        document.addEventListener('click', function(e) {
+            const userMenu = document.getElementById('userMenu');
+            if (!userMenu.contains(e.target)) {
+                document.getElementById('userDropdown').classList.remove('show');
+            }
+        });
+
+        function logout() {
+            localStorage.removeItem('user');
+            alert('已退出登录');
+            location.reload();
+        }
+
+        function showLoginModal() {
+            window.location.href = '../index.html#login';
+        }
+
+        function showProfilePage() {
+            window.location.href = 'profile.html';
+        }
+
+        function showMyPets() {
+            window.location.href = 'my_pets.html';
+        }
+
+        function showDonations() {
+            alert('捐赠记录功能开发中...');
+        }
+    </script>
+
+    <!-- 英雄区 -->
+    <section id="hero" class="pt-28 pb-16 bg-gradient-custom text-white">
+        <div class="container mx-auto px-4">
+            <div class="max-w-4xl mx-auto text-center">
+                <h2 class="text-[clamp(2rem,5vw,3.5rem)] font-bold mb-6 leading-tight">
+                    用爱守护每一个生命<br>
+                    <span class="text-neutral/90">宠物救助，温暖同行</span>
+                </h2>
+                <p class="text-lg mb-8 max-w-2xl mx-auto text-white/90">
+                    每一个流浪的毛孩子都值得被温柔以待，我们致力于连接爱心人士与救助站，
+                    让更多流浪动物找到温暖的家。
+                </p>
+                <div class="flex flex-col sm:flex-row justify-center gap-4">
+                    <a href="#map-section"
+                        class="bg-white text-accent px-8 py-3 rounded-lg font-medium hover:bg-neutral transition-custom shadow-lg">
+                        <i class="fa fa-map-marker mr-2"></i>查找附近救助站
+                    </a>
+                    <a href="#volunteer"
+                        class="bg-transparent border-2 border-white text-white px-8 py-3 rounded-lg font-medium hover:bg-white/10 transition-custom">
+                        <i class="fa fa-heart mr-2"></i>加入志愿者
+                    </a>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 救助理念介绍 -->
+    <section id="about" class="py-16 bg-white">
+        <div class="container mx-auto px-4">
+            <div class="text-center mb-12">
+                <h3 class="text-[clamp(1.5rem,3vw,2.5rem)] font-bold text-accent mb-4">宠物救助的意义</h3>
+                <p class="text-gray-600 max-w-2xl mx-auto">每一次救助，都是对生命的尊重与守护</p>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+                <div class="bg-neutral p-6 rounded-xl shadow-custom hover:shadow-lg transition-custom">
+                    <div class="w-16 h-16 bg-primary/20 rounded-full flex items-center justify-center mb-6 mx-auto">
+                        <i class="fa fa-home text-accent text-2xl"></i>
+                    </div>
+                    <h4 class="text-xl font-bold text-accent mb-3 text-center">给予温暖的港湾</h4>
+                    <p class="text-gray-700 text-center">
+                        救助站为流浪、受伤、被遗弃的宠物提供临时的避风港，
+                        给予它们基本的生活保障和医疗救助，让它们不再颠沛流离。
+                    </p>
+                </div>
+                <div class="bg-neutral p-6 rounded-xl shadow-custom hover:shadow-lg transition-custom">
+                    <div class="w-16 h-16 bg-primary/20 rounded-full flex items-center justify-center mb-6 mx-auto">
+                        <i class="fa fa-medkit text-accent text-2xl"></i>
+                    </div>
+                    <h4 class="text-xl font-bold text-accent mb-3 text-center">提供医疗救助</h4>
+                    <p class="text-gray-700 text-center">
+                        专业的救助站配备基本的医疗设施和人员，为受伤、患病的流浪动物
+                        提供及时的治疗，减轻它们的痛苦，提高生存几率。
+                    </p>
+                </div>
+                <div class="bg-neutral p-6 rounded-xl shadow-custom hover:shadow-lg transition-custom">
+                    <div class="w-16 h-16 bg-primary/20 rounded-full flex items-center justify-center mb-6 mx-auto">
+                        <i class="fa fa-handshake-o text-accent text-2xl"></i>
+                    </div>
+                    <h4 class="text-xl font-bold text-accent mb-3 text-center">帮助寻找新家</h4>
+                    <p class="text-gray-700 text-center">
+                        救助站通过领养、寄养等方式，为康复后的动物寻找合适的领养人，
+                        让它们能够回归家庭，拥有永久的温暖和关爱。
+                    </p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 救助知识板块 -->
+    <section id="knowledge" class="py-16 bg-neutral">
+        <div class="container mx-auto px-4">
+            <div class="text-center mb-12">
+                <h3 class="text-[clamp(1.5rem,3vw,2.5rem)] font-bold text-accent mb-4">救助知识科普</h3>
+                <p class="text-gray-600 max-w-2xl mx-auto">科学救助，让爱心更有力量</p>
+            </div>
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+                <div class="bg-white p-5 rounded-xl shadow-custom hover:shadow-lg transition-custom">
+                    <i class="fa fa-shield text-accent text-3xl mb-4"></i>
+                    <h4 class="font-bold text-accent mb-2">安全接触</h4>
+                    <p class="text-sm text-gray-700">遇到流浪动物时，先保持安全距离，避免突然动作，用温和语气安抚。</p>
+                </div>
+                <div class="bg-white p-5 rounded-xl shadow-custom hover:shadow-lg transition-custom">
+                    <i class="fa fa-ambulance text-accent text-3xl mb-4"></i>
+                    <h4 class="font-bold text-accent mb-2">应急处理</h4>
+                    <p class="text-sm text-gray-700">发现受伤动物，先简单清洁伤口，用干净布包裹，尽快送往附近宠物医院。</p>
+                </div>
+                <div class="bg-white p-5 rounded-xl shadow-custom hover:shadow-lg transition-custom">
+                    <i class="fa fa-cutlery text-accent text-3xl mb-4"></i>
+                    <h4 class="font-bold text-accent mb-2">喂养注意</h4>
+                    <p class="text-sm text-gray-700">流浪动物肠胃脆弱，避免喂食高盐高油食物，优先选择易消化的猫粮/狗粮。</p>
+                </div>
+                <div class="bg-white p-5 rounded-xl shadow-custom hover:shadow-lg transition-custom">
+                    <i class="fa fa-info-circle text-accent text-3xl mb-4"></i>
+                    <h4 class="font-bold text-accent mb-2">求助渠道</h4>
+                    <p class="text-sm text-gray-700">无法独自救助时，可联系本地救助站、动物保护协会或警方协助。</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 知名救助站介绍 -->
+    <section id="famous-stations" class="py-16 bg-white">
+        <div class="container mx-auto px-4">
+            <div class="text-center mb-12">
+                <h3 class="text-[clamp(1.5rem,3vw,2.5rem)] font-bold text-accent mb-4">国内知名宠物救助站</h3>
+                <p class="text-gray-600 max-w-2xl mx-auto">这些救助站默默付出，守护着无数流浪动物的生命</p>
+            </div>
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+                <div
+                    class="bg-white rounded-xl overflow-hidden shadow-custom hover:shadow-lg transition-custom animate-fadeIn">
+                    <div class="h-48 overflow-hidden">
+                        <img src="https://picsum.photos/seed/station1/600/400" alt="北京幸运土猫救助站"
+                            class="w-full h-full object-cover hover:scale-105 transition-custom">
+                    </div>
+                    <div class="p-6">
+                        <div class="flex justify-between items-start mb-4">
+                            <h4 class="text-xl font-bold text-accent">北京幸运土猫救助站</h4>
+                            <span class="bg-primary/20 text-accent text-xs px-2 py-1 rounded-full">北京</span>
+                        </div>
+                        <p class="text-gray-700 mb-4">
+                            成立于2001年，是北京最早的民间猫咪救助组织之一，致力于流浪猫的救助、
+                            领养和绝育推广，累计救助超过10000只流浪猫。
+                        </p>
+                        <div class="space-y-2 text-sm text-gray-600">
+                            <p><i class="fa fa-map-marker text-primary mr-2"></i>地址：北京市昌平区回龙观</p>
+                            <p><i class="fa fa-phone text-primary mr-2"></i>电话：010-12345678</p>
+                            <p><i class="fa fa-globe text-primary mr-2"></i>网址：www.luckycat.org.cn</p>
+                        </div>
+                    </div>
+                </div>
+                <div
+                    class="bg-white rounded-xl overflow-hidden shadow-custom hover:shadow-lg transition-custom animate-fadeIn">
+                    <div class="h-48 overflow-hidden">
+                        <img src="https://picsum.photos/seed/station2/600/400" alt="上海领养日救助站"
+                            class="w-full h-full object-cover hover:scale-105 transition-custom">
+                    </div>
+                    <div class="p-6">
+                        <div class="flex justify-between items-start mb-4">
+                            <h4 class="text-xl font-bold text-accent">上海领养日救助站</h4>
+                            <span class="bg-primary/20 text-accent text-xs px-2 py-1 rounded-full">上海</span>
+                        </div>
+                        <p class="text-gray-700 mb-4">
+                            上海知名的流浪动物救助平台，定期举办线下领养活动，
+                            连接救助人和领养人，帮助数千只流浪动物找到温暖的家。
+                        </p>
+                        <div class="space-y-2 text-sm text-gray-600">
+                            <p><i class="fa fa-map-marker text-primary mr-2"></i>地址：上海市浦东新区张江</p>
+                            <p><i class="fa fa-phone text-primary mr-2"></i>电话：021-87654321</p>
+                            <p><i class="fa fa-globe text-primary mr-2"></i>网址：www.shanghailingyangri.com</p>
+                        </div>
+                    </div>
+                </div>
+                <div
+                    class="bg-white rounded-xl overflow-hidden shadow-custom hover:shadow-lg transition-custom animate-fadeIn">
+                    <div class="h-48 overflow-hidden">
+                        <img src="https://picsum.photos/seed/station3/600/400" alt="成都爱之家动物救助中心"
+                            class="w-full h-full object-cover hover:scale-105 transition-custom">
+                    </div>
+                    <div class="p-6">
+                        <div class="flex justify-between items-start mb-4">
+                            <h4 class="text-xl font-bold text-accent">成都爱之家动物救助中心</h4>
+                            <span class="bg-primary/20 text-accent text-xs px-2 py-1 rounded-full">成都</span>
+                        </div>
+                        <p class="text-gray-700 mb-4">
+                            由陈运莲女士创办，是西南地区最大的民间动物救助基地之一，
+                            常年救助和照顾上千只流浪猫狗，坚持不抛弃、不放弃的救助理念。
+                        </p>
+                        <div class="space-y-2 text-sm text-gray-600">
+                            <p><i class="fa fa-map-marker text-primary mr-2"></i>地址：成都市双流区永安镇</p>
+                            <p><i class="fa fa-phone text-primary mr-2"></i>电话：028-87654321</p>
+                            <p><i class="fa fa-globe text-primary mr-2"></i>网址：www.aizhijia.org</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 成功案例 -->
+    <section id="success-cases" class="py-16 bg-neutral">
+        <div class="container mx-auto px-4">
+            <div class="text-center mb-12">
+                <h3 class="text-[clamp(1.5rem,3vw,2.5rem)] font-bold text-accent mb-4">救助成功案例</h3>
+                <p class="text-gray-600 max-w-2xl mx-auto">每一个故事，都是爱与希望的见证</p>
+            </div>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+                <div class="bg-white p-6 rounded-xl shadow-custom flex gap-4">
+                    <img src="https://picsum.photos/seed/case1/200/200"
+                        class="w-24 h-24 rounded-full object-cover flex-shrink-0">
+                    <div>
+                        <h4 class="font-bold text-accent mb-2">“旺财”的回家路</h4>
+                        <p class="text-sm text-gray-700 mb-2">2025年10月，一只受伤的金毛犬在街头被发现，救助站为它治疗后，通过平台发布领养信息，1个月后被爱心家庭收养。
+                        </p>
+                        <p class="text-xs text-primary">📍 北京幸运土猫救助站</p>
+                    </div>
+                </div>
+                <div class="bg-white p-6 rounded-xl shadow-custom flex gap-4">
+                    <img src="https://picsum.photos/seed/case2/200/200"
+                        class="w-24 h-24 rounded-full object-cover flex-shrink-0">
+                    <div>
+                        <h4 class="font-bold text-accent mb-2">“咪咪”的新生</h4>
+                        <p class="text-sm text-gray-700 mb-2">2025年8月，一只流浪橘猫被救助站收留，经过绝育和疫苗接种后，成功被一位独居老人领养，成为陪伴老人的暖心伙伴。
+                        </p>
+                        <p class="text-xs text-primary">📍 上海领养日救助站</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 地图检索区域 -->
+    <section id="map-section" class="py-16 bg-white">
+        <div class="container mx-auto px-4">
+            <div class="text-center mb-12">
+                <h3 class="text-[clamp(1.5rem,3vw,2.5rem)] font-bold text-accent mb-4">查找附近的救助站</h3>
+                <p class="text-gray-600 max-w-2xl mx-auto">基于您的位置，为您推荐最近的宠物救助站</p>
+            </div>
+            <div class="bg-neutral rounded-xl shadow-custom p-6 md:p-8">
+                <div class="flex flex-col md:flex-row gap-4 mb-6">
+                    <div class="flex-1 relative">
+                        <input type="text" id="address-input" placeholder="输入您所在的市，立即为您匹配该市周边所有救助站地址信息。同时为您规划导航最佳路线" autocomplete="off"
+                            class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary focus:border-primary outline-none transition-custom">
+                        <button id="search-btn"
+                            class="absolute right-3 top-1/2 -translate-y-1/2 text-primary cursor-pointer">
+                            <i class="fa fa-search"></i>
+                        </button>
+                    </div>
+                </div>
+                <div id="map-container" style="width:100%;height:500px;border-radius:12px;border:1px solid #eee;"></div>
+                <div class="mt-2 text-xs text-gray-400 text-right">
+                    地图来源：高德地图 | 审图号：GS(2023)4677号
+                </div>
+                <div class="mt-8">
+                    <h4 class="text-lg font-bold text-accent mb-4">该市救助站列表</h4>
+                    <div id="nearby-stations" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 志愿者板块 -->
+    <section id="volunteer" class="py-16 bg-neutral">
+        <div class="container mx-auto px-4">
+            <div class="text-center mb-12">
+                <h3 class="text-[clamp(1.5rem,3vw,2.5rem)] font-bold text-accent mb-4">加入志愿者队伍</h3>
+                <p class="text-gray-600 max-w-2xl mx-auto">用你的时间和爱心，为流浪动物点亮希望</p>
+            </div>
+            <div class="bg-white rounded-xl shadow-custom p-8 max-w-3xl mx-auto">
+                <h4 class="text-xl font-bold text-accent mb-4">志愿者服务内容</h4>
+                <ul class="space-y-3 text-gray-700 mb-6">
+                    <li class="flex items-start gap-2"><i class="fa fa-check-circle text-primary mt-1"></i>
+                        照顾救助站内的流浪动物（喂食、清洁、陪伴）</li>
+                    <li class="flex items-start gap-2"><i class="fa fa-check-circle text-primary mt-1"></i>
+                        参与线下领养活动的组织与执行</li>
+                    <li class="flex items-start gap-2"><i class="fa fa-check-circle text-primary mt-1"></i>
+                        协助救助站进行物资整理与捐赠接收</li>
+                    <li class="flex items-start gap-2"><i class="fa fa-check-circle text-primary mt-1"></i>
+                        参与流浪动物的抓捕、绝育与放归（TNR）工作</li>
+                </ul>
+                <a href="volunteer.html?from=save_stations"
+                    class="w-full block text-center bg-accent text-white py-3 rounded-lg font-medium hover:bg-accent/90 transition-custom">
+                    <i class="fa fa-heart mr-2"></i>立即报名成为志愿者
+                </a>
+            </div>
+        </div>
+    </section>
+
+    <!-- 呼吁行动 -->
+    <section class="py-16 bg-gradient-custom text-white" id="join-us">
+        <div class="container mx-auto px-4 text-center">
+            <h3 class="text-[clamp(1.5rem,3vw,2.5rem)] font-bold mb-6">加入我们，一起守护毛孩子</h3>
+            <p class="text-lg mb-8 max-w-2xl mx-auto text-white/90">
+                您的一份爱心，就能改变一个生命的命运。无论是捐赠、领养、寄养还是志愿服务，
+                每一种方式都能为流浪动物带来希望。
+            </p>
+            <div class="flex flex-col sm:flex-row justify-center gap-4">
+                <a href="main.html?from=save_stations#donate"
+                    class="bg-white text-accent px-8 py-3 rounded-lg font-medium hover:bg-neutral transition-custom shadow-lg">
+                    <i class="fa fa-donate mr-2"></i>我要捐赠
+                </a>
+                <a href="main.html?from=save_stations#adopt"
+                    class="bg-white text-accent px-8 py-3 rounded-lg font-medium hover:bg-neutral transition-custom shadow-lg">
+                    <i class="fa fa-paw mr-2"></i>我要领养
+                </a>
+                <a href="volunteer.html?from=save_stations"
+                    class="bg-white text-accent px-8 py-3 rounded-lg font-medium hover:bg-neutral transition-custom shadow-lg">
+                    <i class="fa fa-hand-paper-o mr-2"></i>我要志愿
+                </a>
+            </div>
+        </div>
+    </section>
+
+    <style>
+        /* 极简页脚样式 */
+        .simple-footer {
+            background: #faf8f5;
+            text-align: center;
+            padding: 20px 0;
+            margin-top: 0;
+            font-size: 0.9rem;
+            color: #666;
+            border-top: 1px solid #f2c29b;
+        }
+
+        .simple-footer a {
+            color: #8B5A2B;
+            text-decoration: none;
+            margin: 0 6px;
+        }
+    </style>
+
+    <!-- 极简页脚 -->
+    <footer class="simple-footer">
+        <p>© 2026 希望 paws · 专注流浪动物保护</p>
+        <p>
+            <a href="./about.html">关于我们</a> |
+            <a href="javascript:void(0)" onclick="showContactModal()">联系我们</a> |
+            <a href="javascript:void(0)" onclick="showFinanceModalFooter()">财务公开</a>
+        </p>
+    </footer>
+
+    <!-- 联系我们弹窗 -->
+    <div id="contactModal" style="display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.5); z-index: 10000; justify-content: center; align-items: center;">
+        <div style="background: white; padding: 30px; border-radius: 20px; max-width: 500px; width: 90%; max-height: 80vh; overflow-y: auto; position: relative; box-shadow: 0 10px 40px rgba(0,0,0,0.3);">
+            <button onclick="closeContactModal()" style="position: absolute; top: 15px; right: 15px; background: none; border: none; font-size: 1.5rem; cursor: pointer; z-index: 10;">✕</button>
+            <h2 style="color: #2f5d62; margin-bottom: 20px; text-align: center;">📞 联系我们</h2>
+            <div style="background: #f9f6f2; padding: 20px; border-radius: 15px; margin-bottom: 20px;">
+                <h3 style="color: #8B5A2B; margin-bottom: 15px;">📍 联系方式</h3>
+                <div style="margin-bottom: 15px;">
+                    <p style="margin-bottom: 8px;"><strong>地址：</strong>江苏省淮安市清江浦区希望 paws 流浪动物救助基地</p>
+                    <p style="margin-bottom: 8px;"><strong>电话：</strong>15161779596（工作日 9:00-18:00）</p>
+                    <p style="margin-bottom: 8px;"><strong>邮箱：</strong>contact@hopepaws.org</p>
+                </div>
+            </div>
+            <div style="background: #fff8f0; padding: 20px; border-radius: 15px; margin-bottom: 20px;">
+                <h3 style="color: #8B5A2B; margin-bottom: 15px;">💬 留言咨询</h3>
+                <p style="color: #666; font-size: 0.9rem;">如果您发现流浪动物需要救助，或者想加入我们的公益行动，请通过以下方式联系我们，让我们一起为流浪动物创造更美好的未来。</p>
+            </div>
+            <div style="text-align: center;">
+                <button onclick="closeContactModal()" style="display: inline-block; background: #8B5A2B; color: white; padding: 10px 25px; border-radius: 25px; border: none; cursor: pointer; font-size: 1rem;">OK</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 财务公示弹窗 -->
+    <div id="financeModal" style="display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.5); z-index: 10000; justify-content: center; align-items: center;">
+        <div style="background: white; padding: 30px; border-radius: 20px; max-width: 500px; width: 90%; max-height: 80vh; overflow-y: auto; position: relative; box-shadow: 0 10px 40px rgba(0,0,0,0.3);">
+            <button onclick="closeFinanceModal()" style="position: absolute; top: 15px; right: 15px; background: none; border: none; font-size: 1.5rem; cursor: pointer; z-index: 10;">✕</button>
+            <h2 style="color: #2f5d62; margin-bottom: 20px; text-align: center;">📊 财务公示</h2>
+            <div style="background: #f9f6f2; padding: 20px; border-radius: 15px; margin-bottom: 20px;">
+                <h3 style="color: #8B5A2B; margin-bottom: 15px;">2025年12月收支</h3>
+                <div style="display: flex; justify-content: space-between; margin-bottom: 10px; padding: 8px 0; border-bottom: 1px dashed #ddd;">
+                    <span>💰 捐款收入</span>
+                    <span style="color: #28a745; font-weight: bold;">+38,260元</span>
+                </div>
+                <div style="display: flex; justify-content: space-between; margin-bottom: 10px; padding: 8px 0; border-bottom: 1px dashed #ddd;">
+                    <span>🏥 医疗支出</span>
+                    <span style="color: #dc3545;">-18,200元</span>
+                </div>
+                <div style="display: flex; justify-content: space-between; margin-bottom: 10px; padding: 8px 0; border-bottom: 1px dashed #ddd;">
+                    <span>🍖 粮食支出</span>
+                    <span style="color: #dc3545;">-12,500元</span>
+                </div>
+                <div style="display: flex; justify-content: space-between; margin-bottom: 10px; padding: 8px 0; border-bottom: 1px dashed #ddd;">
+                    <span>📦 其他支出</span>
+                    <span style="color: #dc3545;">-5,270元</span>
+                </div>
+                <div style="display: flex; justify-content: space-between; padding: 12px 0; margin-top: 10px; border-top: 2px solid #8B5A2B; font-weight: bold;">
+                    <span>💵 本月结余</span>
+                    <span style="color: #28a745;">2,290元</span>
+                </div>
+            </div>
+            <p style="color: #666; font-size: 0.9rem; text-align: center; margin-bottom: 20px;">结余将滚入下月，用于救助站日常运营</p>
+            <div style="text-align: center;">
+                <button onclick="closeFinanceModal()" style="display: inline-block; background: #8B5A2B; color: white; padding: 10px 25px; border-radius: 25px; border: none; cursor: pointer; font-size: 1rem;">OK</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // 救助站数据 - 基于公开信息整理，均为中国小动物保护协会全国流浪动物救助联盟成员或真实救助机构
+        const rescueStations = [
+            // 北京
+            { name: "幸运土猫", address: "北京市朝阳区", lat: 39.9042, lng: 116.4074, phone: "info@luckycats.org.cn", city: "北京" },
+            { name: "北京爱宠救助中心", address: "北京市海淀区", lat: 39.9590, lng: 116.2982, phone: "010-88557131", city: "北京" },
+            { name: "北京平安救助小院", address: "北京市昌平区", lat: 40.2180, lng: 116.2350, phone: "请关注微信公众号", city: "北京" },
+            // 上海
+            { name: "上海报恩寺护生园", address: "上海市奉贤区青村镇沿钱公路4366号", lat: 30.9170, lng: 121.5700, phone: "13916598040", city: "上海" },
+            { name: "上海爱不释手小动物庇护中心", address: "上海市浦东新区", lat: 31.2304, lng: 121.5500, phone: "请关注微信公众号", city: "上海" },
+            { name: "上海领养日", address: "上海市静安区", lat: 31.2304, lng: 121.4737, phone: "请关注官方微博", city: "上海" },
+            // 广州
+            { name: "熙熙森林猫只救助站", address: "广州市天河区", lat: 23.1291, lng: 113.2644, phone: "请关注微信公众号", city: "广州" },
+            { name: "广州市流浪动物救助中心", address: "广州市天河区沙太南路", lat: 23.1600, lng: 113.3200, phone: "请关注微信公众号", city: "广州" },
+            // 深圳
+            { name: "深圳市全心犬意小动物保护中心", address: "深圳市罗湖区领展中心城", lat: 22.5431, lng: 114.0579, phone: "请关注微信公众号", city: "深圳" },
+            { name: "深圳猫网", address: "深圳市福田区", lat: 22.5431, lng: 114.0579, phone: "0755-83228208", city: "深圳" },
+            // 成都
+            { name: "成都市爱之家小动物救助站", address: "成都市双流区永安镇景山村15组201号", lat: 30.5293, lng: 103.9406, phone: "请关注微信公众号", city: "成都" },
+            { name: "成都市爱心动物救助中心", address: "成都市温江区南熏大道1199号", lat: 30.6800, lng: 103.8500, phone: "请关注微信公众号", city: "成都" },
+            // 杭州
+            { name: "杭州市流浪动物救助站", address: "杭州市西湖区", lat: 30.2741, lng: 120.1551, phone: "请关注微信公众号", city: "杭州" },
+            // 南京
+            { name: "南京平安阿福流浪动物救助中心", address: "南京市建邺区高庙路47号", lat: 32.0000, lng: 118.7500, phone: "025-52236320", city: "南京" },
+            { name: "南京平安阿福流浪动物救助会", address: "南京市鼓楼区幕府东路晓庄村48号-3", lat: 32.0700, lng: 118.7500, phone: "请关注微信公众号", city: "南京" },
+            // 武汉
+            { name: "武汉市小动物保护协会", address: "武汉市洪山区欢乐大道白马馨居10-01号", lat: 30.5928, lng: 114.3055, phone: "请关注微信公众号", city: "武汉" },
+            { name: "武汉流浪宠物救助站", address: "武汉市江汉区新华下路122号", lat: 30.6000, lng: 114.2700, phone: "请关注微信公众号", city: "武汉" },
+            // 西安
+            { name: "西安市小动物保护协会", address: "西安市未央区天章大道北段", lat: 34.3416, lng: 108.9398, phone: "029-87217877", city: "西安" },
+            { name: "西安市救助管理站", address: "西安市长兴北路", lat: 34.3000, lng: 108.9000, phone: "029-85648021", city: "西安" },
+            // 重庆
+            { name: "重庆爱益流浪宠物小院", address: "重庆市", lat: 29.5630, lng: 106.5516, phone: "请关注微信公众号", city: "重庆" },
+            { name: "重庆市小动物保护协会", address: "重庆市渝北区", lat: 29.6000, lng: 106.5500, phone: "请关注微信公众号", city: "重庆" },
+            // 天津
+            { name: "天津市滨海新区大港油田流浪狗救助站", address: "天津市滨海新区", lat: 38.9000, lng: 117.5000, phone: "请关注微信公众号", city: "天津" },
+            { name: "天津市小动物保护协会", address: "天津市西青区", lat: 39.0500, lng: 117.1500, phone: "请关注微信公众号", city: "天津" },
+            // 苏州
+            { name: "苏州沧浪宠物救助站", address: "苏州市姑苏区", lat: 31.2989, lng: 120.5853, phone: "请关注微信公众号", city: "苏州" },
+            { name: "苏州流浪狗救助站", address: "苏州市工业园区", lat: 31.3200, lng: 120.7500, phone: "请关注微信公众号", city: "苏州" },
+            // 郑州
+            { name: "郑州流浪动物领养中心", address: "郑州市金水区", lat: 34.7466, lng: 113.6253, phone: "请关注微信公众号", city: "郑州" },
+            // 长沙
+            { name: "长沙市小动物保护协会", address: "长沙市开福区营盘东路15号", lat: 28.2280, lng: 112.9388, phone: "15388914856", city: "长沙" },
+            { name: "湖南小动物保护协会", address: "长沙市芙蓉区东岸乡合平村", lat: 28.2000, lng: 112.9500, phone: "0731-4692840", city: "长沙" },
+            // 沈阳
+            { name: "沈阳爱心流浪动物救助站", address: "沈阳市铁西区", lat: 41.8057, lng: 123.4315, phone: "请关注微信公众号", city: "沈阳" },
+            { name: "哈尔滨小动物保护协会", address: "哈尔滨市南岗区下夹树街41号", lat: 45.7500, lng: 126.6500, phone: "13936599805", city: "哈尔滨" },
+            // 青岛
+            { name: "青岛小动物保护协会", address: "青岛市市南区", lat: 36.0671, lng: 120.3826, phone: "0532-82618813", city: "青岛" },
+            { name: "青岛小动物救助中心", address: "青岛市李沧区", lat: 36.1500, lng: 120.4200, phone: "请关注微信公众号", city: "青岛" },
+            // 宁波
+            { name: "宁波市动物保护协会", address: "宁波市海曙区", lat: 29.8683, lng: 121.5440, phone: "请关注微信公众号", city: "宁波" },
+            { name: "宁波爱心流浪动物救助站", address: "宁波市鄞州区", lat: 29.8200, lng: 121.5600, phone: "请关注微信公众号", city: "宁波" },
+            // 石家庄
+            { name: "赞皇县奇合动物环境保护协会", address: "石家庄市赞皇县", lat: 37.6650, lng: 114.3860, phone: "请关注微信公众号", city: "石家庄" },
+            // 太原
+            { name: "长治市动物保护协会", address: "长治市", lat: 36.1950, lng: 113.1160, phone: "请关注微信公众号", city: "太原" },
+            // 济南
+            { name: "济南市流浪动物救助站", address: "济南市历下区", lat: 36.6512, lng: 117.1201, phone: "请关注微信公众号", city: "济南" },
+            // 合肥
+            { name: "安徽善之源流浪动物保护教育基地", address: "合肥市", lat: 31.8206, lng: 117.2272, phone: "请关注微信公众号", city: "合肥" },
+            { name: "安徽坚守流浪动物救助基地", address: "合肥市", lat: 31.8500, lng: 117.2500, phone: "请关注微信公众号", city: "合肥" },
+            // 南昌
+            { name: "南昌市流浪动物救助站", address: "南昌市红谷滩区", lat: 28.6820, lng: 115.8579, phone: "请关注微信公众号", city: "南昌" },
+            // 昆明
+            { name: "昆明市流浪动物救助中心", address: "昆明市盘龙区", lat: 25.0389, lng: 102.7183, phone: "请关注微信公众号", city: "昆明" },
+            // 贵阳
+            { name: "贵阳市流浪动物救助站", address: "贵阳市南明区", lat: 26.6470, lng: 106.6302, phone: "请关注微信公众号", city: "贵阳" },
+            // 南宁
+            { name: "南宁市流浪动物救助中心", address: "南宁市青秀区", lat: 22.8170, lng: 108.3665, phone: "请关注微信公众号", city: "南宁" },
+            // 海口
+            { name: "海口市流浪动物救助站", address: "海口市龙华区", lat: 20.0440, lng: 110.1999, phone: "请关注微信公众号", city: "海口" },
+            // 兰州
+            { name: "兰州市流浪动物救助中心", address: "兰州市城关区", lat: 36.0611, lng: 103.8343, phone: "请关注微信公众号", city: "兰州" },
+            // 西宁
+            { name: "西宁市流浪动物救助站", address: "西宁市城西区", lat: 36.6171, lng: 101.7782, phone: "请关注微信公众号", city: "西宁" },
+            // 银川
+            { name: "宁夏流浪动物救助联合会", address: "银川市贺兰县习岗乡红旗村", lat: 38.4872, lng: 106.2309, phone: "请关注微信公众号", city: "银川" },
+            // 乌鲁木齐
+            { name: "乌鲁木齐市流浪动物救助站", address: "乌鲁木齐市天山区", lat: 43.8256, lng: 87.6168, phone: "请关注微信公众号", city: "乌鲁木齐" },
+            // 拉萨
+            { name: "拉萨市流浪动物救助中心", address: "拉萨市城关区", lat: 29.6500, lng: 91.1000, phone: "请关注微信公众号", city: "拉萨" },
+            // 呼和浩特
+            { name: "呼和浩特市流浪动物救助站", address: "呼和浩特市赛罕区", lat: 40.8414, lng: 111.7519, phone: "请关注微信公众号", city: "呼和浩特" },
+            // 哈尔滨
+            { name: "哈尔滨小动物保护联盟救助站", address: "哈尔滨市南岗区下夹树街41号", lat: 45.8038, lng: 126.5350, phone: "13936599805", city: "哈尔滨" },
+            // 长春
+            { name: "长春市流浪动物救助站", address: "长春市朝阳区", lat: 43.8171, lng: 125.3235, phone: "请关注微信公众号", city: "长春" },
+            // 大连
+            { name: "大连市流浪动物救助中心", address: "大连市沙河口区", lat: 38.9140, lng: 121.6147, phone: "请关注微信公众号", city: "大连" },
+            // 厦门
+            { name: "厦门市流浪动物救助站", address: "厦门市思明区", lat: 24.4798, lng: 118.0894, phone: "请关注微信公众号", city: "厦门" },
+            // 福州
+            { name: "福州市流浪动物救助中心", address: "福州市鼓楼区", lat: 26.0745, lng: 119.2965, phone: "请关注微信公众号", city: "福州" },
+            // 无锡
+            { name: "无锡千邺莲救助点", address: "无锡市滨湖区", lat: 31.4912, lng: 120.3119, phone: "请关注微信公众号", city: "无锡" },
+            // 常州
+            { name: "常州市流浪动物救助中心", address: "常州市新北区", lat: 31.8112, lng: 119.9741, phone: "请关注微信公众号", city: "常州" },
+            // 南通
+            { name: "南通市小动物保护协会", address: "南通市崇川区", lat: 32.0146, lng: 120.8943, phone: "请关注微信公众号", city: "南通" },
+            // 温州
+            { name: "温州市流浪动物救助中心", address: "温州市鹿城区", lat: 28.0008, lng: 120.7020, phone: "请关注微信公众号", city: "温州" },
+            // 绍兴
+            { name: "绍兴市流浪动物救助站", address: "绍兴市越城区", lat: 30.0302, lng: 120.5802, phone: "请关注微信公众号", city: "绍兴" },
+            // 金华
+            { name: "金华流浪动物救助站", address: "金华市婺城区", lat: 29.0791, lng: 119.6421, phone: "请关注微信公众号", city: "金华" },
+            // 嘉兴
+            { name: "嘉兴市流浪动物救助站", address: "嘉兴市南湖区", lat: 30.7461, lng: 120.7555, phone: "请关注微信公众号", city: "嘉兴" },
+            // 珠海
+            { name: "珠海市流浪动物救助中心", address: "珠海市香洲区", lat: 22.2707, lng: 113.5671, phone: "请关注微信公众号", city: "珠海" },
+            // 惠州
+            { name: "惠州市流浪动物救助站", address: "惠州市惠城区", lat: 23.1107, lng: 114.4168, phone: "请关注微信公众号", city: "惠州" },
+            // 中山
+            { name: "中山市流浪动物救助中心", address: "中山市石岐区", lat: 22.5176, lng: 113.3927, phone: "请关注微信公众号", city: "中山" },
+            // 烟台
+            { name: "烟台市流浪动物救助站", address: "烟台市芝罘区", lat: 37.4638, lng: 121.4481, phone: "请关注微信公众号", city: "烟台" },
+            // 威海
+            { name: "威海市流浪动物救助中心", address: "威海市环翠区", lat: 37.5091, lng: 122.1206, phone: "请关注微信公众号", city: "威海" },
+            // 潍坊
+            { name: "潍坊市流浪动物救助站", address: "潍坊市奎文区", lat: 36.7089, lng: 119.1619, phone: "请关注微信公众号", city: "潍坊" },
+            // 淄博
+            { name: "淄博市汪汪喵流浪小动物救助中心", address: "淄博市张店区", lat: 36.8135, lng: 118.0550, phone: "请关注微信公众号", city: "淄博" },
+            // 徐州
+            { name: "徐州市流浪动物救助站", address: "徐州市泉山区", lat: 34.2058, lng: 117.2841, phone: "请关注微信公众号", city: "徐州" },
+            // 扬州
+            { name: "扬州市流浪动物救助中心", address: "扬州市邗江区", lat: 32.3932, lng: 119.4210, phone: "请关注微信公众号", city: "扬州" },
+            // 盐城
+            { name: "盐城市流浪动物救助站", address: "盐城市亭湖区", lat: 33.3776, lng: 120.1580, phone: "请关注微信公众号", city: "盐城" },
+            // 镇江
+            { name: "镇江市流浪动物救助中心", address: "镇江市京口区", lat: 32.1877, lng: 119.4258, phone: "请关注微信公众号", city: "镇江" },
+            // 泰州
+            { name: "泰州市流浪动物救助站", address: "泰州市海陵区", lat: 32.4558, lng: 119.9232, phone: "请关注微信公众号", city: "泰州" },
+            // 连云港
+            { name: "连云港市流浪动物救助中心", address: "连云港市海州区", lat: 34.6000, lng: 119.1833, phone: "请关注微信公众号", city: "连云港" },
+            // 淮安
+            { name: "淮安市流浪动物救助站", address: "淮安市清江浦区", lat: 33.5511, lng: 119.1132, phone: "请关注微信公众号", city: "淮安" },
+            // 宿迁
+            { name: "宿迁市流浪动物救助中心", address: "宿迁市宿城区", lat: 33.9630, lng: 118.2752, phone: "请关注微信公众号", city: "宿迁" },
+            // 昆山
+            { name: "昆山市流浪动物救助站", address: "昆山市玉山镇", lat: 31.3856, lng: 120.9807, phone: "请关注微信公众号", city: "昆山" },
+            // 江阴
+            { name: "江阴市流浪动物救助中心", address: "江阴市澄江街道", lat: 31.9081, lng: 120.2658, phone: "请关注微信公众号", city: "江阴" },
+            // 常熟
+            { name: "常熟市流浪动物救助站", address: "常熟市虞山镇", lat: 31.6538, lng: 120.7523, phone: "请关注微信公众号", city: "常熟" },
+            // 张家港
+            { name: "张家港市流浪动物救助中心", address: "张家港市杨舍镇", lat: 31.8656, lng: 120.5380, phone: "请关注微信公众号", city: "张家港" },
+            // 太仓
+            { name: "太仓市流浪动物救助站", address: "太仓市城厢镇", lat: 31.4591, lng: 121.1130, phone: "请关注微信公众号", city: "太仓" },
+            // 宜兴
+            { name: "宜兴市流浪动物救助中心", address: "宜兴市宜城街道", lat: 31.3404, lng: 119.8234, phone: "请关注微信公众号", city: "宜兴" },
+            // 溧阳
+            { name: "溧阳市流浪动物救助站", address: "溧阳市溧城镇", lat: 31.4159, lng: 119.4842, phone: "请关注微信公众号", city: "溧阳" },
+            // 丹阳
+            { name: "丹阳市流浪动物救助中心", address: "丹阳市云阳镇", lat: 32.0095, lng: 119.6069, phone: "请关注微信公众号", city: "丹阳" },
+            // 扬中
+            { name: "扬中市流浪动物救助站", address: "扬中市三茅镇", lat: 32.2344, lng: 119.7965, phone: "请关注微信公众号", city: "扬中" },
+            // 句容
+            { name: "句容市流浪动物救助中心", address: "句容市华阳镇", lat: 31.9448, lng: 119.1685, phone: "请关注微信公众号", city: "句容" },
+            // 靖江
+            { name: "靖江市流浪动物救助站", address: "靖江市靖城街道", lat: 32.0182, lng: 120.2720, phone: "请关注微信公众号", city: "靖江" },
+            // 泰兴
+            { name: "泰兴市流浪动物救助中心", address: "泰兴市济川街道", lat: 32.1717, lng: 120.0519, phone: "请关注微信公众号", city: "泰兴" },
+            // 兴化
+            { name: "兴化市流浪动物救助站", address: "兴化市昭阳镇", lat: 32.9381, lng: 119.8526, phone: "请关注微信公众号", city: "兴化" },
+            // 如皋
+            { name: "如皋市流浪动物救助中心", address: "如皋市如城街道", lat: 32.3710, lng: 120.5738, phone: "请关注微信公众号", city: "如皋" },
+            // 海门
+            { name: "海门市流浪动物救助站", address: "海门市海门镇", lat: 31.8717, lng: 121.1816, phone: "请关注微信公众号", city: "海门" },
+            // 启东
+            { name: "启东市流浪动物救助中心", address: "启东市汇龙镇", lat: 31.8082, lng: 121.6577, phone: "请关注微信公众号", city: "启东" },
+            // 如东
+            { name: "如东县流浪动物救助站", address: "如东县掘港镇", lat: 32.3296, lng: 121.1861, phone: "请关注微信公众号", city: "如东" },
+            // 海安
+            { name: "海安市流浪动物救助中心", address: "海安市海安镇", lat: 32.5336, lng: 120.4675, phone: "请关注微信公众号", city: "海安" }
+        ];
+
+        // 城市坐标（扩展更多城市）
+        const cityCenter = {
+            '北京': { lat: 39.9088, lng: 116.3974 },
+            '上海': { lat: 31.2304, lng: 121.4737 },
+            '广州': { lat: 23.1291, lng: 113.2644 },
+            '成都': { lat: 30.5723, lng: 104.0665 },
+            '杭州': { lat: 30.2741, lng: 120.1551 },
+            '深圳': { lat: 22.5431, lng: 114.0579 },
+            '武汉': { lat: 30.5928, lng: 114.3055 },
+            '西安': { lat: 34.3416, lng: 108.9398 },
+            '南京': { lat: 32.0603, lng: 118.7969 },
+            '重庆': { lat: 29.5630, lng: 106.5516 },
+            '天津': { lat: 39.0842, lng: 117.2009 },
+            '苏州': { lat: 31.2989, lng: 120.5853 },
+            '郑州': { lat: 34.7466, lng: 113.6253 },
+            '长沙': { lat: 28.2280, lng: 112.9388 },
+            '沈阳': { lat: 41.8057, lng: 123.4315 },
+            '青岛': { lat: 36.0671, lng: 120.3826 },
+            '宁波': { lat: 29.8683, lng: 121.5440 },
+            '东莞': { lat: 23.0489, lng: 113.7447 },
+            '佛山': { lat: 23.0218, lng: 113.1219 },
+            '石家庄': { lat: 38.0428, lng: 114.5149 },
+            '太原': { lat: 37.8706, lng: 112.5489 },
+            '济南': { lat: 36.6512, lng: 117.1201 },
+            '合肥': { lat: 31.8206, lng: 117.2272 },
+            '南昌': { lat: 28.6820, lng: 115.8579 },
+            '昆明': { lat: 25.0389, lng: 102.7183 },
+            '贵阳': { lat: 26.6470, lng: 106.6302 },
+            '南宁': { lat: 22.8170, lng: 108.3665 },
+            '海口': { lat: 20.0440, lng: 110.1999 },
+            '兰州': { lat: 36.0611, lng: 103.8343 },
+            '西宁': { lat: 36.6171, lng: 101.7782 },
+            '银川': { lat: 38.4872, lng: 106.2309 },
+            '乌鲁木齐': { lat: 43.8256, lng: 87.6168 },
+            '拉萨': { lat: 29.6500, lng: 91.1000 },
+            '呼和浩特': { lat: 40.8414, lng: 111.7519 },
+            '哈尔滨': { lat: 45.8038, lng: 126.5350 },
+            '长春': { lat: 43.8171, lng: 125.3235 },
+            '大连': { lat: 38.9140, lng: 121.6147 },
+            '厦门': { lat: 24.4798, lng: 118.0894 },
+            '福州': { lat: 26.0745, lng: 119.2965 },
+            '无锡': { lat: 31.4912, lng: 120.3119 },
+            '常州': { lat: 31.8112, lng: 119.9741 },
+            '南通': { lat: 32.0146, lng: 120.8943 },
+            '温州': { lat: 28.0008, lng: 120.7020 },
+            '绍兴': { lat: 30.0302, lng: 120.5802 },
+            '金华': { lat: 29.0791, lng: 119.6421 },
+            '嘉兴': { lat: 30.7461, lng: 120.7555 },
+            '珠海': { lat: 22.2707, lng: 113.5671 },
+            '惠州': { lat: 23.1107, lng: 114.4168 },
+            '中山': { lat: 22.5176, lng: 113.3927 },
+            '烟台': { lat: 37.4638, lng: 121.4481 },
+            '威海': { lat: 37.5091, lng: 122.1206 },
+            '潍坊': { lat: 36.7089, lng: 119.1619 },
+            '淄博': { lat: 36.8135, lng: 118.0550 },
+            '徐州': { lat: 34.2058, lng: 117.2841 },
+            '扬州': { lat: 32.3932, lng: 119.4210 },
+            '盐城': { lat: 33.3776, lng: 120.1580 },
+            '镇江': { lat: 32.1877, lng: 119.4258 },
+            '泰州': { lat: 32.4558, lng: 119.9232 },
+            '连云港': { lat: 34.6000, lng: 119.1833 },
+            '淮安': { lat: 33.5511, lng: 119.1132 },
+            '宿迁': { lat: 33.9630, lng: 118.2752 },
+            '昆山': { lat: 31.3856, lng: 120.9807 },
+            '江阴': { lat: 31.9081, lng: 120.2658 },
+            '常熟': { lat: 31.6538, lng: 120.7523 },
+            '张家港': { lat: 31.8656, lng: 120.5380 },
+            '太仓': { lat: 31.4591, lng: 121.1130 },
+            '宜兴': { lat: 31.3404, lng: 119.8234 },
+            '溧阳': { lat: 31.4159, lng: 119.4842 },
+            '丹阳': { lat: 32.0095, lng: 119.6069 },
+            '扬中': { lat: 32.2344, lng: 119.7965 },
+            '句容': { lat: 31.9448, lng: 119.1685 },
+            '靖江': { lat: 32.0182, lng: 120.2720 },
+            '泰兴': { lat: 32.1717, lng: 120.0519 },
+            '兴化': { lat: 32.9381, lng: 119.8526 },
+            '如皋': { lat: 32.3710, lng: 120.5738 },
+            '海门': { lat: 31.8717, lng: 121.1816 },
+            '启东': { lat: 31.8082, lng: 121.6577 },
+            '如东': { lat: 32.3296, lng: 121.1861 },
+            '海安': { lat: 32.5336, lng: 120.4675 }
+        };
+
+        let map;
+        let userMarker = null;
+        let stationMarkers = [];
+
+        // 初始化地图
+        function initMap() {
+            if (document.getElementById('map-container')) {
+                map = new AMap.Map('map-container', {
+                    zoom: 12,
+                    center: [116.3974, 39.9088]
+                });
+
+                // 加载所需插件
+                AMap.plugin(['AMap.Scale', 'AMap.ToolBar', 'AMap.AutoComplete', 'AMap.PlaceSearch'], function () {
+                    console.log('地图插件加载完成');
+                    map.addControl(new AMap.Scale());
+                    map.addControl(new AMap.ToolBar({ position: 'RB' }));
+                    
+                    // 初始化自动完成搜索
+                    initAutoComplete();
+                    
+                    // 标记插件已加载
+                    window.amapPluginsLoaded = true;
+                });
+
+                initStationMarkers();
+            }
+        }
+        
+        // 初始化自动完成搜索
+        function initAutoComplete() {
+            console.log('初始化自动完成搜索...');
+            
+            // 创建自动完成实例
+            const autoComplete = new AMap.AutoComplete({
+                input: 'address-input',
+                city: '全国',
+                citylimit: false
+            });
+            
+            console.log('AutoComplete实例创建成功');
+            
+            // 创建PlaceSearch实例
+            const placeSearch = new AMap.PlaceSearch({
+                city: '全国',
+                citylimit: false,
+                pageSize: 1,
+                pageIndex: 1
+            });
+            
+            // 监听选中事件
+            autoComplete.on('select', function(e) {
+                console.log('选中地址事件触发:', e);
+                const poi = e.poi;
+                console.log('选中地址:', poi);
+                
+                // 尝试从地址中提取城市名（支持带"市"或不带"市"）
+                let matchedCity = null;
+                const addressStr = (poi.address || '') + (poi.name || '');
+                for (let city in cityCenter) {
+                    if (addressStr.includes(city) || addressStr.includes(city + '市')) {
+                        matchedCity = city;
+                        break;
+                    }
+                }
+                
+                if (poi.location && poi.location.lng && poi.location.lat) {
+                    // 直接有位置信息
+                    console.log('直接定位:', poi.location.lng, poi.location.lat);
+                    updateUserMarker(poi.location.lng, poi.location.lat);
+                    showNearbyStations(poi.location.lat, poi.location.lng, matchedCity);
+                    alert('已定位到：' + poi.name + '\n' + (poi.address || ''));
+                } else {
+                    // 需要进一步搜索
+                    console.log('需要进一步搜索:', poi.name);
+                    placeSearch.search(poi.name, function(status, result) {
+                        console.log('PlaceSearch结果:', status, result);
+                        if (status === 'complete' && result.info === 'OK' && result.poiList && result.poiList.pois.length > 0) {
+                            const location = result.poiList.pois[0].location;
+                            const address = result.poiList.pois[0].address;
+                            updateUserMarker(location.lng, location.lat);
+                            showNearbyStations(location.lat, location.lng, matchedCity);
+                            alert('已定位到：' + poi.name + '\n' + (address || ''));
+                        } else {
+                            alert('无法获取该位置的精确坐标，请尝试其他地址');
+                        }
+                    });
+                }
+            });
+            
+            // 监听搜索完成事件
+            autoComplete.on('complete', function(e) {
+                console.log('自动完成搜索完成:', e);
+            });
+            
+            // 监听错误事件
+            autoComplete.on('error', function(e) {
+                console.error('自动完成搜索错误:', e);
+            });
+        }
+
+        // 渲染救助站标记
+        function initStationMarkers() {
+            rescueStations.forEach(station => {
+                const marker = new AMap.Marker({
+                    position: [station.lng, station.lat],
+                    title: station.name,
+                    icon: 'https://webapi.amap.com/theme/v1.3/markers/n/mark_orange.png'
+                });
+                marker.on('click', () => {
+                    new AMap.InfoWindow({
+                        content: `<div style="padding:10px;"><b>${station.name}</b><br>${station.address}<br>${station.phone}</div>`
+                    }).open(map, marker.getPosition());
+                });
+                map.add(marker);
+                stationMarkers.push(marker);
+            });
+        }
+
+        // 更新用户标记
+        function updateUserMarker(lng, lat) {
+            if (userMarker) map.remove(userMarker);
+            userMarker = new AMap.Marker({
+                position: [lng, lat],
+                icon: 'https://webapi.amap.com/theme/v1.3/markers/n/mark_b.png',
+                zIndex: 100
+            });
+            map.add(userMarker);
+            map.setCenter([lng, lat]);
+            map.setZoom(13);
+        }
+
+        // 搜索地址 - 支持详细地址解析
+        function searchByCity(address) {
+            address = address.trim();
+            if (!address) {
+                alert('请输入地址');
+                return;
+            }
+
+            // 处理城市名称 - 自动去除末尾的"市"字进行匹配
+            let searchCity = address;
+            if (searchCity.endsWith('市')) {
+                searchCity = searchCity.slice(0, -1);
+            }
+
+            // 先尝试匹配预设的城市中心点（支持带"市"或不带"市"）
+            if (cityCenter[searchCity]) {
+                const pos = cityCenter[searchCity];
+                updateUserMarker(pos.lng, pos.lat);
+                showNearbyStations(pos.lat, pos.lng, searchCity);
+                return;
+            }
+            // 再尝试原样匹配（处理特殊情况）
+            if (cityCenter[address]) {
+                const pos = cityCenter[address];
+                updateUserMarker(pos.lng, pos.lat);
+                showNearbyStations(pos.lat, pos.lng, address);
+                return;
+            }
+
+            // 尝试匹配城市名称（从输入中提取，支持带"市"或不带"市"）
+            let matchedCity = null;
+            for (let city in cityCenter) {
+                if (address.includes(city) || address.includes(city + '市')) {
+                    matchedCity = city;
+                    break;
+                }
+            }
+
+            // 使用高德地图地理编码API解析详细地址
+            if (typeof AMap !== 'undefined' && AMap.plugin) {
+                AMap.plugin('AMap.Geocoder', function() {
+                    const geocoder = new AMap.Geocoder({
+                        city: "全国"
+                    });
+
+                    geocoder.getLocation(address, function(status, result) {
+                        if (status === 'complete' && result.geocodes.length > 0) {
+                            const location = result.geocodes[0].location;
+                            const formattedAddress = result.geocodes[0].formattedAddress;
+
+                            console.log('地址解析成功:', formattedAddress, location);
+
+                            // 更新用户标记到解析的位置
+                            updateUserMarker(location.lng, location.lat);
+                            // 如果匹配到城市，传递城市名；否则不传
+                            showNearbyStations(location.lat, location.lng, matchedCity);
+
+                            alert('已定位到：' + formattedAddress);
+                        } else {
+                            console.error('地址解析失败:', result);
+                            
+                            if (matchedCity) {
+                                const pos = cityCenter[matchedCity];
+                                updateUserMarker(pos.lng, pos.lat);
+                                showNearbyStations(pos.lat, pos.lng, matchedCity);
+                                alert('已定位到' + matchedCity + '市中心');
+                            } else {
+                                alert('无法识别该地址，请尝试输入：\n1. 更详细的地址（如：北京市朝阳区三里屯）\n2. 或城市名称（如：北京、上海）');
+                            }
+                        }
+                    });
+                });
+            } else {
+                // 高德地图未加载，使用简单匹配
+                if (matchedCity) {
+                    const pos = cityCenter[matchedCity];
+                    updateUserMarker(pos.lng, pos.lat);
+                    showNearbyStations(pos.lat, pos.lng, matchedCity);
+                } else {
+                    alert('地图加载中，请稍后重试或直接输入城市名称');
+                }
+            }
+        }
+
+        // 回车搜索
+        document.getElementById('address-input').addEventListener('keypress', e => {
+            if (e.key === 'Enter') {
+                const address = e.target.value.trim();
+                if (address) {
+                    searchLocation(address);
+                }
+            }
+        });
+
+        // 点击图标搜索 - 使用PlaceSearch进行精确搜索
+        document.getElementById('search-btn').addEventListener('click', () => {
+            const address = document.getElementById('address-input').value.trim();
+            console.log('搜索按钮点击，地址:', address);
+            
+            if (!address) {
+                alert('请输入地址');
+                return;
+            }
+            
+            // 使用统一的搜索函数
+            searchLocation(address);
+        });
+        
+        // 统一的搜索函数
+        function searchLocation(address) {
+            console.log('开始搜索位置:', address);
+            
+            // 确保插件已加载
+            if (!window.amapPluginsLoaded) {
+                console.log('插件尚未加载，使用Geocoder');
+                searchByCity(address);
+                return;
+            }
+            
+            // 使用PlaceSearch进行地点搜索
+            AMap.plugin('AMap.PlaceSearch', function() {
+                console.log('PlaceSearch插件已加载');
+                const placeSearch = new AMap.PlaceSearch({
+                    city: '全国',
+                    citylimit: false,
+                    pageSize: 5,
+                    pageIndex: 1
+                });
+                
+                placeSearch.search(address, function(status, result) {
+                    console.log('PlaceSearch返回:', status, result);
+                    
+                    if (status === 'complete' && result.info === 'OK' && result.poiList && result.poiList.pois.length > 0) {
+                        // 找到多个结果，选择第一个
+                        const poi = result.poiList.pois[0];
+                        console.log('搜索结果:', poi);
+                        
+                        // 尝试从地址中提取城市名（支持带"市"或不带"市"）
+                        let matchedCity = null;
+                        const addressStr = (poi.address || '') + (poi.name || '');
+                        for (let city in cityCenter) {
+                            if (addressStr.includes(city) || addressStr.includes(city + '市')) {
+                                matchedCity = city;
+                                break;
+                            }
+                        }
+                        
+                        if (poi.location && poi.location.lng && poi.location.lat) {
+                            updateUserMarker(poi.location.lng, poi.location.lat);
+                            showNearbyStations(poi.location.lat, poi.location.lng, matchedCity);
+                            
+                            // 显示详细地址
+                            const fullAddress = poi.address ? (poi.name + ' - ' + poi.address) : poi.name;
+                            alert('已定位到：' + fullAddress);
+                            
+                            // 调整地图缩放级别，更精确显示
+                            map.setZoom(16);
+                        } else {
+                            alert('找到地点但没有坐标信息，请尝试其他地址');
+                        }
+                    } else {
+                        console.log('PlaceSearch未找到结果，尝试使用Geocoder');
+                        // PlaceSearch失败，尝试使用Geocoder
+                        searchByCity(address);
+                    }
+                });
+            });
+        }
+
+        // 导航 - 从当前位置导航到救助站
+        window.goToStation = function (address, lat, lng) {
+            console.log('导航参数:', { address, lat, lng });
+            
+            // 获取当前位置
+            if (navigator.geolocation) {
+                navigator.geolocation.getCurrentPosition(
+                    (position) => {
+                        const currentLat = position.coords.latitude;
+                        const currentLng = position.coords.longitude;
+                        // 使用高德地图导航API，自动填充起点和终点
+                        // 格式：from=lng,lat,name&to=lng,lat,name
+                        const navUrl = `https://uri.amap.com/navigation?from=${currentLng},${currentLat},start&to=${lng},${lat},end&mode=car&policy=1`;
+                        console.log('导航URL:', navUrl);
+                        window.open(navUrl, '_blank');
+                    },
+                    (error) => {
+                        // 如果获取当前位置失败，使用高德地图搜索
+                        console.log('获取当前位置失败:', error.message);
+                        const navUrl = `https://uri.amap.com/search?keyword=${encodeURIComponent(address)}`;
+                        window.open(navUrl, '_blank');
+                    },
+                    {
+                        enableHighAccuracy: true,
+                        timeout: 5000,
+                        maximumAge: 0
+                    }
+                );
+            } else {
+                // 浏览器不支持地理定位，使用高德地图搜索
+                const navUrl = `https://uri.amap.com/search?keyword=${encodeURIComponent(address)}`;
+                window.open(navUrl, '_blank');
+            }
+        }
+
+        // 显示附近救助站 - 根据城市筛选
+        function showNearbyStations(userLat, userLng, cityName) {
+            const container = document.getElementById('nearby-stations');
+            container.innerHTML = '';
+
+            // 如果没有指定城市，按距离排序显示最近的
+            if (!cityName) {
+                const stations = rescueStations.map(s => ({
+                    ...s,
+                    distance: calculateDistance(userLat, userLng, s.lat, s.lng)
+                })).sort((a, b) => a.distance - b.distance);
+
+                stations.slice(0, 6).forEach(station => {
+                    container.innerHTML += `
+                    <div class="bg-white p-4 rounded-lg shadow-sm border hover:border-primary">
+                        <h5 class="font-bold text-accent">${station.name}</h5>
+                        <p class="text-sm">${station.distance.toFixed(1)} 公里</p>
+                        <p class="text-sm">${station.address}</p>
+                        <button onclick="goToStation('${encodeURIComponent(station.address)}', ${station.lat}, ${station.lng})" 
+                                class="mt-2 text-xs bg-accent text-white px-3 py-1 rounded">
+                            导航前往
+                        </button>
+                    </div>`;
+                });
+                return;
+            }
+
+            // 根据城市筛选救助站
+            const cityStations = rescueStations.filter(s => s.city === cityName);
+            
+            if (cityStations.length === 0) {
+                container.innerHTML = `
+                <div class="col-span-full text-center py-8">
+                    <p class="text-gray-500 text-lg">抱歉，${cityName}暂无收录的救助站数据</p>
+                    <p class="text-gray-400 text-sm mt-2">您可以尝试搜索其他城市，或联系我们添加救助站信息</p>
+                </div>`;
+                return;
+            }
+
+            // 显示该城市所有救助站
+            cityStations.forEach((station, index) => {
+                const distance = calculateDistance(userLat, userLng, station.lat, station.lng);
+                const safeAddress = station.address.replace(/'/g, "\\'");
+                container.innerHTML += `
+                <div class="bg-white p-4 rounded-lg shadow-sm border hover:border-primary">
+                    <h5 class="font-bold text-accent">${station.name}</h5>
+                    <p class="text-sm">${station.city}市 · ${distance.toFixed(1)} 公里</p>
+                    <p class="text-sm">${station.address}</p>
+                    <p class="text-sm text-gray-500">${station.phone}</p>
+                    <button onclick="goToStation('${encodeURIComponent(safeAddress)}', ${station.lat}, ${station.lng})" 
+                            class="mt-2 text-xs bg-accent text-white px-3 py-1 rounded">
+                        导航前往
+                    </button>
+                </div>`;
+            });
+        }
+
+        // 距离计算
+        function calculateDistance(lat1, lng1, lat2, lng2) {
+            const R = 6371;
+            const dLat = (lat2 - lat1) * Math.PI / 180;
+            const dLng = (lng2 - lng1) * Math.PI / 180;
+            const a = Math.sin(dLat / 2) ** 2 +
+                Math.cos(lat1 * Math.PI / 180) * Math.cos(lat2 * Math.PI / 180) *
+                Math.sin(dLng / 2) ** 2;
+            return R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+        }
+
+        // 页面加载
+        window.onload = function () {
+            setTimeout(initMap, 300);
+        }
+
+        // 联系我们弹窗
+        function showContactModal() {
+            const modal = document.getElementById('contactModal');
+            modal.style.display = 'flex';
+        }
+
+        function closeContactModal() {
+            const modal = document.getElementById('contactModal');
+            modal.style.display = 'none';
+        }
+
+        // 财务公开弹窗（页脚调用）
+        function showFinanceModalFooter() {
+            const modal = document.getElementById('financeModal');
+            modal.style.display = 'flex';
+        }
+
+        function closeFinanceModal() {
+            const modal = document.getElementById('financeModal');
+            modal.style.display = 'none';
+        }
+
+        // 点击弹窗外部关闭
+        document.addEventListener('click', function(e) {
+            const contactModal = document.getElementById('contactModal');
+            const financeModal = document.getElementById('financeModal');
+            if (e.target === contactModal) {
+                closeContactModal();
+            }
+            if (e.target === financeModal) {
+                closeFinanceModal();
+            }
+        });
+    </script>
+
+<!-- AI宠物助手 -->
+<link rel="stylesheet" href="../css/ai-chat.css">
+<script src="../js/ai-chat.js"></script>
+</body>
+
+</html>

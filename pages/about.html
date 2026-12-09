@@ -1,0 +1,925 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+    <meta http-equiv="Pragma" content="no-cache">
+    <meta http-equiv="Expires" content="0">
+    <title>关于我们 - 希望Paws·流浪动物救助中心</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/font-awesome/4.7.0/css/font-awesome.min.css">
+    <link href="https://cdn.jsdelivr.net/npm/aos@2.3.4/dist/aos.css" rel="stylesheet">
+    <script type="text/javascript" src="https://webapi.amap.com/maps?v=2.0&key=5c579d563e48d973ebcf464a91596cc1"></script>
+    
+    <style>
+        :root {
+            --primary-brown: #8B522B;
+            --light-brown: #A67C52;
+            --egg-yellow: #F5D76E;
+            --light-yellow: #F9E79F;
+            --cream: #FDF2E9;
+            --dark-text: #3E2723;
+            --light-text: #7D5A4F;
+        }
+        
+        body {
+            font-family: "Microsoft YaHei", "PingFang SC", sans-serif;
+            color: var(--dark-text);
+            background-color: var(--cream);
+            line-height: 1.8;
+            overflow-x: hidden;
+            margin: 0;
+            padding: 0;
+        }
+        
+        .navbar {
+            background-color: var(--primary-brown);
+            box-shadow: 0 4px 12px rgba(139, 90, 43, 0.15);
+        }
+        
+        .navbar-brand {
+            color: var(--egg-yellow) !important;
+            font-weight: 700;
+            font-size: 2rem;
+        }
+        
+        .nav-link {
+            color: white !important;
+            margin: 0 12px;
+            font-size: 1.3rem;
+            position: relative;
+        }
+        
+        .nav-link::after {
+            content: '';
+            position: absolute;
+            bottom: -4px;
+            left: 0;
+            width: 0;
+            height: 2px;
+            background-color: var(--egg-yellow);
+            transition: width 0.3s;
+        }
+        
+        .nav-link:hover::after, .nav-link.active::after {
+            width: 100%;
+        }
+        
+        .page-header {
+            background: linear-gradient(135deg, var(--primary-brown) 0%, var(--light-brown) 100%);
+            color: white;
+            padding: 40rem 0 5rem;
+            position: relative;
+            overflow: hidden;
+            text-align: center;
+            width: 100vw;
+            left: 50%;
+            transform: translateX(-50%);
+        }
+        
+        .page-header::before {
+            content: '';
+            position: absolute;
+            top: 0; left: 0;
+            width: 100%; height: 100%;
+            background-image: url('https://images.unsplash.com/photo-1548199973-03cce0bbc87b?w=1920&h=1080&fit=crop');
+            background-size: auto 100%;
+            background-position: center;
+            opacity: 0.3;
+            z-index: 0;
+        }
+        
+        .page-header h1 {
+            font-size: 4rem;
+            color: var(--egg-yellow);
+            text-align: center;
+            position: relative;
+            z-index: 1;
+        }
+        
+        .page-header p {
+            font-size: 1.8rem;
+            color: var(--light-yellow);
+            text-align: center;
+            position: relative;
+            z-index: 1;
+        }
+        
+        .intro-section {
+            padding: 4rem 0;
+            text-align: center;
+        }
+        
+        .intro-card {
+            background-color: white;
+            border-radius: 15px;
+            box-shadow: 0 4px 12px rgba(139,90,43,0.1);
+            overflow: hidden;
+            display: flex;
+            flex-wrap: wrap;
+        }
+        
+        .intro-col, .map-col {
+            flex: 0 0 50%;
+            max-width: 50%;
+        }
+        
+        .intro-content {
+            padding: 2.5rem;
+            text-align: left;
+        }
+        
+        .intro-content h2 {
+            font-size: 1.6rem;
+            text-align: center;
+            color: var(--primary-brown);
+            margin-bottom: 1.5rem;
+        }
+        
+        .intro-content p {
+            font-size: 1.25rem;
+            line-height: 1.9;
+            margin-bottom: 1rem;
+        }
+        
+        .contact-info {
+            display: flex;
+            align-items: center;
+            margin-bottom: 1rem;
+            font-size: 1.2rem;
+        }
+        .contact-info i{
+            color: var(--primary-brown);
+            width: 25px;
+        }
+        
+        .section-title {
+            text-align: center !important;
+            margin-bottom: 2.5rem;
+            width: 100%;
+        }
+        
+        .section-title h2 {
+            font-size: 2.2rem;
+            text-align: center !important;
+            width: 100%;
+            font-weight: 700;
+            color: var(--primary-brown);
+        }
+        
+        .timeline-section {
+            padding: 4rem 0;
+            background-color: white;
+            text-align: center;
+        }
+        
+        .timeline {
+            position: relative;
+            max-width: 100%;
+            margin: 0 auto;
+        }
+        
+        .timeline::after {
+            content: '';
+            position: absolute;
+            width: 6px;
+            background: var(--light-yellow);
+            top:0;bottom:0;
+            left:50%;
+            margin-left:-3px;
+        }
+        
+        .timeline-item {
+            padding: 15px 40px;
+            width:50%;
+            position: relative;
+            box-sizing: border-box;
+        }
+        
+        .timeline-item::after {
+            width:18px;height:18px;
+            background:white;
+            border:3px solid var(--egg-yellow);
+            border-radius:50%;
+            position:absolute;
+            top:20px;
+            z-index:1;
+        }
+        
+        .left{left:0;}
+        .right{left:50%;}
+        .left::after{right:-17px;}
+        .right::after{left:-17px;}
+        
+        .timeline-content {
+            padding: 20px;
+            background:var(--cream);
+            border-radius:10px;
+            box-shadow: 0 4px 12px rgba(139,90,43,0.1);
+            text-align: center;
+            border: 1px solid #d4c8b9;
+        }
+        
+        .timeline-year {
+            background:var(--primary-brown);
+            color:white;
+            padding:6px 14px;
+            border-radius:20px;
+            font-size:1rem;
+            display: inline-block;
+            margin-bottom: 6px;
+        }
+        
+        .timeline-content h4 {
+            font-size:1.2rem;
+            margin-bottom: 8px;
+            color: var(--primary-brown);
+        }
+        .timeline-content p {
+            font-size:1.1rem;
+            line-height: 1.6;
+        }
+        
+        .compliance-section {
+            padding:4rem 0;
+            text-align: center;
+        }
+        .compliance-card {
+            padding:3rem;
+            background:white;
+            border-radius:15px;
+            box-shadow: 0 4px 12px rgba(139,90,43,0.1);
+        }
+        .compliance-item {
+            margin-bottom: 2rem;
+            padding-bottom: 1.5rem;
+            border-bottom: 1px dashed #ddd;
+        }
+        .compliance-item:last-child{
+            border-bottom: none;
+        }
+        .compliance-item h4 {
+            font-size:1.4rem;
+            margin-bottom: 0.8rem;
+            color: var(--primary-brown);
+        }
+        .compliance-item p {
+            font-size:1.2rem;
+            line-height: 1.8;
+        }
+
+        .hope-section {
+            background: white;
+            padding: 5rem 0;
+            text-align: center;
+            border-top: 3px solid var(--light-yellow);
+            border-bottom: 3px solid var(--light-yellow);
+        }
+        .hope-img {
+            width: 100%;
+            height: 320px;
+            object-fit: cover;
+            border-radius: 14px;
+            border: 2px solid var(--light-brown);
+            box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+        }
+        .hope-text {
+            border: 1px solid #eee;
+            border-radius: 16px;
+            padding: 30px;
+            background: #fffbf5;
+        }
+        .hope-text h3 {
+            font-weight: 700;
+            color: var(--primary-brown);
+            text-align: center;
+            border-bottom: 2px solid var(--egg-yellow);
+            padding-bottom: 15px;
+            margin-bottom: 20px;
+        }
+        .hope-text p {
+            font-size: 1.2rem;
+            line-height: 1.9;
+            color: #444;
+            text-align: left;
+            margin-bottom: 15px;
+        }
+        .hope-box {
+            background: #fff8ee;
+            padding: 30px;
+            border-radius: 16px;
+            height: 100%;
+            text-align: center;
+            border: 2px solid var(--light-yellow);
+            transition: all 0.3s;
+        }
+        .hope-box:hover{
+            transform: translateY(-5px);
+            box-shadow: 0 8px 16px rgba(139,82,43,0.1);
+        }
+        .hope-box i {
+            font-size: 2.8rem;
+            color: var(--primary-brown);
+            margin-bottom: 15px;
+        }
+        .hope-box h4 {
+            font-weight: 600;
+            margin-bottom: 12px;
+            color: var(--primary-brown);
+            font-size: 1.4rem;
+        }
+        .hope-box p {
+            font-size: 1.18rem;
+            line-height: 1.7;
+        }
+        .btn.btn-custom {
+            background: #8B5A2B !important;
+            color: white !important;
+            padding: 10px 32px !important;
+            border-radius: 25px !important;
+            border: 2px solid #F5D76E !important;
+            font-weight: 600 !important;
+            font-size: 1rem !important;
+            margin: 8px !important;
+            transition: all 0.3s ease !important;
+            display: inline-flex !important;
+            align-items: center !important;
+            justify-content: center !important;
+            text-decoration: none !important;
+            white-space: nowrap !important;
+            cursor: pointer !important;
+            line-height: 1.5 !important;
+        }
+        .btn.btn-custom:hover {
+            background: #6B4423 !important;
+            color: white !important;
+            border-color: #F5D76E !important;
+            transform: translateY(-2px) !important;
+            box-shadow: 0 4px 12px rgba(139, 90, 43, 0.3) !important;
+        }
+        
+        footer {
+            background: var(--dark-text);
+            color:white;
+            padding:4rem 0;
+            text-align: center;
+            width: 100%;
+        }
+        .footer-card {
+            background: rgba(255,255,255,0.05);
+            padding: 25px;
+            border-radius: 12px;
+            text-align: center;
+            border: 1px solid rgba(255,255,255,0.1);
+        }
+        .social-icon {
+            width:44px;height:44px;
+            background:rgba(255,255,255,0.1);
+            border-radius:50%;
+            display:inline-flex;
+            align-items:center;
+            justify-content:center;
+            color:white;
+            margin:0 8px;
+            text-decoration: none;
+            font-size: 1.2rem;
+        }
+        
+        @media (max-width:768px){
+            .intro-col,.map-col{
+                flex:0 0 100%;
+                max-width:100%;
+            }
+            .map-col{
+                height: 450px;
+            }
+            .timeline-item{
+                width:100%;
+                padding-left:60px;
+            }
+            .timeline::after{left:30px;}
+            .left::after,.right::after{left:15px;}
+            .right{left:0;}
+        }
+    </style>
+    <!-- 引入 index 页面的样式 -->
+    <link rel="stylesheet" href="../css/sy.css?v=2">
+</head>
+<body>
+
+<!-- 固定头部 -->
+<header class="site-header snap-section" style="position: fixed; top: 0; left: 0; right: 0; z-index: 1000;">
+    <div class="container header-inner">
+        <div class="logo-area">
+            <span class="logo-icon">🐾</span>
+            <div class="logo-text">
+                <h1>希望 paws</h1>
+                <span>流浪猫狗救助站 </span>
+            </div>
+        </div>
+        <nav class="main-nav">
+            <ul>
+                <li><a href="../index.html">首页</a></li>
+                <li><a href="about.html">关于我们</a></li>
+                <li><a href="main.html">归宠驿站</a></li>
+                <li><a href="yunyang.html">云养爱宠</a></li>
+                <li><a href="save_stations.html">救助站</a></li>
+                <li><a href="volunteer.html">志愿信息</a></li>
+                <li><a href="forum.html">爱心论坛</a></li>
+            </ul>
+        </nav>
+
+        <!-- 用户菜单 -->
+        <div class="user-menu" id="userMenu">
+            <!-- 登录/注册按钮（未登录状态） -->
+            <div id="loginRegisterBtn">
+                <button class="user-icon-btn" onclick="showLoginModal()">
+                    <span class="animal-icon">🐕</span>
+                    <span>登录/注册</span>
+                    <span class="arrow">▼</span>
+                </button>
+            </div>
+
+            <!-- 用户信息按钮（登录后状态，默认隐藏） -->
+            <div id="userProfileBtn" style="display: none;">
+                <button class="user-profile-btn" onclick="toggleUserDropdown()">
+                    <span class="avatar" id="headerAvatar">🐕</span>
+                    <span class="user-name" id="headerUserName">用户</span>
+                    <span class="arrow">▼</span>
+                </button>
+            </div>
+
+            <!-- 下拉菜单 -->
+            <div class="dropdown-menu" id="userDropdown">
+                <a href="profile.html" onclick="showProfilePage(); return false;">
+                    <span>👤</span> 个人资料
+                </a>
+                <a href="#" onclick="showMyPets(); return false;">
+                    <span>🐾</span> 我的关注
+                </a>
+                <a href="my_pets.html" onclick="return false;">
+                    <span>📝</span> 登记走失动物
+                </a>
+                <a href="#" onclick="showDonations(); return false;">
+                    <span>❤️</span> 捐赠记录
+                </a>
+                <a href="../admin/login.php">
+                    <span>⚙️</span> 管理员后台
+                </a>
+                <a href="#" class="logout" onclick="logout(); return false;">
+                    <span>🚪</span> 退出登录
+                </a>
+            </div>
+        </div>
+    </div>
+</header>
+
+<!-- 页面内容顶部间距 -->
+<div style="height: 80px;"></div>
+
+<script>
+    // 从 localStorage 获取用户信息
+    const user = JSON.parse(localStorage.getItem('user'));
+    
+    if (user) {
+        // 已登录状态
+        document.getElementById('loginRegisterBtn').style.display = 'none';
+        document.getElementById('userProfileBtn').style.display = 'block';
+        document.getElementById('headerUserName').textContent = user.username || '用户';
+        if (user.avatar) {
+            document.getElementById('headerAvatar').textContent = user.avatar;
+        }
+    }
+
+    function toggleUserDropdown() {
+        document.getElementById('userDropdown').classList.toggle('show');
+    }
+
+    // 点击外部关闭下拉菜单
+    document.addEventListener('click', function(e) {
+        const userMenu = document.getElementById('userMenu');
+        if (!userMenu.contains(e.target)) {
+            document.getElementById('userDropdown').classList.remove('show');
+        }
+    });
+
+    function logout() {
+        localStorage.removeItem('user');
+        alert('已退出登录');
+        location.reload();
+    }
+
+    function showLoginModal() {
+        window.location.href = '../index.html#login';
+    }
+
+    function showProfilePage() {
+        window.location.href = 'profile.html';
+    }
+
+    function showMyPets() {
+        window.location.href = 'my_pets.html';
+    }
+
+    function showDonations() {
+        alert('捐赠记录功能开发中...');
+    }
+</script>
+
+<!-- 头部 -->
+<header class="page-header">
+    <div class="header-content">
+        <h1 data-aos="fade-down">关于希望Paws</h1>
+        <p data-aos="fade-up">以爱之名，为流浪生命点亮希望之光</p>
+    </div>
+</header>
+
+<!-- 机构介绍 + 地图 -->
+<section class="intro-section">
+    <div class="container-fluid">
+        <div class="section-title" data-aos="fade-up">
+            <h2>机构简介</h2>
+        </div>
+        <div class="row">
+            <div class="col-lg-11 mx-auto" data-aos="zoom-in">
+                <div class="intro-card">
+                    <div class="intro-col">
+                        <div class="intro-content">
+                            <p>希望Paws流浪动物救助中心是一家筹备中的非营利性公益组织，我们专注于城市流浪动物救助、医疗康复、领养安置与动物保护科普宣传。团队由热爱动物、心怀大爱的志愿者组成，致力于为流浪生命提供安全、温暖、有尊严的生存环境。</p>
+                            <p>我们坚持以尊重生命为核心，以科学救助为准则，以透明公开为底线，以长久发展为目标。虽然目前仍处于筹备建设阶段，但我们始终坚守初心，稳步推进团队搭建、场地规划、医疗合作、公益备案等各项基础工作，只为打造一个真正专业、可靠、温暖的公益救助平台。</p>
+                            <p>我们相信，每一份善意都有力量，每一个生命都值得被守护。愿以微光汇聚星河，用行动温暖城市，用陪伴治愈每一只受伤的小生命。</p>
+                            
+                            <h2 style="margin-top:2rem;">联系我们</h2>
+                            <div class="contact-info"><i class="fa fa-map-marker"></i><span>&nbsp;江苏省淮安市清江浦区枚乘路1号 淮安大学枚乘路校区</span></div>
+                            <div class="contact-info"><i class="fa fa-phone"></i><span>&nbsp;15161779596</span></div>
+                            <div class="contact-info"><i class="fa fa-envelope"></i><span>&nbsp;304114104@qq.com</span></div>
+                            <div class="contact-info"><i class="fa fa-clock-o"></i><span>&nbsp;咨询时间：9:00-18:00</span></div>
+                        </div>
+                    </div>
+                    <div class="map-col" style="position: relative;">
+                        <div id="container" style="width:100%;height:100%;border-radius:0 15px 15px 0;"></div>
+                        <div style="position: absolute; bottom: 8px; right: 8px; font-size: 10px; color: #999; background: rgba(255,255,255,0.8); padding: 2px 6px; border-radius: 3px; z-index: 10;">
+                            地图来源：高德地图 | 审图号：GS(2023)4677号
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- 发展历程 -->
+<section class="timeline-section">
+    <div class="container-fluid">
+        <div class="section-title" data-aos="fade-up"><h2>发展历程</h2></div>
+        <div class="timeline">
+            <div class="timeline-item left" data-aos="fade-right">
+                <div class="timeline-content">
+                    <span class="timeline-year">2019</span>
+                    <h4>初心萌芽 · 志愿起步</h4>
+                    <p>由5位热爱动物的爱心人士自发组成临时救助小组，开始小规模流浪动物救助、喂养与送养行动，用最朴素的善意开启公益之路。</p>
+                </div>
+            </div>
+            <div class="timeline-item right" data-aos="fade-left">
+                <div class="timeline-content">
+                    <span class="timeline-year">2020</span>
+                    <h4>团队成立 · 初心启航</h4>
+                    <p>一群热爱动物的年轻人因共同的信念走到一起，在淮安大学成立希望Paws流浪动物救助团队，开启守护流浪生命的公益之旅。从救助第一只受伤的小猫开始，我们用行动诠释着对生命的尊重与关爱。</p>
+                </div>
+            </div>
+            <div class="timeline-item left" data-aos="fade-right">
+                <div class="timeline-content">
+                    <span class="timeline-year">2021</span>
+                    <h4>科普宣讲 · 走进校园</h4>
+                    <p>积极开展流浪动物保护知识科普活动，走进校园举办宣讲会，向大学生普及科学养宠、绝育放归、拒绝弃养等理念，吸引更多年轻人关注和参与流浪动物救助事业。</p>
+                </div>
+            </div>
+            <div class="timeline-item right" data-aos="fade-left">
+                <div class="timeline-content">
+                    <span class="timeline-year">2022</span>
+                    <h4>TNR项目 · 正式启动</h4>
+                    <p>引入国际先进的TNR（捕捉-绝育-放归）模式，有效控制流浪猫数量，减少无序繁殖。同时建立流浪动物健康档案，为每一只救助的毛孩子提供医疗保障和后续跟踪服务。</p>
+                </div>
+            </div>
+            <div class="timeline-item left" data-aos="fade-right">
+                <div class="timeline-content">
+                    <span class="timeline-year">2023</span>
+                    <h4>社区合作 · 全面覆盖</h4>
+                    <p>与多个社区建立长期合作关系，设立流浪动物投喂点，开展社区领养日活动，构建校园-社区联动的救助网络。志愿者队伍不断壮大，服务范围覆盖整个清江浦区。</p>
+                </div>
+            </div>
+            <div class="timeline-item right" data-aos="fade-left">
+                <div class="timeline-content">
+                    <span class="timeline-year">2025</span>
+                    <h4>持续前行 · 温暖不止</h4>
+                    <p>五年来累计救助流浪动物超过500只，成功领养300余只。我们不忘初心，继续前行，致力于打造更加专业、透明、可持续的流浪动物救助平台，让每一只毛孩子都能找到温暖的家。</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- 合规准则 -->
+<section class="compliance-section">
+    <div class="container-fluid">
+        <div class="section-title" data-aos="fade-up"><h2>合规与准则</h2></div>
+        <div class="row"><div class="col-lg-10 mx-auto">
+            <div class="compliance-card">
+                <div class="compliance-item">
+                    <h4><i class="fa fa-gavel me-2"></i>合法合规运营</h4>
+                    <p>希望Paws严格遵守《中华人民共和国慈善法》《动物防疫法》等相关法律法规，坚持依法筹备、依法运营、依法公开。所有公益活动、救助行为、资金使用均遵循国家政策与行业规范，主动接受社会监督，确保公益行为合法、合规、合理、合情。</p>
+                </div>
+                <div class="compliance-item">
+                    <h4><i class="fa fa-book me-2"></i>救助准则</h4>
+                    <p>坚持“生命至上、科学救助、人道关怀、公开透明”的救助原则，执行先紧急救助、后医疗康复、再领养安置的标准流程。尊重每一只流浪动物的生命权利，不放弃、不歧视、不利用，确保救助过程专业、安全、人道、温暖。</p>
+                </div>
+                <div class="compliance-item">
+                    <h4><i class="fa fa-handshake-o me-2"></i>领养规范</h4>
+                    <p>建立严格、完善、人性化的领养审核制度，从身份信息、居住环境、经济条件、养宠经验、家庭态度等多方面综合评估，确保领养人具备科学养宠能力与长期责任意识，签订正式领养协议，定期回访跟踪，坚决杜绝二次遗弃、虐待、售卖等行为。</p>
+                </div>
+                <div class="compliance-item">
+                    <h4><i class="fa fa-money me-2"></i>资金管理</h4>
+                    <p>所有捐赠资金、公益收入均实行专款专用、专项管理、全程公开，100%用于流浪动物救助、医疗、粮食、物资、场地等公益支出，绝不用于个人盈利与非公益用途。定期公示收支明细，接受志愿者与社会全面监督。</p>
+                </div>
+                <div class="compliance-item">
+                    <h4><i class="fa fa-users me-2"></i>志愿者准则</h4>
+                    <p>志愿者必须秉持爱心、耐心、责任心，遵守团队制度，尊重生命、文明服务，禁止任何伤害、利用、虐待动物行为。所有志愿服务均为自愿、公益、无偿性质，以真诚与善意守护流浪生命。</p>
+                </div>
+            </div>
+        </div></div>
+    </div>
+</section>
+
+<!-- 全新多板块内容 -->
+<section class="hope-section" id="about-paws-section" data-aos="fade-up">
+    <div class="container-fluid">
+        <div class="section-title">
+            <h2>关于希望Paws</h2>
+        </div>
+
+        <div class="row align-items-center g-5 mb-5">
+            <div class="col-md-6">
+                <img src="https://images.unsplash.com/photo-1519052537078-e6302a4968d4?w=900&h=500&fit=crop" class="hope-img">
+            </div>
+            <div class="col-md-6">
+                <div class="hope-text">
+                    <h3>筹备初心 · 为生命而行</h3>
+                    <p class="mt-3">
+                        希望Paws是一支正在筹备建设中的流浪动物公益团队，我们因热爱相聚，为责任前行。
+                        我们看见城市角落中无助的流浪生命，也坚信善意可以改变命运。
+                    </p>
+                    <p>
+                        目前团队正稳步推进资质备案、基地建设、医疗合作、团队培训、制度体系搭建等核心工作，
+                        立志打造一个专业、透明、温暖、可持续的流浪动物救助平台。
+                    </p>
+                    <div class="mt-4 text-center">
+                        <a href="volunteer.html?from=about" class="btn btn-custom">
+                            <i class="fa fa-user-plus me-1"></i>加入志愿者
+                        </a>
+                        <a href="znsx.html?from=about#donate" class="btn btn-custom">
+                            <i class="fa fa-heart me-1"></i>支持我们
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="row g-4 mt-4">
+            <div class="col-md-4">
+                <div class="hope-box">
+                    <i class="fa fa-star"></i>
+                    <h4>核心价值</h4>
+                    <p>尊重生命、科学救助、透明公开、责任坚守、长期主义。我们用专业与真诚，做有温度、可信赖、能长久的流浪动物公益。</p>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="hope-box">
+                    <i class="fa fa-rocket"></i>
+                    <h4>筹备规划</h4>
+                    <p>完成组织备案、建设救助基地、搭建医疗合作网络、建立领养体系、培训专业志愿者、开发线上平台，稳步启航。</p>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="hope-box">
+                    <i class="fa fa-paw"></i>
+                    <h4>未来使命</h4>
+                    <p>开展救助、医疗、绝育、领养、科普五大公益项目，减少流浪动物数量，提升公众保护意识，用爱终止流浪。</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="row mt-5" id="public-welfare">
+            <div class="col-12">
+                <div class="hope-box">
+                    <h3 class="mb-4">公益倡议</h3>
+                    <p style="font-size:1.2rem;line-height:1.9;text-align:center;">
+                        我们倡议：科学养宠，不弃养、不伤害；领养代替购买，用爱给流浪生命一个家；
+                        关爱流浪动物，拒绝伤害，文明投喂，传递善意。
+                        无论你是志愿者、捐赠人、合作伙伴，还是关注者，
+                        愿我们一起，用微光守护生命，让温暖遍布城市每一个角落。
+                    </p>
+                    <div class="mt-4 text-center">
+                        <a href="main.html?from=about#adopt" class="btn btn-custom">
+                            <i class="fa fa-home me-1"></i>我想领养
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- 极简页脚 -->
+<footer class="simple-footer" style="background: #faf8f5; text-align: center; padding: 20px 0; margin-top: 0; font-size: 0.9rem; color: #666; border-top: 1px solid #f2c29b;">
+    <p>© 2026 希望 paws · 专注流浪动物保护</p>
+    <p>
+        <a href="./about.html" style="color: #8B5A2B; text-decoration: none; margin: 0 6px;">关于我们</a> |
+        <a href="javascript:void(0)" onclick="showContactModal()" style="color: #8B5A2B; text-decoration: none; margin: 0 6px;">联系我们</a> |
+        <a href="javascript:void(0)" onclick="showFinanceModalFooter()" style="color: #8B5A2B; text-decoration: none; margin: 0 6px;">财务公开</a>
+    </p>
+</footer>
+
+<!-- 联系我们弹窗 -->
+<div id="contactModal" style="display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.5); z-index: 10000; justify-content: center; align-items: center;">
+    <div style="background: white; padding: 30px; border-radius: 20px; max-width: 500px; width: 90%; max-height: 80vh; overflow-y: auto; position: relative; box-shadow: 0 10px 40px rgba(0,0,0,0.3);">
+        <button onclick="closeContactModal()" style="position: absolute; top: 15px; right: 15px; background: none; border: none; font-size: 1.5rem; cursor: pointer; z-index: 10;">✕</button>
+        <h2 style="color: #2f5d62; margin-bottom: 20px; text-align: center;">📞 联系我们</h2>
+        <div style="background: #f9f6f2; padding: 20px; border-radius: 15px; margin-bottom: 20px;">
+            <h3 style="color: #8B5A2B; margin-bottom: 15px;">📍 联系方式</h3>
+            <div style="margin-bottom: 15px;">
+                <p style="margin-bottom: 8px;"><strong>地址：</strong>江苏省淮安市清江浦区希望 paws 流浪动物救助基地</p>
+                <p style="margin-bottom: 8px;"><strong>电话：</strong>15161779596（工作日 9:00-18:00）</p>
+                <p style="margin-bottom: 8px;"><strong>邮箱：</strong>contact@hopepaws.org</p>
+            </div>
+        </div>
+        <div style="background: #fff8f0; padding: 20px; border-radius: 15px; margin-bottom: 20px;">
+            <h3 style="color: #8B5A2B; margin-bottom: 15px;">💬 留言咨询</h3>
+            <p style="color: #666; font-size: 0.9rem;">如果您发现流浪动物需要救助，或者想加入我们的公益行动，请通过以下方式联系我们，让我们一起为流浪动物创造更美好的未来。</p>
+        </div>
+        <div style="text-align: center;">
+            <button onclick="closeContactModal()" style="display: inline-block; background: #8B5A2B; color: white; padding: 10px 25px; border-radius: 25px; border: none; cursor: pointer; font-size: 1rem;">OK</button>
+        </div>
+    </div>
+</div>
+
+<!-- 财务公示弹窗 -->
+<div id="financeModal" style="display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.5); z-index: 10000; justify-content: center; align-items: center;">
+    <div style="background: white; padding: 30px; border-radius: 20px; max-width: 500px; width: 90%; max-height: 80vh; overflow-y: auto; position: relative; box-shadow: 0 10px 40px rgba(0,0,0,0.3);">
+        <button onclick="closeFinanceModal()" style="position: absolute; top: 15px; right: 15px; background: none; border: none; font-size: 1.5rem; cursor: pointer; z-index: 10;">✕</button>
+        <h2 style="color: #2f5d62; margin-bottom: 20px; text-align: center;">📊 财务公示</h2>
+        <div style="background: #f9f6f2; padding: 20px; border-radius: 15px; margin-bottom: 20px;">
+            <h3 style="color: #8B5A2B; margin-bottom: 15px;">2025年12月收支</h3>
+            <div style="display: flex; justify-content: space-between; margin-bottom: 10px; padding: 8px 0; border-bottom: 1px dashed #ddd;">
+                <span>💰 捐款收入</span>
+                <span style="color: #28a745; font-weight: bold;">+38,260元</span>
+            </div>
+            <div style="display: flex; justify-content: space-between; margin-bottom: 10px; padding: 8px 0; border-bottom: 1px dashed #ddd;">
+                <span>🏥 医疗支出</span>
+                <span style="color: #dc3545;">-18,200元</span>
+            </div>
+            <div style="display: flex; justify-content: space-between; margin-bottom: 10px; padding: 8px 0; border-bottom: 1px dashed #ddd;">
+                <span>🍖 粮食支出</span>
+                <span style="color: #dc3545;">-12,500元</span>
+            </div>
+            <div style="display: flex; justify-content: space-between; margin-bottom: 10px; padding: 8px 0; border-bottom: 1px dashed #ddd;">
+                <span>📦 其他支出</span>
+                <span style="color: #dc3545;">-5,270元</span>
+            </div>
+            <div style="display: flex; justify-content: space-between; padding: 12px 0; margin-top: 10px; border-top: 2px solid #8B5A2B; font-weight: bold;">
+                <span>💵 本月结余</span>
+                <span style="color: #28a745;">2,290元</span>
+            </div>
+        </div>
+        <p style="color: #666; font-size: 0.9rem; text-align: center; margin-bottom: 20px;">结余将滚入下月，用于救助站日常运营</p>
+        <div style="text-align: center;">
+            <button onclick="closeFinanceModal()" style="display: inline-block; background: #8B5A2B; color: white; padding: 10px 25px; border-radius: 25px; border: none; cursor: pointer; font-size: 1rem;">OK</button>
+        </div>
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/aos@2.3.4/dist/aos.js"></script>
+<script>
+    AOS.init({duration:1000,once:true});
+
+    window.onload = function(){
+        // 精准坐标：淮安大学枚乘路校区
+        var map = new AMap.Map('container',{
+            zoom: 14,
+            center: [119.0360, 33.5528]
+        });
+        
+        AMap.plugin(['AMap.ToolBar'],function(){
+            map.addControl(new AMap.ToolBar())
+        });
+        
+        var marker = new AMap.Marker({
+            position: [119.0360, 33.5528],
+            title: "淮安大学枚乘路校区"
+        });
+        marker.setMap(map);
+    };
+
+    // 检测是否从首页跳转过来，显示返回按钮
+    (function checkBackButton() {
+        console.log('checkBackButton running');
+        const urlParams = new URLSearchParams(window.location.search);
+        const from = urlParams.get('from');
+        console.log('from parameter:', from);
+        
+        if (from === 'home') {
+            console.log('Creating back button...');
+            // 创建返回按钮
+            const backBtn = document.createElement('button');
+            backBtn.id = 'backToHomeBtn';
+            backBtn.innerHTML = '← 返回首页';
+            backBtn.style.cssText = `
+                position: fixed;
+                left: 20px;
+                top: 100px;
+                background: linear-gradient(135deg, #8B5A2B 0%, #6d4c2a 100%);
+                color: white;
+                border: none;
+                border-radius: 30px;
+                padding: 12px 24px;
+                font-size: 14px;
+                font-weight: 600;
+                cursor: pointer;
+                box-shadow: 0 6px 20px rgba(139, 90, 43, 0.4);
+                z-index: 1000;
+                transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+                display: flex;
+                align-items: center;
+                gap: 6px;
+            `;
+            
+            // 添加悬停效果
+            backBtn.onmouseover = function() {
+                this.style.background = 'linear-gradient(135deg, #6d4c2a 0%, #8B5A2B 100%)';
+                this.style.transform = 'translateX(8px) scale(1.05)';
+                this.style.boxShadow = '0 8px 25px rgba(139, 90, 43, 0.5)';
+            };
+            backBtn.onmouseout = function() {
+                this.style.background = 'linear-gradient(135deg, #8B5A2B 0%, #6d4c2a 100%)';
+                this.style.transform = 'translateX(0) scale(1)';
+                this.style.boxShadow = '0 6px 20px rgba(139, 90, 43, 0.4)';
+            };
+            
+            // 添加点击动画
+            backBtn.onmousedown = function() {
+                this.style.transform = 'translateX(8px) scale(0.95)';
+            };
+            backBtn.onmouseup = function() {
+                this.style.transform = 'translateX(8px) scale(1.05)';
+            };
+            
+            // 点击返回首页的团队简介板块
+            backBtn.onclick = function() {
+                window.location.href = '../index.html#team-section';
+            };
+            
+            document.body.appendChild(backBtn);
+        }
+    })();
+
+    // 联系我们弹窗
+    function showContactModal() {
+        const modal = document.getElementById('contactModal');
+        modal.style.display = 'flex';
+    }
+
+    function closeContactModal() {
+        const modal = document.getElementById('contactModal');
+        modal.style.display = 'none';
+    }
+
+    // 财务公开弹窗（页脚调用）
+    function showFinanceModalFooter() {
+        const modal = document.getElementById('financeModal');
+        modal.style.display = 'flex';
+    }
+
+    function closeFinanceModal() {
+        const modal = document.getElementById('financeModal');
+        modal.style.display = 'none';
+    }
+
+    // 点击弹窗外部关闭
+    document.addEventListener('click', function(e) {
+        const contactModal = document.getElementById('contactModal');
+        const financeModal = document.getElementById('financeModal');
+        if (e.target === contactModal) {
+            closeContactModal();
+        }
+        if (e.target === financeModal) {
+            closeFinanceModal();
+        }
+    });
+</script>
+
+<!-- AI宠物助手 -->
+<link rel="stylesheet" href="../css/ai-chat.css">
+<script src="../js/ai-chat.js"></script>
+</body>
+</html>

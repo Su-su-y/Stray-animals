@@ -1,0 +1,418 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>为什么会流浪？| 希望 paws</title>
+    <style>
+        :root {
+            --primary: #683319;
+            --primary-light: #fef0e7;
+            --secondary: #2f5d62;
+            --secondary-light: #e0f0f2;
+            --text-dark: #3e3e3e;
+            --text-soft: #5e5e5e;
+            --bg-light: #faf8f5;
+            --card-shadow: 0 12px 28px rgba(0,0,0,0.07), 0 4px 12px rgba(0,0,0,0.03);
+        }
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Roboto, system-ui, -apple-system, sans-serif;
+        }
+        body {
+            background-color: var(--bg-light);
+            color: var(--text-dark);
+            line-height: 1.6;
+        }
+        .container {
+            max-width: 1100px;
+            margin: 0 auto;
+            padding: 0 22px;
+        }
+
+        /* 一键返回按钮 */
+        .back-btn {
+            position: fixed;
+            top: 22px;
+            left: 22px;
+            background: var(--primary);
+            color: white;
+            padding: 11px 24px;
+            border-radius: 50px;
+            text-decoration: none;
+            box-shadow: var(--card-shadow);
+            transition: all 0.32s ease;
+            z-index: 999;
+            font-weight: 500;
+        }
+        .back-btn:hover {
+            background: #d46939;
+            transform: translateY(-2px);
+        }
+
+        /* 页面头部 */
+        .page-header {
+            text-align: center;
+            padding: 100px 0 50px;
+        }
+        .page-header h1 {
+            font-size: 2.8rem;
+            color: var(--secondary);
+            margin-bottom: 16px;
+            font-weight: 700;
+        }
+        .page-header p {
+            font-size: 1.22rem;
+            color: var(--text-soft);
+            max-width: 760px;
+            margin: 0 auto;
+        }
+
+        /* 顶部图片 */
+        .top-img {
+            width: 100%;
+            max-height: 400px;
+            object-fit: cover;
+            border-radius: 22px;
+            margin: 20px 0 44px;
+            box-shadow: var(--card-shadow);
+        }
+
+        /* 板块标题 */
+        .section-title {
+            font-size: 1.7rem;
+            color: var(--secondary);
+            margin: 65px 0 28px;
+            padding-left: 16px;
+            border-left: 6px solid var(--primary);
+            font-weight: 600;
+        }
+
+        /* ========== 饼图样式 ========== */
+        .pie-chart-container {
+            background: white;
+            border-radius: 20px;
+            padding: 36px 42px;
+            margin: 42px 0;
+            box-shadow: var(--card-shadow);
+            text-align: center;
+        }
+        .pie-chart-title {
+            font-size: 1.45rem;
+            color: var(--secondary);
+            margin-bottom: 30px;
+            font-weight: 600;
+        }
+        .pie-chart {
+            position: relative;
+            width: 300px;
+            height: 300px;
+            border-radius: 50%;
+            margin: 0 auto 30px;
+            background: conic-gradient(
+                #e67e4a 0% 68%,    /* 遗弃 68% */
+                #f2b880 68% 83%,    /* 走失 15% */
+                #a0c4b1 83% 93%,    /* 无序繁殖 10% */
+                #739393 93% 98%,    /* 丢弃幼崽 5% */
+                #4a6b6b 98% 100%   /* 繁殖场遗弃 2% */
+            );
+        }
+        .pie-legend {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 15px 25px;
+            margin-top: 20px;
+        }
+        .legend-item {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 0.95rem;
+        }
+        .legend-color {
+            width: 14px;
+            height: 14px;
+            border-radius: 4px;
+        }
+
+        /* 卡片布局 */
+        .card-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(290px, 1fr));
+            gap: 24px;
+            margin: 32px 0;
+        }
+        .card {
+            background: white;
+            border-radius: 20px;
+            padding: 28px;
+            box-shadow: var(--card-shadow);
+            transition: transform 0.32s ease;
+        }
+        .card:hover {
+            transform: translateY(-5px);
+        }
+        .card-icon {
+            font-size: 1.8rem;
+            margin-bottom: 14px;
+        }
+        .card h3 {
+            font-size: 1.45rem;
+            color: var(--secondary);
+            margin-bottom: 16px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-weight: 600;
+        }
+        .card p {
+            color: var(--text-soft);
+            line-height: 1.7;
+        }
+
+        /* 提示框 */
+        .tip-box {
+            background: var(--secondary-light);
+            border-radius: 18px;
+            padding: 26px 32px;
+            margin: 44px 0;
+            border-left: 6px solid var(--secondary);
+        }
+        .tip-box h3 {
+            color: var(--secondary);
+            margin-bottom: 10px;
+            font-size: 1.4rem;
+        }
+        .tip-box p {
+            color: var(--text-dark);
+            line-height: 1.7;
+        }
+
+        /* 呼吁区 */
+        .callout {
+            background: var(--primary-light);
+            border-radius: 24px;
+            padding: 55px 40px;
+            text-align: center;
+            margin: 75px 0;
+        }
+        .callout h2 {
+            font-size: 2.1rem;
+            color: var(--secondary);
+            margin-bottom: 18px;
+            font-weight: 600;
+        }
+        .callout p {
+            font-size: 1.15rem;
+            color: var(--text-soft);
+            margin-bottom: 32px;
+            max-width: 780px;
+            margin-left: auto;
+            margin-right: auto;
+            line-height: 1.7;
+        }
+        .callout .btn {
+            background: var(--primary);
+            color: white;
+            padding: 14px 42px;
+            border-radius: 50px;
+            text-decoration: none;
+            font-weight: 600;
+            transition: all 0.32s ease;
+            font-size: 1.05rem;
+            display: inline-block;
+        }
+        .callout .btn:hover {
+            background: #d46939;
+            transform: translateY(-3px);
+            box-shadow: 0 8px 20px rgba(230,126,74,0.25);
+        }
+
+        .back-btn {
+    background: #7D5536 !important;
+    color: #ffffff !important;
+    padding: 10px 20px;
+    border-radius: 50px;
+    text-decoration: none;
+}
+.back-btn:hover {
+    background: #664428 !important;
+}
+    </style>
+</head>
+<body>
+
+<div class="container">
+<!-- 一键返回按钮 -->
+<a href="javascript:history.back()" class="back-btn">← 返回首页</a>
+    <!-- 页面头部 -->
+    <div class="page-header">
+        <h1>🔍 为什么会流浪？</h1>
+        <p>每一只流浪动物的背后，都藏着一个被抛弃、被遗忘的故事。</p>
+    </div>
+
+    <!-- 顶部图片 -->
+    <img src="https://images.unsplash.com/photo-1543466835-00a7907e9de1?w=1100&h=400&fit=crop&auto=format" alt="可爱的比格犬" class="top-img" onerror="this.src='https://images.unsplash.com/photo-1592194996308-7b43878e84a6?w=1100&h=400&fit=crop&auto=format'">
+
+    <!-- ========== 成因饼图 ========== -->
+    <!-- ========== 成因饼图（带内部数据标签） ========== -->
+<div class="pie-chart-container">
+  <h3 class="pie-chart-title">📊 流浪动物成因占比</h3>
+  <div style="position: relative; width: 350px; height: 350px; margin: 0 auto;">
+    <!-- 饼图 -->
+    <div class="pie-chart"></div>
+    <!-- 内部标签 -->
+    <div style="position: absolute; top: 60%; left: 70%; transform: translate(-50%, -50%); color: white; font-weight: bold; font-size: 1.1rem;">遗弃 68%</div>
+    <div style="position: absolute; top: 55%; left: 22%; transform: translate(-50%, -50%); color: white; font-weight: 600; font-size: 0.95rem;">走失 15%</div>
+    <div style="position: absolute; top: 30%; left: 28%; transform: translate(-50%, -50%); color: white; font-weight: 600; font-size: 0.95rem;">无序繁殖 10%</div>
+    <div style="position: absolute; top: 20%; left: 42%; transform: translate(-50%, -50%); color: white; font-weight: 600; font-size: 0.9rem;">丢弃幼崽 5%</div>
+    <div style="position: absolute; top: 15%; left: 50%; transform: translate(-50%, -50%); color: white; font-weight: 600; font-size: 0.85rem;">繁殖场遗弃 2%</div>
+  </div>
+  <div class="pie-legend">
+    <div class="legend-item">
+      <span class="legend-color" style="background:#e67e4a"></span>
+      <span>遗弃 68%</span>
+    </div>
+    <div class="legend-item">
+      <span class="legend-color" style="background:#f2b880"></span>
+      <span>走失 15%</span>
+    </div>
+    <div class="legend-item">
+      <span class="legend-color" style="background:#a0c4b1"></span>
+      <span>无序繁殖 10%</span>
+    </div>
+    <div class="legend-item">
+      <span class="legend-color" style="background:#739393"></span>
+      <span>丢弃幼崽 5%</span>
+    </div>
+    <div class="legend-item">
+      <span class="legend-color" style="background:#4a6b6b"></span>
+      <span>繁殖场遗弃 2%</span>
+    </div>
+  </div>
+</div>
+
+<style>
+/* 饼图容器样式 */
+.pie-chart-container {
+  background: white;
+  border-radius: 20px;
+  padding: 36px 42px;
+  margin: 42px 0;
+  box-shadow: var(--card-shadow);
+  text-align: center;
+}
+.pie-chart-title {
+  font-size: 1.45rem;
+  color: var(--secondary);
+  margin-bottom: 30px;
+  font-weight: 600;
+}
+.pie-chart {
+  width: 350px;
+  height: 350px;
+  border-radius: 50%;
+  background: conic-gradient(
+    #e67e4a 0% 68%,    /* 遗弃 68% */
+    #f2b880 68% 83%,    /* 走失 15% */
+    #a0c4b1 83% 93%,    /* 无序繁殖 10% */
+    #739393 93% 98%,    /* 丢弃幼崽 5% */
+    #4a6b6b 98% 100%   /* 繁殖场遗弃 2% */
+  );
+  margin: 0 auto;
+}
+.pie-legend {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 15px 25px;
+  margin-top: 20px;
+}
+.legend-item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.95rem;
+}
+.legend-color {
+  width: 14px;
+  height: 14px;
+  border-radius: 4px;
+}
+</style>
+
+    <!-- ========== 成因详细解析 ========== -->
+    <h2 class="section-title">📝 流浪成因深度解析</h2>
+    <div class="card-grid">
+        <!-- 遗弃 -->
+        <div class="card">
+            <div class="card-icon">🏠</div>
+            <h3>遗弃：68%（最主要原因）</h3>
+            <p>
+                因搬家、怀孕、生病、嫌麻烦而被主人抛弃是最核心原因。很多宠物在主人生活变化时被视为“负担”，直接丢弃街头，它们原本拥有温暖的家，却一夜之间无家可归。
+            </p>
+        </div>
+        <!-- 走失 -->
+        <div class="card">
+            <div class="card-icon">💔</div>
+            <h3>走失：15%</h3>
+            <p>
+                未牵绳、门窗未关、遛宠时疏忽导致宠物意外走失。它们无法找到回家的路，逐渐沦为流浪动物，尤其在城市中，走失后很难被原主人找回。
+            </p>
+        </div>
+        <!-- 无序繁殖 -->
+        <div class="card">
+            <div class="card-icon">💰</div>
+            <h3>无序繁殖：10%</h3>
+            <p>
+                未绝育的流浪动物会快速繁衍，一只母猫3年可繁衍出2000只后代，流浪二代、三代数量暴增，进一步加剧流浪问题，形成恶性循环。
+            </p>
+        </div>
+        <!-- 丢弃幼崽 -->
+        <div class="card">
+            <div class="card-icon">📦</div>
+            <h3>丢弃幼崽：5%</h3>
+            <p>
+                新生幼崽被装在纸箱里丢弃在路边、垃圾桶旁，它们没有生存能力，存活率极低，很多在出生后几天内就因饥饿、寒冷或疾病死亡。
+            </p>
+        </div>
+        <!-- 繁殖场遗弃 -->
+        <div class="card">
+            <div class="card-icon">🏭</div>
+            <h3>繁殖场遗弃：2%</h3>
+            <p>
+                失去商业价值的种犬种猫被繁殖场无情抛弃，它们长期被关在狭小空间，身体虚弱、疾病缠身，被丢弃后几乎无法在野外生存。
+            </p>
+        </div>
+    </div>
+
+    <!-- 科普小贴士 -->
+    <div class="tip-box">
+        <h3>📌 我们能做什么？</h3>
+        <p>
+            1. <strong>不抛弃不放弃</strong>：养宠前深思熟虑，对宠物的一生负责；<br>
+            2. <strong>科学绝育</strong>：主动为宠物绝育，从源头减少无序繁殖；<br>
+            3. <strong>文明养宠</strong>：牵绳、关好门窗，避免宠物走失；<br>
+            4. <strong>领养代替购买</strong>：给流浪动物一个重新回家的机会。
+        </p>
+    </div>
+
+    <!-- 行动呼吁 -->
+    <div class="callout">
+        <h2>✨ 拒绝流浪，从你我做起</h2>
+        <p>
+            流浪不是它们的选择，而是人类的疏忽与冷漠造成的。每一份善意，都能减少一只流浪动物的痛苦。
+        </p>
+        <a href="javascript:history.back()" class="btn">返回首页，了解更多救助方式 →</a>
+    </div>
+
+</div>
+
+<!-- AI宠物助手 -->
+<link rel="stylesheet" href="../css/ai-chat.css">
+<script src="../js/ai-chat.js"></script>
+</body>
+</html>
